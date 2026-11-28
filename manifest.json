@@ -1,0 +1,16 @@
+{
+  "name": "Guardião 32 - Proteção e Álibi Digital",
+  "short_name": "Guardião 32",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/1161/1161388.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
