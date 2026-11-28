@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Guardião 32 — Proteção Familiar & Álibi Digital</title>
+  <title>32 Guardião — Proteção Familiar & Álibi Digital</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
@@ -44,4 +44,206 @@
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
     .btn {
-      border: none; border-radius: 1
+      border: none; border-radius: 12px; padding: 13px 14px; font-weight: 700;
+      font-size: 0.9rem; cursor: pointer; display: flex; align-items: center;
+      justify-content: center; gap: 8px; transition: opacity 0.2s;
+    }
+    .btn:active { opacity: 0.85; }
+    .btn-primary { background: var(--primary); color: #052e16; }
+    .btn-danger { background: var(--danger); color: #fff; box-shadow: 0 0 18px rgba(239,68,68,0.35); }
+    .btn-accent { background: var(--accent); color: #fff; width: 100%; }
+
+    .stat-row { display: flex; justify-content: space-between; font-size: 0.82rem; padding: 6px 0; border-bottom: 1px solid rgba(51,65,85,0.6); }
+    .stat-row:last-child { border-bottom: none; }
+
+    .timeline-item {
+      border-left: 3px solid var(--primary); padding-left: 12px; margin-bottom: 14px;
+    }
+    .timeline-time { font-size: 0.78rem; color: #34d399; font-weight: 700; }
+    .timeline-title { font-size: 0.9rem; font-weight: 600; margin: 2px 0; }
+    .timeline-meta { font-size: 0.76rem; color: var(--muted); font-family: monospace; }
+
+    input {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); padding: 11px 12px; border-radius: 10px; margin-top: 6px; font-size: 0.9rem;
+    }
+    label { font-size: 0.82rem; color: var(--muted); display: block; margin-top: 10px; }
+
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--card);
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(3, 1fr);
+      height: 64px; z-index: 1000;
+    }
+    nav button {
+      background: none; border: none; color: var(--muted); font-size: 0.78rem;
+      font-weight: 600; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 4px; cursor: pointer;
+    }
+    nav button.active { color: var(--primary); }
+
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      header, nav, #view-map, #view-config, .no-print { display: none !important; }
+      #view-history { display: block !important; padding: 0; }
+      .card { border: 1px solid #cbd5e1; background: #fff; color: #000; }
+      .timeline-time { color: #0f172a; }
+      .timeline-meta { color: #334155; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">🛡️ 32 Guardião</div>
+    <span id="statusBadge" class="badge badge-off">Monitoramento Pausado</span>
+  </header>
+
+  <!-- TELA 1: MAPA E SOS -->
+  <section id="view-map" class="view active">
+    <div id="map"></div>
+
+    <div class="grid-2">
+      <button id="btnToggleTrack" class="btn btn-primary" onclick="toggleTracking()">▶ Iniciar Proteção</button>
+      <button class="btn btn-danger" onclick="triggerSOS()">🚨 BOTÃO SOS</button>
+    </div>
+
+    <div class="card">
+      <h3>Telemetria Atual</h3>
+      <div class="stat-row"><span>Coordenadas:</span><strong id="uiCoords">Aguardando GPS...</strong></div>
+      <div class="stat-row"><span>Precisão do Sinal:</span><strong id="uiAccuracy">--</strong></div>
+      <div class="stat-row"><span>Última Sincronização:</span><strong id="uiLastUpdate">--</strong></div>
+      <div class="stat-row"><span>Modo de Gravação:</span><strong id="uiStorageMode">Local (Pronto p/ Firebase)</strong></div>
+    </div>
+  </section>
+
+  <!-- TELA 2: HISTÓRICO & ÁLIBI DIGITAL -->
+  <section id="view-history" class="view">
+    <div class="card">
+      <h3>Comprovante de Paradeiro — 32 Guardião</h3>
+      <p class="muted">Registro cronológico imutável de deslocamentos e permanências para proteção familiar e comprovação de localização.</p>
+      <div style="margin-top: 12px;" class="no-print">
+        <button class="btn btn-accent" onclick="exportPDF()">📄 Gerar Relatório Oficial (PDF)</button>
+      </div>
+    </div>
+
+    <div class="card" id="reportHeaderPrint">
+      <h3>Linha do Tempo Registrada</h3>
+      <p class="muted" id="reportMeta" style="margin-bottom: 12px;"></p>
+      <div id="timelineContainer"></div>
+    </div>
+  </section>
+
+  <!-- TELA 3: CONFIGURAÇÕES & CONSENTIMENTO -->
+  <section id="view-config" class="view">
+    <div class="card">
+      <h3>Dados do Protegido & Emergência</h3>
+      <label>Nome Completo do Usuário</label>
+      <input type="text" id="cfgName" placeholder="Ex: Junior Costa" />
+
+      <label>WhatsApp de Emergência (com DDD)</label>
+      <input type="tel" id="cfgEmergencyPhone" placeholder="Ex: 5553999999999" />
+
+      <label>Código do Círculo Familiar</label>
+      <input type="text" id="cfgCircleCode" placeholder="Ex: FAMILIA-32" />
+
+      <div style="margin-top: 14px;">
+        <button class="btn btn-primary" style="width:100%;" onclick="saveConfig()">Salvar Configurações</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Termo de Consentimento (LGPD)</h3>
+      <p class="muted">
+        O 32 Guardião registra coordenadas GPS e horários exclusivamente mediante ativação explícita do titular ou responsável legal, gerando histórico auditável para segurança pessoal e familiar.
+      </p>
+    </div>
+  </section>
+
+  <nav>
+    <button class="active" onclick="switchTab('map', this)"><span>📍</span>Mapa & SOS</button>
+    <button onclick="switchTab('history', this)"><span>🛡️</span>Álibi / Histórico</button>
+    <button onclick="switchTab('config', this)"><span>⚙️</span>Ajustes</button>
+  </nav>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
+    let map, marker, pathLine;
+    let watchId = null;
+    let isTracking = false;
+    let lastRecordedPoint = null;
+    let logs = JSON.parse(localStorage.getItem('g32_logs') || '[]');
+    let config = JSON.parse(localStorage.getItem('g32_config') || '{"name":"Usuário Protegido","phone":"","circle":"FAMILIA-32"}');
+
+    function initMap() {
+      map = L.map('map').setView([-32.18, -52.16], 14);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap'
+      }).addTo(map);
+      pathLine = L.polyline([], { color: '#10b981', weight: 4 }).addTo(map);
+      loadConfigUI();
+      renderTimeline();
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    }
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      document.getElementById('view-' + tab).classList.add('active');
+      btn.classList.add('active');
+      if (tab === 'map') setTimeout(() => map.invalidateSize(), 150);
+      if (tab === 'history') renderTimeline();
+    }
+
+    function getDistanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371e3;
+      const p1 = lat1 * Math.PI / 180, p2 = lat2 * Math.PI / 180;
+      const dp = (lat2 - lat1) * Math.PI / 180, dl = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dp/2)**2 + Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function toggleTracking() {
+      if (!navigator.geolocation) {
+        alert('Seu navegador não suporta geolocalização.');
+        return;
+      }
+      if (!isTracking) {
+        watchId = navigator.geolocation.watchPosition(onPositionSuccess, onPositionError, {
+          enableHighAccuracy: true,
+          maximumAge: 5000,
+          timeout: 15000
+        });
+        isTracking = true;
+        document.getElementById('statusBadge').className = 'badge badge-on';
+        document.getElementById('statusBadge').innerText = 'Proteção Ativa';
+        document.getElementById('btnToggleTrack').innerText = '⏸ Pausar Proteção';
+      } else {
+        navigator.geolocation.clearWatch(watchId);
+        isTracking = false;
+        document.getElementById('statusBadge').className = 'badge badge-off';
+        document.getElementById('statusBadge').innerText = 'Monitoramento Pausado';
+        document.getElementById('btnToggleTrack').innerText = '▶ Iniciar Proteção';
+      }
+    }
+
+    function onPositionSuccess(pos) {
+      const { latitude, longitude, accuracy } = pos.coords;
+      const now = new Date();
+      const latLng = [latitude, longitude];
+
+      if (!marker) {
+        marker = L.marker(latLng).addTo(map).bindPopup('Posição Atual — 32 Guardião').openPopup();
+      } else {
+        marker.setLatLng
