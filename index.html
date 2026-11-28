@@ -82,7 +82,7 @@ header {
 
 #mapa {
   width: 100%;
-  height: 300px;
+  height: 320px;
   border: 2px solid #0A2342;
   border-radius: 12px;
   margin-bottom: 12px;
@@ -90,14 +90,40 @@ header {
   z-index: 1;
 }
 
-.rotulo-nome {
+.pino-pessoa-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate(-50%, -85%);
+}
+
+.pino-foto {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 3px solid #0A2342;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  object-fit: cover;
   background: #0A2342;
   color: #FFFFFF;
-  border: 2px solid #FFFFFF;
-  border-radius: 6px;
-  padding: 3px 8px;
-  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
   font-weight: bold;
+}
+
+.pino-nome {
+  margin-top: 2px;
+  background: #0A2342;
+  color: #FFFFFF;
+  border: 1.5px solid #FFFFFF;
+  border-radius: 6px;
+  padding: 1px 6px;
+  font-size: 13px;
+  font-weight: bold;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
 }
 
 .botoes-acao {
@@ -160,6 +186,43 @@ header {
   border-radius: 10px;
   padding: 11px;
   margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar-lista {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid #0A2342;
+  object-fit: cover;
+  background: #0A2342;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.foto-seletor-linha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.btn-galeria {
+  background: #FFFFFF;
+  color: #0A2342;
+  border: 2px solid #0A2342;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
 }
 
 label {
@@ -171,7 +234,8 @@ label {
   font-size: 17px;
 }
 
-input {
+input[type="text"],
+input[type="email"] {
   width: 100%;
   box-sizing: border-box;
   padding: 12px;
@@ -180,6 +244,10 @@ input {
   border-radius: 8px;
   background: #FFFFFF;
   color: #0F1E30;
+}
+
+.input-arquivo-oculto {
+  display: none;
 }
 
 .btn-azul {
@@ -273,17 +341,24 @@ nav {
     <div class="icone-escudo">32</div>
     <span class="titulo-app">32 Guardião</span>
   </div>
-  <button class="btn-copiar-topo" onclick="copiarLink()">Copiar Link</button>
+  <button type="button" class="btn-copiar-topo" onclick="copiarLink()">Copiar Link</button>
 </header>
 
 <div class="container">
-  <!-- ABA 1: CADASTRO DIRETO (aparece primeiro se ainda não tiver cadastro) -->
+  <!-- CADASTRO INICIAL -->
   <div id="aba-cadastro" class="aba">
     <div class="caixa" style="border: 2px solid #0A2342;">
       <h2>Cadastro na Rede 32 Guardião</h2>
       <p id="texto-convite" style="margin:0 0 10px 0;color:#4A607A;font-size:16px;">
-        Preencha seus dados uma única vez para entrar no mapa. Não precisa de senha.
+        Preencha seus dados e escolha sua foto da galeria para aparecer no mapa. Não precisa de senha.
       </p>
+
+      <label>Foto da Galeria</label>
+      <div class="foto-seletor-linha">
+        <div id="cad-foto-preview" class="avatar-lista">32</div>
+        <button type="button" class="btn-galeria" onclick="abrirGaleria('cad-foto')">Escolher da Galeria</button>
+        <input type="file" id="cad-foto" class="input-arquivo-oculto" accept="image/*" onchange="processarFoto(this, 'cad')">
+      </div>
 
       <label for="cad-nome">Nome</label>
       <input type="text" id="cad-nome" placeholder="Ex: Junior Costa">
@@ -307,7 +382,7 @@ nav {
     </div>
   </div>
 
-  <!-- ABA 2: MAPA & SOS -->
+  <!-- MAPA & SOS -->
   <div id="aba-mapa" class="aba">
     <div class="faixa-grupo">
       <div>
@@ -338,7 +413,7 @@ nav {
     </div>
   </div>
 
-  <!-- ABA 3: HISTÓRICO -->
+  <!-- HISTÓRICO -->
   <div id="aba-historico" class="aba">
     <div class="caixa">
       <h2>Histórico e Álibi</h2>
@@ -346,7 +421,7 @@ nav {
     </div>
   </div>
 
-  <!-- ABA 4: GRUPOS & EDITAR CADASTRO -->
+  <!-- GRUPOS & EDITAR CADASTRO -->
   <div id="aba-grupos" class="aba">
     <div class="caixa">
       <h2>Criar ou Mudar Grupo</h2>
@@ -362,7 +437,15 @@ nav {
     </div>
 
     <div class="caixa">
-      <h2>Meu Cadastro</h2>
+      <h2>Meu Cadastro e Foto</h2>
+
+      <label>Foto da Galeria</label>
+      <div class="foto-seletor-linha">
+        <div id="ed-foto-preview" class="avatar-lista">32</div>
+        <button type="button" class="btn-galeria" onclick="abrirGaleria('ed-foto')">Escolher da Galeria</button>
+        <input type="file" id="ed-foto" class="input-arquivo-oculto" accept="image/*" onchange="processarFoto(this, 'ed')">
+      </div>
+
       <label for="ed-nome">Nome</label>
       <input type="text" id="ed-nome">
       <label for="ed-endereco">Endereço</label>
@@ -389,14 +472,84 @@ var camadaMarcadores = null;
 var watchId = null;
 var monitorando = false;
 
+var fotoCadastroTemp = '';
+var fotoEdicaoTemp = '';
+
 var params = new URLSearchParams(window.location.search);
 var grupoDaUrl = params.get('grupo');
+
+function abrirGaleria(inputId) {
+  var inp = document.getElementById(inputId);
+  if (inp) inp.click();
+}
 
 function mostrarAviso(msg) {
   var el = document.getElementById('aviso');
   el.textContent = msg;
   el.style.display = 'block';
   setTimeout(function() { el.style.display = 'none'; }, 3200);
+}
+
+function iniciaisNome(nome) {
+  if (!nome) return '32';
+  var partes = nome.trim().split(/\s+/);
+  if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
+  return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
+}
+
+function renderAvatarHtml(foto, nome, classeExtra) {
+  var cls = classeExtra || 'avatar-lista';
+  if (foto) {
+    return '<img src="' + foto + '" alt="' + (nome || 'Foto') + '" class="' + cls + '">';
+  }
+  return '<div class="' + cls + '">' + iniciaisNome(nome) + '</div>';
+}
+
+function atualizarPreviaFoto(alvo, foto, nome) {
+  var box = document.getElementById(alvo + '-foto-preview');
+  if (!box) return;
+  if (foto) {
+    box.outerHTML = '<img id="' + alvo + '-foto-preview" src="' + foto + '" alt="' + (nome || 'Foto') + '" class="avatar-lista">';
+  } else {
+    box.outerHTML = '<div id="' + alvo + '-foto-preview" class="avatar-lista">' + iniciaisNome(nome) + '</div>';
+  }
+}
+
+function processarFoto(inputEl, alvo) {
+  var arquivo = inputEl.files && inputEl.files[0];
+  if (!arquivo) return;
+
+  var leitor = new FileReader();
+  leitor.onload = function(evento) {
+    var img = new Image();
+    img.onload = function() {
+      var tamanho = 120;
+      var canvas = document.createElement('canvas');
+      canvas.width = tamanho;
+      canvas.height = tamanho;
+      var ctx = canvas.getContext('2d');
+
+      var menorLado = Math.min(img.width, img.height);
+      var sx = (img.width - menorLado) / 2;
+      var sy = (img.height - menorLado) / 2;
+
+      ctx.drawImage(img, sx, sy, menorLado, menorLado, 0, 0, tamanho, tamanho);
+      var fotoReduzida = canvas.toDataURL('image/jpeg', 0.75);
+
+      if (alvo === 'cad') {
+        fotoCadastroTemp = fotoReduzida;
+        var nomeCad = document.getElementById('cad-nome').value;
+        atualizarPreviaFoto('cad', fotoReduzida, nomeCad);
+      } else {
+        fotoEdicaoTemp = fotoReduzida;
+        var nomeEd = document.getElementById('ed-nome').value;
+        atualizarPreviaFoto('ed', fotoReduzida, nomeEd);
+      }
+      mostrarAviso('Foto da galeria carregada!');
+    };
+    img.src = evento.target.result;
+  };
+  leitor.readAsDataURL(arquivo);
 }
 
 function getPerfil() {
@@ -439,6 +592,19 @@ function iniciarMapa() {
   }, 200);
 }
 
+function criarIconePessoa(p) {
+  var miolo = p.foto
+    ? '<img src="' + p.foto + '" alt="' + p.nome + '" class="pino-foto">'
+    : '<div class="pino-foto">' + iniciaisNome(p.nome) + '</div>';
+
+  return L.divIcon({
+    className: '',
+    html: '<div class="pino-pessoa-wrap">' + miolo + '<div class="pino-nome">' + p.nome + '</div></div>',
+    iconSize: [0, 0],
+    iconAnchor: [0, 0]
+  });
+}
+
 function renderizarPessoas() {
   var perfil = getPerfil();
   if (!perfil) return;
@@ -454,26 +620,16 @@ function renderizarPessoas() {
     var item = document.createElement('div');
     item.className = 'card-pessoa';
     item.innerHTML =
+      renderAvatarHtml(p.foto, p.nome, 'avatar-lista') +
+      '<div>' +
       '<div style="font-weight:bold;color:#0A2342;font-size:18px;">' + p.nome + '</div>' +
-      '<div style="font-size:16px;color:#4A607A;">End: ' + p.endereco + '</div>' +
-      '<div style="font-size:16px;color:#4A607A;">E-mail: ' + p.email + '</div>';
+      '<div style="font-size:15px;color:#4A607A;">End: ' + p.endereco + '</div>' +
+      '<div style="font-size:15px;color:#4A607A;">E-mail: ' + p.email + '</div>' +
+      '</div>';
     lista.appendChild(item);
 
     if (p.lat && p.lng && camadaMarcadores) {
-      var marc = L.circleMarker([p.lat, p.lng], {
-        radius: 10,
-        fillColor: '#0A2342',
-        color: '#FFFFFF',
-        weight: 3,
-        fillOpacity: 1
-      }).addTo(camadaMarcadores);
-
-      marc.bindTooltip(p.nome, {
-        permanent: true,
-        direction: 'top',
-        className: 'rotulo-nome',
-        offset: [0, -8]
-      }).openTooltip();
+      L.marker([p.lat, p.lng], { icon: criarIconePessoa(p) }).addTo(camadaMarcadores);
     }
   });
 }
@@ -486,7 +642,7 @@ function renderizarHistorico() {
     return;
   }
   el.innerHTML = hist.slice().reverse().map(function(h) {
-    return '<div class="card-pessoa">' +
+    return '<div class="card-pessoa" style="display:block;">' +
       '<div style="font-weight:bold;color:' + (h.tipo === 'SOS' ? '#C62828' : '#0A2342') + ';">' + h.tipo + ' - ' + h.nome + '</div>' +
       '<div style="font-size:15px;color:#4A607A;">Grupo: ' + h.grupo + ' | ' + h.hora + '</div>' +
       '<div style="font-size:15px;color:#4A607A;">' + h.coords + '</div>' +
@@ -497,12 +653,14 @@ function renderizarHistorico() {
 function atualizarTela() {
   var p = getPerfil();
   if (!p) return;
+  fotoEdicaoTemp = p.foto || '';
   document.getElementById('nome-grupo-topo').textContent = p.grupo;
   document.getElementById('dado-nome').textContent = p.nome;
   document.getElementById('campo-grupo').value = p.grupo;
   document.getElementById('ed-nome').value = p.nome;
   document.getElementById('ed-endereco').value = p.endereco;
   document.getElementById('ed-email').value = p.email;
+  atualizarPreviaFoto('ed', p.foto || '', p.nome);
   renderizarPessoas();
   renderizarHistorico();
 }
@@ -515,6 +673,7 @@ function gravarPessoa(p, lat, lng) {
     endereco: p.endereco,
     email: p.email,
     grupo: p.grupo,
+    foto: p.foto || (idx >= 0 ? lista[idx].foto : ''),
     lat: lat || (idx >= 0 ? lista[idx].lat : -32.1833),
     lng: lng || (idx >= 0 ? lista[idx].lng : -52.1667)
   };
@@ -534,7 +693,7 @@ function concluirCadastro() {
     return;
   }
 
-  var perfil = { nome: nome, endereco: endereco, email: email, grupo: grupo };
+  var perfil = { nome: nome, endereco: endereco, email: email, grupo: grupo, foto: fotoCadastroTemp };
   localStorage.setItem('g32_perfil', JSON.stringify(perfil));
   gravarPessoa(perfil);
 
@@ -544,7 +703,7 @@ function concluirCadastro() {
 }
 
 function salvarEdicaoCadastro() {
-  var atual = getPerfil() || { grupo: 'Família' };
+  var atual = getPerfil() || { grupo: 'Família', foto: '' };
   var nome = document.getElementById('ed-nome').value.trim();
   var endereco = document.getElementById('ed-endereco').value.trim();
   var email = document.getElementById('ed-email').value.trim();
@@ -552,11 +711,17 @@ function salvarEdicaoCadastro() {
     mostrarAviso('Preencha todos os campos.');
     return;
   }
-  var novo = { nome: nome, endereco: endereco, email: email, grupo: atual.grupo };
+  var novo = {
+    nome: nome,
+    endereco: endereco,
+    email: email,
+    grupo: atual.grupo,
+    foto: fotoEdicaoTemp || atual.foto || ''
+  };
   localStorage.setItem('g32_perfil', JSON.stringify(novo));
   gravarPessoa(novo);
   atualizarTela();
-  mostrarAviso('Cadastro atualizado!');
+  mostrarAviso('Cadastro e foto atualizados!');
 }
 
 function setGrupoRapido(nomeG) {
@@ -668,7 +833,7 @@ function abrirAba(idAba, btn) {
   if (!perfil) {
     if (grupoDaUrl) {
       document.getElementById('cad-grupo').value = grupoDaUrl;
-      document.getElementById('texto-convite').textContent = 'Convite para o grupo "' + grupoDaUrl + '". Preencha seus dados.';
+      document.getElementById('texto-convite').textContent = 'Convite para o grupo "' + grupoDaUrl + '". Escolha sua foto da galeria e preencha seus dados.';
     }
     abrirAba('aba-cadastro', document.getElementById('nav-grupos'));
   } else {
