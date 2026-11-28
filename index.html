@@ -1,328 +1,503 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>32 Guardião</title>
-  <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#0A2342" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <style>
-    :root {
-      --navy: #0A2342;
-      --navy-light: #163A66;
-      --bg-white: #FFFFFF;
-      --bg-card: #F4F7FA;
-      --border: #D5DFEA;
-      --text-main: #0F1E30;
-      --text-muted: #4A5D75;
-      --green: #12804A;
-      --red: #C81E1E;
-      --teal: #0E9F9A;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>32 Guardiao</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+body {
+  margin: 0;
+  padding: 0 0 85px 0;
+  background: #FFFFFF;
+  color: #0F1E30;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 18px;
+}
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
+header {
+  background: #0A2342;
+  color: #FFFFFF;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 999;
+}
 
-    body {
-      background-color: var(--bg-white);
-      color: var(--text-main);
-      font-size: 18px;
-      line-height: 1.45;
-      padding-bottom: 84px;
-    }
+.topo-esq {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 
-    /* Cabeçalho Azul-Marinho */
-    header {
-      background-color: var(--navy);
-      color: #FFFFFF;
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      box-shadow: 0 2px 8px rgba(10, 35, 66, 0.25);
-    }
+.icone-escudo {
+  width: 36px;
+  height: 36px;
+  background: #07172C;
+  border: 2px solid #4A77A8;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 16px;
+}
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+.titulo-app {
+  font-size: 22px;
+  font-weight: bold;
+}
 
-    .brand-icon {
-      width: 38px;
-      height: 38px;
-      background: #0D1724;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 1.5px solid #3B5B82;
-      flex-shrink: 0;
-    }
+.btn-copiar-topo {
+  background: #173D6B;
+  color: #FFFFFF;
+  border: 1px solid #6D9AC9;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
 
-    .brand-title {
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-    }
+.container {
+  padding: 14px;
+  max-width: 680px;
+  margin: 0 auto;
+}
 
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+.faixa-grupo {
+  background: #F2F6FA;
+  border: 1px solid #C9D6E3;
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
 
-    .status-pill {
-      font-size: 13px;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 20px;
-      background: rgba(255, 255, 255, 0.16);
-      color: #FFFFFF;
-      white-space: nowrap;
-    }
+#mapa {
+  width: 100%;
+  height: 300px;
+  border: 2px solid #0A2342;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  background: #E5ECF2;
+}
 
-    .status-pill.active {
-      background: #16A34A;
-    }
+.rotulo-nome {
+  background: #0A2342;
+  color: #FFFFFF;
+  border: 2px solid #FFFFFF;
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 14px;
+  font-weight: bold;
+}
 
-    .btn-copy-header {
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      color: #FFFFFF;
-      border-radius: 10px;
-      width: 40px;
-      height: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
+.botoes-acao {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
 
-    .btn-copy-header:active {
-      background: rgba(255, 255, 255, 0.3);
-    }
+.btn-verde {
+  flex: 1;
+  background: #137A48;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  padding: 15px 10px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+}
 
-    /* Container Principal */
-    main {
-      padding: 14px;
-      max-width: 680px;
-      margin: 0 auto;
-    }
+.btn-vermelho {
+  flex: 1;
+  background: #C62828;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  padding: 15px 10px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+}
 
-    .section {
-      display: none;
-    }
+.caixa {
+  background: #F7F9FC;
+  border: 1px solid #D0DCE8;
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
 
-    .section.active {
-      display: block;
-    }
+.caixa h2 {
+  margin: 0 0 10px 0;
+  color: #0A2342;
+  font-size: 20px;
+}
 
-    /* Faixa do Grupo Ativo */
-    .group-banner {
-      background: var(--bg-card);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
+.linha-dado {
+  padding: 7px 0;
+  border-bottom: 1px solid #E1E8F0;
+  font-size: 17px;
+}
 
-    .group-banner strong {
-      color: var(--navy);
-      font-size: 18px;
-    }
+.linha-dado:last-child {
+  border-bottom: none;
+}
 
-    .btn-small-copy {
-      background: var(--navy);
-      color: #FFFFFF;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 15px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-    }
+.card-pessoa {
+  background: #FFFFFF;
+  border: 1px solid #C9D6E3;
+  border-radius: 10px;
+  padding: 11px;
+  margin-bottom: 8px;
+}
 
-    /* Mapa */
-    #map-container {
-      width: 100%;
-      height: 310px;
-      border-radius: 14px;
-      border: 2px solid var(--border);
-      overflow: hidden;
-      margin-bottom: 14px;
-      background: #E9EEF5;
-    }
+label {
+  display: block;
+  margin-top: 10px;
+  margin-bottom: 4px;
+  font-weight: bold;
+  color: #0A2342;
+  font-size: 17px;
+}
 
-    #map {
-      width: 100%;
-      height: 100%;
-    }
+input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  font-size: 18px;
+  border: 1px solid #9FB3C8;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #0F1E30;
+}
 
-    /* Etiqueta permanente com nome no mapa */
-    .person-label {
-      background: var(--navy);
-      color: #FFFFFF;
-      border: 2px solid #FFFFFF;
-      border-radius: 8px;
-      padding: 3px 8px;
-      font-size: 14px;
-      font-weight: 700;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-    }
+.btn-azul {
+  width: 100%;
+  margin-top: 12px;
+  padding: 14px;
+  background: #0A2342;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+}
 
-    /* Botões Principais */
-    .action-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
 
-    .btn-action {
-      border: none;
-      border-radius: 14px;
-      padding: 16px 12px;
-      font-size: 18px;
-      font-weight: 800;
-      color: #FFFFFF;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
-    }
+.chip {
+  background: #FFFFFF;
+  color: #0A2342;
+  border: 1.5px solid #0A2342;
+  border-radius: 18px;
+  padding: 6px 12px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
 
-    .btn-start {
-      background-color: var(--green);
-    }
+.aba {
+  display: none;
+}
 
-    .btn-start.running {
-      background-color: var(--navy-light);
-    }
+.aba.ativa {
+  display: block;
+}
 
-    .btn-sos {
-      background-color: var(--red);
-    }
+#cadastro-tela {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 35, 66, 0.85);
+  z-index: 2000;
+  padding: 16px;
+  overflow-y: auto;
+}
 
-    /* Cards Brancos/Claros */
-    .card {
-      background: var(--bg-card);
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
+#cadastro-tela.aberta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
-    .card h2 {
-      font-size: 20px;
-      color: var(--navy);
-      margin-bottom: 10px;
-    }
+.cadastro-caixa {
+  background: #FFFFFF;
+  width: 100%;
+  max-width: 460px;
+  border-radius: 14px;
+  padding: 18px;
+}
 
-    .telemetry-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 17px;
-    }
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #FFFFFF;
+  border-top: 2px solid #C9D6E3;
+  display: flex;
+  justify-content: space-around;
+  padding: 8px 4px;
+  z-index: 999;
+}
 
-    .telemetry-row:last-child {
-      border-bottom: none;
-    }
+.btn-nav {
+  background: none;
+  border: none;
+  font-size: 15px;
+  font-weight: bold;
+  color: #4A607A;
+  cursor: pointer;
+}
 
-    .telemetry-row span:first-child {
-      color: var(--text-muted);
-      font-weight: 600;
-    }
+.btn-nav.ativa {
+  color: #0A2342;
+}
 
-    .telemetry-row span:last-child {
-      font-weight: 700;
-      color: var(--text-main);
-      text-align: right;
-    }
+#aviso {
+  display: none;
+  position: fixed;
+  bottom: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0A2342;
+  color: #FFFFFF;
+  padding: 11px 16px;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: bold;
+  z-index: 3000;
+  width: 88%;
+  max-width: 400px;
+  text-align: center;
+}
+</style>
+</head>
+<body>
 
-    /* Lista de Pessoas na Rede */
-    .member-item {
-      background: #FFFFFF;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
+<header>
+  <div class="topo-esq">
+    <div class="icone-escudo">32</div>
+    <span class="titulo-app">32 Guardiao</span>
+  </div>
+  <button class="btn-copiar-topo" onclick="copiarLink()">Copiar Link</button>
+</header>
 
-    .member-name {
-      font-size: 19px;
-      font-weight: 800;
-      color: var(--navy);
-    }
+<div class="container">
+  <div id="aba-mapa" class="aba ativa">
+    <div class="faixa-grupo">
+      <div>
+        <div style="font-size:14px;color:#4A607A;">Grupo atual:</div>
+        <strong id="nome-grupo-topo">Familia</strong>
+      </div>
+      <button class="btn-copiar-topo" onclick="copiarLink()">Copiar Link</button>
+    </div>
 
-    .member-detail {
-      font-size: 16px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
+    <div id="mapa"></div>
 
-    /* Formulários */
-    label {
-      display: block;
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--navy);
-      margin-bottom: 5px;
-      margin-top: 10px;
-    }
+    <div class="botoes-acao">
+      <button id="btn-protecao" class="btn-verde" onclick="toggleProtecao()">Iniciar Protecao</button>
+      <button class="btn-vermelho" onclick="enviarSOS()">BOTAO SOS</button>
+    </div>
 
-    input, select {
-      width: 100%;
-      padding: 13px;
-      font-size: 18px;
-      border: 1.5px solid #B8C7D9;
-      border-radius: 10px;
-      background: #FFFFFF;
-      color: var(--text-main);
-    }
+    <div class="caixa">
+      <h2>Telemetria</h2>
+      <div class="linha-dado"><strong>Nome:</strong> <span id="dado-nome">--</span></div>
+      <div class="linha-dado"><strong>Coordenadas:</strong> <span id="dado-coords">Aguardando GPS...</span></div>
+      <div class="linha-dado"><strong>Precisao:</strong> <span id="dado-precisao">--</span></div>
+      <div class="linha-dado"><strong>Atualizacao:</strong> <span id="dado-hora">--</span></div>
+    </div>
 
-    .btn-primary {
-      width: 100%;
-      background: var(--navy);
-      color: #FFFFFF;
-      border: none;
-      border-radius: 12px;
-      padding: 15px;
-      font-size: 19px;
-      font-weight: 800;
-      margin-top: 14px;
-      cursor: pointer;
-    }
+    <div class="caixa">
+      <h2>Pessoas no Grupo (<span id="qtd-pessoas">0</span>)</h2>
+      <div id="lista-pessoas"></div>
+    </div>
+  </div>
 
-    .preset-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
-    }
+  <div id="aba-historico" class="aba">
+    <div class="caixa">
+      <h2>Historico e Alibi</h2>
+      <div id="lista-historico"></div>
+    </div>
+  </div>
 
-    .chip {
-      background: #FFFFFF;
-      border: 1.5px solid var(--navy);
-      color: var(--navy);
-      border-radius: 20px;
-      padding: 
+  <div id="aba-grupos" class="aba">
+    <div class="caixa">
+      <h2>Criar ou Mudar Grupo</h2>
+      <div class="chips">
+        <button class="chip" onclick="setGrupoRapido('Familia')">Familia</button>
+        <button class="chip" onclick="setGrupoRapido('Amigos')">Amigos</button>
+        <button class="chip" onclick="setGrupoRapido('Escola')">Escola</button>
+        <button class="chip" onclick="setGrupoRapido('Protecao')">Protecao</button>
+      </div>
+      <label for="campo-grupo">Nome do Grupo</label>
+      <input type="text" id="campo-grupo" placeholder="Ex: Familia">
+      <button class="btn-azul" onclick="salvarGrupo()">Salvar Grupo e Copiar Link</button>
+    </div>
+
+    <div class="caixa">
+      <h2>Meu Cadastro</h2>
+      <label for="ed-nome">Nome</label>
+      <input type="text" id="ed-nome">
+      <label for="ed-endereco">Endereco</label>
+      <input type="text" id="ed-endereco">
+      <label for="ed-email">E-mail</label>
+      <input type="email" id="ed-email">
+      <button class="btn-azul" onclick="salvarEdicaoCadastro()">Salvar Cadastro</button>
+    </div>
+  </div>
+</div>
+
+<div id="cadastro-tela">
+  <div class="cadastro-caixa">
+    <h2 style="margin:0 0 6px 0;color:#0A2342;">Cadastro 32 Guardiao</h2>
+    <p id="texto-convite" style="margin:0 0 10px 0;color:#4A607A;font-size:16px;">Preencha seus dados para entrar. Nao precisa de senha.</p>
+
+    <label for="cad-nome">Nome</label>
+    <input type="text" id="cad-nome" placeholder="Seu nome">
+
+    <label for="cad-endereco">Endereco</label>
+    <input type="text" id="cad-endereco" placeholder="Rua, numero, bairro">
+
+    <label for="cad-email">E-mail</label>
+    <input type="email" id="cad-email" placeholder="seu@email.com">
+
+    <label for="cad-grupo">Grupo</label>
+    <input type="text" id="cad-grupo" value="Familia">
+
+    <button class="btn-azul" onclick="concluirCadastro()">Entrar Agora</button>
+  </div>
+</div>
+
+<div id="aviso"></div>
+
+<nav>
+  <button class="btn-nav ativa" onclick="abrirAba('aba-mapa', this)">Mapa & SOS</button>
+  <button class="btn-nav" onclick="abrirAba('aba-historico', this)">Historico</button>
+  <button class="btn-nav" onclick="abrirAba('aba-grupos', this)">Grupos</button>
+</nav>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+var mapa;
+var camadaMarcadores;
+var watchId = null;
+var monitorando = false;
+
+var params = new URLSearchParams(window.location.search);
+var grupoDaUrl = params.get('grupo');
+
+function mostrarAviso(msg) {
+  var el = document.getElementById('aviso');
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(function() { el.style.display = 'none'; }, 3000);
+}
+
+function getPerfil() {
+  var d = localStorage.getItem('g32_perfil');
+  return d ? JSON.parse(d) : null;
+}
+
+function getPessoas() {
+  var d = localStorage.getItem('g32_pessoas');
+  return d ? JSON.parse(d) : [];
+}
+
+function getHistorico() {
+  var d = localStorage.getItem('g32_historico');
+  return d ? JSON.parse(d) : [];
+}
+
+function iniciarMapa() {
+  mapa = L.map('mapa').setView([-32.1833, -52.1667], 14);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: 'OpenStreetMap'
+  }).addTo(mapa);
+  camadaMarcadores = L.layerGroup().addTo(mapa);
+  renderizarPessoas();
+}
+
+function renderizarPessoas() {
+  var perfil = getPerfil();
+  if (!perfil) return;
+
+  var todas = getPessoas().filter(function(p) { return p.grupo === perfil.grupo; });
+  document.getElementById('qtd-pessoas').textContent = todas.length;
+
+  var lista = document.getElementById('lista-pessoas');
+  lista.innerHTML = '';
+  if (camadaMarcadores) camadaMarcadores.clearLayers();
+
+  todas.forEach(function(p) {
+    var item = document.createElement('div');
+    item.className = 'card-pessoa';
+    item.innerHTML =
+      '<div style="font-weight:bold;color:#0A2342;font-size:18px;">' + p.nome + '</div>' +
+      '<div style="font-size:16px;color:#4A607A;">End: ' + p.endereco + '</div>' +
+      '<div style="font-size:16px;color:#4A607A;">Email: ' + p.email + '</div>';
+    lista.appendChild(item);
+
+    if (p.lat && p.lng && camadaMarcadores) {
+      var marc = L.circleMarker([p.lat, p.lng], {
+        radius: 9,
+        fillColor: '#0A2342',
+        color: '#FFFFFF',
+        weight: 3,
+        fillOpacity: 1
+      }).addTo(camadaMarcadores);
+
+      marc.bindTooltip(p.nome, {
+        permanent: true,
+        direction: 'top',
+        className: 'rotulo-nome',
+        offset: [0, -7]
+      }).openTooltip();
+    }
+  });
+}
+
+function renderizarHistorico() {
+  var hist = getHistorico();
+  var el = document.getElementById('lista-historico');
+  if (hist.length === 0) {
+    el.innerHTML = '<div style="color:#4A607A;">Nenhum registro ainda.</div>';
+    return;
+  }
+  el.innerHTML = hist.slice().reverse().map(function(h) {
+    return '<div class="card-pessoa">' +
+      '<div style="font-weight:bold;color:' + (h.tipo === 'SOS' ? '#C62828' : '#0A2342') + ';">' + h.tipo + ' - ' + h.nome + '</div>' +
+      '<div style="font-size:15px;color:#4A607A;">Grupo: ' + h.grupo + ' | ' + h.hora + '</div>' +
+      '<div style="font-size:15px;color:#4A607A;">' + h.coords + '</div>' +
+      '</div>';
+  }).join('');
+}
+
+function atualizarTela() {
+  var p = getPerfil();
+  if (!p) return;
+  document.getElementById('nome-grupo-topo').textContent = p.grupo;
+  document.getElementById('dado-nome').textContent = p.nome;
+  document.getElementById('campo-grupo').value = p.grupo;
+  document.getElementById('ed-nome').value = p.nome;
+  document.getElementById('ed-endereco').value = p.endereco;
+  document.getElementById('ed-email').value = p.email;
+  renderizarPessoas();
+  renderizarHistorico();
