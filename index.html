@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>32 Guardiao</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<title>32 Guardião</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <style>
 body {
   margin: 0;
@@ -87,6 +87,7 @@ header {
   border-radius: 12px;
   margin-bottom: 12px;
   background: #E5ECF2;
+  z-index: 1;
 }
 
 .rotulo-nome {
@@ -94,8 +95,8 @@ header {
   color: #FFFFFF;
   border: 2px solid #FFFFFF;
   border-radius: 6px;
-  padding: 2px 7px;
-  font-size: 14px;
+  padding: 3px 8px;
+  font-size: 15px;
   font-weight: bold;
 }
 
@@ -220,30 +221,6 @@ input {
   display: block;
 }
 
-#cadastro-tela {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(10, 35, 66, 0.85);
-  z-index: 2000;
-  padding: 16px;
-  overflow-y: auto;
-}
-
-#cadastro-tela.aberta {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.cadastro-caixa {
-  background: #FFFFFF;
-  width: 100%;
-  max-width: 460px;
-  border-radius: 14px;
-  padding: 18px;
-}
-
 nav {
   position: fixed;
   bottom: 0;
@@ -253,14 +230,14 @@ nav {
   border-top: 2px solid #C9D6E3;
   display: flex;
   justify-content: space-around;
-  padding: 8px 4px;
+  padding: 10px 4px;
   z-index: 999;
 }
 
 .btn-nav {
   background: none;
   border: none;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: bold;
   color: #4A607A;
   cursor: pointer;
@@ -294,34 +271,65 @@ nav {
 <header>
   <div class="topo-esq">
     <div class="icone-escudo">32</div>
-    <span class="titulo-app">32 Guardiao</span>
+    <span class="titulo-app">32 Guardião</span>
   </div>
   <button class="btn-copiar-topo" onclick="copiarLink()">Copiar Link</button>
 </header>
 
 <div class="container">
-  <div id="aba-mapa" class="aba ativa">
+  <!-- ABA 1: CADASTRO DIRETO (aparece primeiro se ainda não tiver cadastro) -->
+  <div id="aba-cadastro" class="aba">
+    <div class="caixa" style="border: 2px solid #0A2342;">
+      <h2>Cadastro na Rede 32 Guardião</h2>
+      <p id="texto-convite" style="margin:0 0 10px 0;color:#4A607A;font-size:16px;">
+        Preencha seus dados uma única vez para entrar no mapa. Não precisa de senha.
+      </p>
+
+      <label for="cad-nome">Nome</label>
+      <input type="text" id="cad-nome" placeholder="Ex: Junior Costa">
+
+      <label for="cad-endereco">Endereço</label>
+      <input type="text" id="cad-endereco" placeholder="Rua, número e bairro">
+
+      <label for="cad-email">E-mail</label>
+      <input type="email" id="cad-email" placeholder="seu@email.com">
+
+      <label for="cad-grupo">Grupo</label>
+      <div class="chips">
+        <button type="button" class="chip" onclick="document.getElementById('cad-grupo').value='Família'">Família</button>
+        <button type="button" class="chip" onclick="document.getElementById('cad-grupo').value='Amigos'">Amigos</button>
+        <button type="button" class="chip" onclick="document.getElementById('cad-grupo').value='Escola'">Escola</button>
+        <button type="button" class="chip" onclick="document.getElementById('cad-grupo').value='Proteção'">Proteção</button>
+      </div>
+      <input type="text" id="cad-grupo" value="Família" style="margin-top:8px;">
+
+      <button type="button" class="btn-azul" onclick="concluirCadastro()">Salvar e Abrir Mapa</button>
+    </div>
+  </div>
+
+  <!-- ABA 2: MAPA & SOS -->
+  <div id="aba-mapa" class="aba">
     <div class="faixa-grupo">
       <div>
         <div style="font-size:14px;color:#4A607A;">Grupo atual:</div>
-        <strong id="nome-grupo-topo">Familia</strong>
+        <strong id="nome-grupo-topo">Família</strong>
       </div>
-      <button class="btn-copiar-topo" onclick="copiarLink()">Copiar Link</button>
+      <button type="button" class="btn-copiar-topo" onclick="copiarLink()">Copiar Link</button>
     </div>
 
     <div id="mapa"></div>
 
     <div class="botoes-acao">
-      <button id="btn-protecao" class="btn-verde" onclick="toggleProtecao()">Iniciar Protecao</button>
-      <button class="btn-vermelho" onclick="enviarSOS()">BOTAO SOS</button>
+      <button type="button" id="btn-protecao" class="btn-verde" onclick="toggleProtecao()">Iniciar Proteção</button>
+      <button type="button" class="btn-vermelho" onclick="enviarSOS()">BOTÃO SOS</button>
     </div>
 
     <div class="caixa">
       <h2>Telemetria</h2>
       <div class="linha-dado"><strong>Nome:</strong> <span id="dado-nome">--</span></div>
       <div class="linha-dado"><strong>Coordenadas:</strong> <span id="dado-coords">Aguardando GPS...</span></div>
-      <div class="linha-dado"><strong>Precisao:</strong> <span id="dado-precisao">--</span></div>
-      <div class="linha-dado"><strong>Atualizacao:</strong> <span id="dado-hora">--</span></div>
+      <div class="linha-dado"><strong>Precisão:</strong> <span id="dado-precisao">--</span></div>
+      <div class="linha-dado"><strong>Atualização:</strong> <span id="dado-hora">--</span></div>
     </div>
 
     <div class="caixa">
@@ -330,73 +338,54 @@ nav {
     </div>
   </div>
 
+  <!-- ABA 3: HISTÓRICO -->
   <div id="aba-historico" class="aba">
     <div class="caixa">
-      <h2>Historico e Alibi</h2>
+      <h2>Histórico e Álibi</h2>
       <div id="lista-historico"></div>
     </div>
   </div>
 
+  <!-- ABA 4: GRUPOS & EDITAR CADASTRO -->
   <div id="aba-grupos" class="aba">
     <div class="caixa">
       <h2>Criar ou Mudar Grupo</h2>
       <div class="chips">
-        <button class="chip" onclick="setGrupoRapido('Familia')">Familia</button>
-        <button class="chip" onclick="setGrupoRapido('Amigos')">Amigos</button>
-        <button class="chip" onclick="setGrupoRapido('Escola')">Escola</button>
-        <button class="chip" onclick="setGrupoRapido('Protecao')">Protecao</button>
+        <button type="button" class="chip" onclick="setGrupoRapido('Família')">Família</button>
+        <button type="button" class="chip" onclick="setGrupoRapido('Amigos')">Amigos</button>
+        <button type="button" class="chip" onclick="setGrupoRapido('Escola')">Escola</button>
+        <button type="button" class="chip" onclick="setGrupoRapido('Proteção')">Proteção</button>
       </div>
       <label for="campo-grupo">Nome do Grupo</label>
-      <input type="text" id="campo-grupo" placeholder="Ex: Familia">
-      <button class="btn-azul" onclick="salvarGrupo()">Salvar Grupo e Copiar Link</button>
+      <input type="text" id="campo-grupo" placeholder="Ex: Família">
+      <button type="button" class="btn-azul" onclick="salvarGrupo()">Salvar Grupo e Copiar Link</button>
     </div>
 
     <div class="caixa">
       <h2>Meu Cadastro</h2>
       <label for="ed-nome">Nome</label>
       <input type="text" id="ed-nome">
-      <label for="ed-endereco">Endereco</label>
+      <label for="ed-endereco">Endereço</label>
       <input type="text" id="ed-endereco">
       <label for="ed-email">E-mail</label>
       <input type="email" id="ed-email">
-      <button class="btn-azul" onclick="salvarEdicaoCadastro()">Salvar Cadastro</button>
+      <button type="button" class="btn-azul" onclick="salvarEdicaoCadastro()">Salvar Cadastro</button>
     </div>
-  </div>
-</div>
-
-<div id="cadastro-tela">
-  <div class="cadastro-caixa">
-    <h2 style="margin:0 0 6px 0;color:#0A2342;">Cadastro 32 Guardiao</h2>
-    <p id="texto-convite" style="margin:0 0 10px 0;color:#4A607A;font-size:16px;">Preencha seus dados para entrar. Nao precisa de senha.</p>
-
-    <label for="cad-nome">Nome</label>
-    <input type="text" id="cad-nome" placeholder="Seu nome">
-
-    <label for="cad-endereco">Endereco</label>
-    <input type="text" id="cad-endereco" placeholder="Rua, numero, bairro">
-
-    <label for="cad-email">E-mail</label>
-    <input type="email" id="cad-email" placeholder="seu@email.com">
-
-    <label for="cad-grupo">Grupo</label>
-    <input type="text" id="cad-grupo" value="Familia">
-
-    <button class="btn-azul" onclick="concluirCadastro()">Entrar Agora</button>
   </div>
 </div>
 
 <div id="aviso"></div>
 
 <nav>
-  <button class="btn-nav ativa" onclick="abrirAba('aba-mapa', this)">Mapa & SOS</button>
-  <button class="btn-nav" onclick="abrirAba('aba-historico', this)">Historico</button>
-  <button class="btn-nav" onclick="abrirAba('aba-grupos', this)">Grupos</button>
+  <button type="button" id="nav-mapa" class="btn-nav" onclick="abrirAba('aba-mapa', this)">Mapa & SOS</button>
+  <button type="button" id="nav-hist" class="btn-nav" onclick="abrirAba('aba-historico', this)">Histórico</button>
+  <button type="button" id="nav-grupos" class="btn-nav" onclick="abrirAba('aba-grupos', this)">Cadastro & Grupos</button>
 </nav>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-var mapa;
-var camadaMarcadores;
+var mapa = null;
+var camadaMarcadores = null;
 var watchId = null;
 var monitorando = false;
 
@@ -407,32 +396,47 @@ function mostrarAviso(msg) {
   var el = document.getElementById('aviso');
   el.textContent = msg;
   el.style.display = 'block';
-  setTimeout(function() { el.style.display = 'none'; }, 3000);
+  setTimeout(function() { el.style.display = 'none'; }, 3200);
 }
 
 function getPerfil() {
-  var d = localStorage.getItem('g32_perfil');
-  return d ? JSON.parse(d) : null;
+  try {
+    var d = localStorage.getItem('g32_perfil');
+    return d ? JSON.parse(d) : null;
+  } catch (e) { return null; }
 }
 
 function getPessoas() {
-  var d = localStorage.getItem('g32_pessoas');
-  return d ? JSON.parse(d) : [];
+  try {
+    var d = localStorage.getItem('g32_pessoas');
+    return d ? JSON.parse(d) : [];
+  } catch (e) { return []; }
 }
 
 function getHistorico() {
-  var d = localStorage.getItem('g32_historico');
-  return d ? JSON.parse(d) : [];
+  try {
+    var d = localStorage.getItem('g32_historico');
+    return d ? JSON.parse(d) : [];
+  } catch (e) { return []; }
 }
 
 function iniciarMapa() {
-  mapa = L.map('mapa').setView([-32.1833, -52.1667], 14);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: 'OpenStreetMap'
-  }).addTo(mapa);
-  camadaMarcadores = L.layerGroup().addTo(mapa);
-  renderizarPessoas();
+  if (typeof L === 'undefined') {
+    document.getElementById('mapa').innerHTML = '<div style="padding:20px;color:#0A2342;">Verifique sua conexão com a internet para carregar o mapa.</div>';
+    return;
+  }
+  if (!mapa) {
+    mapa = L.map('mapa').setView([-32.1833, -52.1667], 14);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap'
+    }).addTo(mapa);
+    camadaMarcadores = L.layerGroup().addTo(mapa);
+  }
+  setTimeout(function() {
+    if (mapa) mapa.invalidateSize();
+    renderizarPessoas();
+  }, 200);
 }
 
 function renderizarPessoas() {
@@ -452,12 +456,12 @@ function renderizarPessoas() {
     item.innerHTML =
       '<div style="font-weight:bold;color:#0A2342;font-size:18px;">' + p.nome + '</div>' +
       '<div style="font-size:16px;color:#4A607A;">End: ' + p.endereco + '</div>' +
-      '<div style="font-size:16px;color:#4A607A;">Email: ' + p.email + '</div>';
+      '<div style="font-size:16px;color:#4A607A;">E-mail: ' + p.email + '</div>';
     lista.appendChild(item);
 
     if (p.lat && p.lng && camadaMarcadores) {
       var marc = L.circleMarker([p.lat, p.lng], {
-        radius: 9,
+        radius: 10,
         fillColor: '#0A2342',
         color: '#FFFFFF',
         weight: 3,
@@ -468,7 +472,7 @@ function renderizarPessoas() {
         permanent: true,
         direction: 'top',
         className: 'rotulo-nome',
-        offset: [0, -7]
+        offset: [0, -8]
       }).openTooltip();
     }
   });
@@ -501,3 +505,182 @@ function atualizarTela() {
   document.getElementById('ed-email').value = p.email;
   renderizarPessoas();
   renderizarHistorico();
+}
+
+function gravarPessoa(p, lat, lng) {
+  var lista = getPessoas();
+  var idx = lista.findIndex(function(item) { return item.email === p.email && item.grupo === p.grupo; });
+  var obj = {
+    nome: p.nome,
+    endereco: p.endereco,
+    email: p.email,
+    grupo: p.grupo,
+    lat: lat || (idx >= 0 ? lista[idx].lat : -32.1833),
+    lng: lng || (idx >= 0 ? lista[idx].lng : -52.1667)
+  };
+  if (idx >= 0) lista[idx] = obj;
+  else lista.push(obj);
+  localStorage.setItem('g32_pessoas', JSON.stringify(lista));
+}
+
+function concluirCadastro() {
+  var nome = document.getElementById('cad-nome').value.trim();
+  var endereco = document.getElementById('cad-endereco').value.trim();
+  var email = document.getElementById('cad-email').value.trim();
+  var grupo = document.getElementById('cad-grupo').value.trim() || 'Família';
+
+  if (!nome || !endereco || !email) {
+    mostrarAviso('Preencha Nome, Endereço e E-mail.');
+    return;
+  }
+
+  var perfil = { nome: nome, endereco: endereco, email: email, grupo: grupo };
+  localStorage.setItem('g32_perfil', JSON.stringify(perfil));
+  gravarPessoa(perfil);
+
+  abrirAba('aba-mapa', document.getElementById('nav-mapa'));
+  atualizarTela();
+  mostrarAviso('Cadastro salvo no grupo ' + grupo + '!');
+}
+
+function salvarEdicaoCadastro() {
+  var atual = getPerfil() || { grupo: 'Família' };
+  var nome = document.getElementById('ed-nome').value.trim();
+  var endereco = document.getElementById('ed-endereco').value.trim();
+  var email = document.getElementById('ed-email').value.trim();
+  if (!nome || !endereco || !email) {
+    mostrarAviso('Preencha todos os campos.');
+    return;
+  }
+  var novo = { nome: nome, endereco: endereco, email: email, grupo: atual.grupo };
+  localStorage.setItem('g32_perfil', JSON.stringify(novo));
+  gravarPessoa(novo);
+  atualizarTela();
+  mostrarAviso('Cadastro atualizado!');
+}
+
+function setGrupoRapido(nomeG) {
+  document.getElementById('campo-grupo').value = nomeG;
+}
+
+function salvarGrupo() {
+  var p = getPerfil();
+  if (!p) {
+    abrirAba('aba-cadastro', document.getElementById('nav-grupos'));
+    return;
+  }
+  var g = document.getElementById('campo-grupo').value.trim();
+  if (!g) {
+    mostrarAviso('Digite o nome do grupo.');
+    return;
+  }
+  p.grupo = g;
+  localStorage.setItem('g32_perfil', JSON.stringify(p));
+  gravarPessoa(p);
+  atualizarTela();
+  copiarLink();
+}
+
+function copiarLink() {
+  var p = getPerfil();
+  var g = p ? p.grupo : 'Família';
+  var url = window.location.origin + window.location.pathname + '?grupo=' + encodeURIComponent(g);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(function() {
+      mostrarAviso('Link copiado: ' + url);
+    }).catch(function() {
+      mostrarAviso(url);
+    });
+  } else {
+    mostrarAviso(url);
+  }
+}
+
+function registrarHistorico(tipo, coords) {
+  var p = getPerfil();
+  if (!p) return;
+  var h = getHistorico();
+  h.push({
+    tipo: tipo,
+    nome: p.nome,
+    grupo: p.grupo,
+    coords: coords,
+    hora: new Date().toLocaleString('pt-BR')
+  });
+  localStorage.setItem('g32_historico', JSON.stringify(h));
+  renderizarHistorico();
+}
+
+function toggleProtecao() {
+  var btn = document.getElementById('btn-protecao');
+  if (!monitorando) {
+    if (!navigator.geolocation) {
+      mostrarAviso('GPS indisponível.');
+      return;
+    }
+    monitorando = true;
+    btn.textContent = 'Pausar Proteção';
+    watchId = navigator.geolocation.watchPosition(function(pos) {
+      var lat = pos.coords.latitude;
+      var lng = pos.coords.longitude;
+      var prec = Math.round(pos.coords.accuracy);
+      var txt = lat.toFixed(5) + ', ' + lng.toFixed(5);
+
+      document.getElementById('dado-coords').textContent = txt;
+      document.getElementById('dado-precisao').textContent = prec + ' m';
+      document.getElementById('dado-hora').textContent = new Date().toLocaleTimeString('pt-BR');
+
+      var p = getPerfil();
+      if (p) {
+        gravarPessoa(p, lat, lng);
+        renderizarPessoas();
+      }
+      if (mapa) mapa.setView([lat, lng], 16);
+      registrarHistorico('GPS', txt);
+    }, function() {
+      mostrarAviso('Permita o GPS no Chrome.');
+    }, { enableHighAccuracy: true });
+  } else {
+    monitorando = false;
+    if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+    btn.textContent = 'Iniciar Proteção';
+  }
+}
+
+function enviarSOS() {
+  var coords = document.getElementById('dado-coords').textContent;
+  registrarHistorico('SOS', coords);
+  mostrarAviso('SOS enviado para o grupo!');
+}
+
+function abrirAba(idAba, btn) {
+  document.querySelectorAll('.aba').forEach(function(a) { a.classList.remove('ativa'); });
+  document.querySelectorAll('.btn-nav').forEach(function(b) { b.classList.remove('ativa'); });
+  document.getElementById(idAba).classList.add('ativa');
+  if (btn) btn.classList.add('ativa');
+  if (idAba === 'aba-mapa') {
+    iniciarMapa();
+  }
+}
+
+(function iniciarApp() {
+  var perfil = getPerfil();
+  if (!perfil) {
+    if (grupoDaUrl) {
+      document.getElementById('cad-grupo').value = grupoDaUrl;
+      document.getElementById('texto-convite').textContent = 'Convite para o grupo "' + grupoDaUrl + '". Preencha seus dados.';
+    }
+    abrirAba('aba-cadastro', document.getElementById('nav-grupos'));
+  } else {
+    if (grupoDaUrl && perfil.grupo !== grupoDaUrl) {
+      perfil.grupo = grupoDaUrl;
+      localStorage.setItem('g32_perfil', JSON.stringify(perfil));
+      gravarPessoa(perfil);
+    }
+    abrirAba('aba-mapa', document.getElementById('nav-mapa'));
+    atualizarTela();
+  }
+})();
+</script>
+</body>
+</html>
