@@ -389,18 +389,6 @@ input[type="tel"] {
   font-weight: 700;
   cursor: pointer;
 }
-.btn-secundario {
-  width: 100%;
-  margin-top: 8px;
-  padding: 10px;
-  background: #E5E7EB;
-  color: #111827;
-  border: 1px solid #9CA3AF;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-}
 .btn-amarelo {
   width: 100%;
   margin-top: 12px;
@@ -483,7 +471,7 @@ input[type="tel"] {
         </div>
         <div>
           <div class="titulo-app">32 Entregas</div>
-          <div class="sub-app">Entregar sua mercadoria com segurança • <span id="nome-grupo-topo">Família</span> • <span id="barra-nuvem">Modo local</span></div>
+          <div class="sub-app">Entregar sua mercadoria com segurança • <span id="nome-grupo-topo">32 Entregas</span> • <span id="barra-nuvem">Modo local</span></div>
         </div>
       </div>
       <div class="acoes-topo">
@@ -583,11 +571,11 @@ input[type="tel"] {
     <input type="email" id="cad-email" placeholder="seu@email.com">
     <label for="cad-grupo">Grupo</label>
     <div class="chips">
+      <button type="button" class="chip" onclick="document.getElementById('cad-grupo').value='32 Entregas'">32 Entregas</button>
       <button type="button" class="chip" onclick="document.getElementById('cad-grupo').value='Família'">Família</button>
-      <button type="button" class="chip" onclick="document.getElementById('cad-grupo').value='Amigos'">Amigos</button>
       <button type="button" class="chip" onclick="document.getElementById('cad-grupo').value='Proteção'">Proteção</button>
     </div>
-    <input type="text" id="cad-grupo" value="Família" placeholder="Nome do grupo" style="margin-top:8px;">
+    <input type="text" id="cad-grupo" value="32 Entregas" placeholder="Nome do grupo" style="margin-top:8px;">
     <button type="button" class="btn-primario" onclick="concluirCadastro()">Salvar e entrar</button>
   </div>
 </div>
@@ -600,14 +588,13 @@ input[type="tel"] {
   </div>
   <div class="caixa-form">
     <div style="font-size:13px;color:#4B5563;margin-bottom:6px;">
-      Guarda um ponto ou endereço lembrado. Isso não altera onde você está agora; serve para marcar destino ou começar trajeto.
+      Adicione um ponto ou endereço lembrado para usar como destino ou abrir o trajeto direto.
     </div>
     <label for="nome-novo-ponto">Nome do Ponto / Local</label>
     <input type="text" id="nome-novo-ponto" placeholder="Ex: Casa, Cliente, Esquina...">
     <label for="endereco-novo-ponto">Endereço lembrado (opcional)</label>
     <input type="text" id="endereco-novo-ponto" placeholder="Ex: Rua..., número">
     <button type="button" class="btn-primario" onclick="salvarPontoAtual()">Salvar ponto</button>
-    <button type="button" class="btn-secundario" onclick="recarregarPontosAgora()">Sincronizar / Recarregar pontos</button>
   </div>
   <div id="lista-pontos"></div>
 </div>
@@ -621,12 +608,12 @@ input[type="tel"] {
   <div class="caixa-form">
     <strong>Grupo Atual</strong>
     <div class="chips">
+      <button type="button" class="chip" onclick="setGrupoRapido('32 Entregas')">32 Entregas</button>
       <button type="button" class="chip" onclick="setGrupoRapido('Família')">Família</button>
-      <button type="button" class="chip" onclick="setGrupoRapido('Amigos')">Amigos</button>
       <button type="button" class="chip" onclick="setGrupoRapido('Proteção')">Proteção</button>
     </div>
     <label for="campo-grupo">Nome do Grupo</label>
-    <input type="text" id="campo-grupo" placeholder="Ex: Família">
+    <input type="text" id="campo-grupo" placeholder="Ex: 32 Entregas">
     <button type="button" class="btn-primario" onclick="salvarGrupo()">Salvar grupo</button>
   </div>
 
@@ -675,7 +662,6 @@ var firebaseAtivo = false;
 var refGrupoMembros = null;
 var refGrupoPontos = null;
 var refGrupoSOS = null;
-var refRaizGrupos = null;
 var membrosNuvem = [];
 var pontosNuvem = [];
 var alertaSOSAtual = null;
@@ -711,7 +697,8 @@ function mostrarAviso(msg) {
     if (!el) return;
     el.textContent = msg;
     el.style.display = 'block';
-    setTimeout(function() { el.style.display = 'none'; }, 2600);
+    clearTimeout(window._avisoTimer);
+    window._avisoTimer = setTimeout(function() { el.style.display = 'none'; }, 2600);
   } catch (e) {}
 }
 
@@ -884,29 +871,6 @@ function processarFoto(inputEl, alvo) {
       var bruto = evento && evento.target ? evento.target.result : '';
       if (!bruto) return;
       aplicarFotoEscolhida(alvo, bruto);
-      try {
-        var img = new Image();
-        img.onload = function() {
-          try {
-            var tamanho = 110;
-            var canvas = document.createElement('canvas');
-            canvas.width = tamanho;
-            canvas.height = tamanho;
-            var ctx = canvas.getContext('2d');
-            var menor = Math.min(img.width, img.height);
-            var sx = (img.width - menor) / 2;
-            var sy = (img.height - menor) / 2;
-            ctx.drawImage(img, sx, sy, menor, menor, 0, 0, tamanho, tamanho);
-            var reduzida = canvas.toDataURL('image/jpeg', 0.72);
-            if (reduzida && reduzida.length > 50) {
-              if (alvo === 'cad') fotoCadastroTemp = reduzida;
-              else fotoEdicaoTemp = reduzida;
-              atualizarPreviaFoto(alvo, reduzida, '');
-            }
-          } catch (eC) {}
-        };
-        img.src = bruto;
-      } catch (eI) {}
     };
     leitor.readAsDataURL(arquivo);
   } catch (e) {}
@@ -919,7 +883,7 @@ function limparFormularioCadastro(grupoNome) {
     if (el) el.value = '';
   });
   var gr = document.getElementById('cad-grupo');
-  if (gr) gr.value = grupoNome || 'Família';
+  if (gr) gr.value = grupoNome || '32 Entregas';
   atualizarPreviaFoto('cad', '', '');
 }
 
@@ -1063,4 +1027,756 @@ function renderizarAlertaSOSNaFrente() {
 function limparAlertaSOS() {
   alertaSOSAtual = null;
   salvarAlertaSOSLocal(null);
-  renderizarAlertaSOSNaFrente
+  renderizarAlertaSOSNaFrente();
+  var perfil = getPerfil();
+  var grupoAlvo = (perfil && perfil.grupo) ? perfil.grupo : (grupoDaUrl || '32 Entregas');
+  if (firebaseAtivo && db) {
+    try { db.ref('grupos/' + chaveLimpa(grupoAlvo) + '/sosAtivo').remove(); } catch (e) {}
+  }
+  mostrarAviso('SOS fechado.');
+}
+
+function enviarSOS() {
+  var p = getPerfil();
+  var quem = p ? (rotuloCurto(p) || 'Entregador') : '32 Entregas';
+  var grupoAlvo = p ? p.grupo : (grupoDaUrl || '32 Entregas');
+  var alerta = { quem: quem, grupo: grupoAlvo, hora: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) };
+  alertaSOSAtual = alerta;
+  salvarAlertaSOSLocal(alerta);
+  renderizarAlertaSOSNaFrente();
+  if (firebaseAtivo && db) {
+    try { db.ref('grupos/' + chaveLimpa(grupoAlvo) + '/sosAtivo').set(alerta); } catch (e) {}
+  }
+  mostrarAviso('SOS: ' + quem + ' solicitou');
+}
+
+function aoReceberErroGPS(err) {
+  var horEl = document.getElementById('dado-hora');
+  if (horEl) horEl.textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+  if (err && err.code === 1) {
+    registrarStatusGps('GPS bloqueado');
+    var locBloq = document.getElementById('dado-local');
+    if (locBloq) locBloq.textContent = 'Permita a localização no navegador';
+    mostrarAviso('Permita a localização nas configurações do navegador.');
+  } else {
+    registrarStatusGps('Sem sinal GPS');
+  }
+}
+
+function forcarAtualizacaoGPSAgora() {
+  var p = getPerfil();
+  if (!p) {
+    abrirTela('tela-cadastro');
+    mostrarAviso('Preencha seu cadastro primeiro.');
+    return;
+  }
+  if (!navigator.geolocation) {
+    mostrarAviso('GPS indisponível.');
+    return;
+  }
+  registrarStatusGps('Atualizando GPS...');
+  mostrarAviso('Buscando posição...');
+
+  navigator.geolocation.getCurrentPosition(
+    function(pos) {
+      processarCoordenadaGPS(pos);
+      mostrarAviso('Posição atualizada!');
+    },
+    aoReceberErroGPS,
+    { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
+  );
+}
+
+function aplicarReferenciaLocal(lat, lng, ruaDetectada, perfil) {
+  var todosPontos = getPontosLocais().concat(pontosNuvem || []);
+  for (var i = 0; i < todosPontos.length; i++) {
+    var pt = todosPontos[i];
+    if (pt && typeof pt.lat === 'number' && typeof pt.lng === 'number' && pt.nome) {
+      var distKm = calcularDistanciaKm(lat, lng, pt.lat, pt.lng);
+      if (distKm !== null && distKm <= 0.035) {
+        return pt.nome + (pt.rua ? (' (' + pt.rua + ')') : '');
+      }
+    }
+  }
+
+  var refEnd = (perfil && perfil.endereco) ? perfil.endereco.trim() : '';
+  if (refEnd && ultimaLatLng) {
+    var distUltimaKm = calcularDistanciaKm(lat, lng, ultimaLatLng[0], ultimaLatLng[1]);
+    if (distUltimaKm !== null && distUltimaKm <= 0.045 && refEnd.toLowerCase().indexOf('não informado') === -1) {
+      var ruaLower = (ruaDetectada || '').toLowerCase();
+      if (ruaLower.indexOf('daniel freire') !== -1 || ruaLower.indexOf('zanel freire') !== -1 || ruaLower.indexOf('ijuí') !== -1 || ruaLower.indexOf('ijui') !== -1) {
+        return refEnd;
+      }
+    }
+  }
+
+  return textoRuaSeguro(ruaDetectada, refEnd);
+}
+
+function formatarNomeRua(data, fallbackTexto) {
+  var addr = data && data.address ? data.address : {};
+  var rua = addr.road || addr.pedestrian || addr.residential || '';
+  var numero = addr.house_number ? ', ' + addr.house_number : '';
+  var bairro = addr.suburb || addr.neighbourhood || '';
+  if (rua) return bairro && bairro !== rua ? rua + numero + ' - ' + bairro : rua + numero;
+  if (bairro) return bairro;
+  return textoRuaSeguro(fallbackTexto, '');
+}
+
+function buscarNomeRua(lat, lng, fallbackTexto, callback) {
+  var chaveCoord = lat.toFixed(4) + ',' + lng.toFixed(4);
+  if (cacheRuas[chaveCoord]) { callback(cacheRuas[chaveCoord]); return; }
+  var agora = Date.now();
+  if ((agora - ultimaConsultaRua) < 1200) { callback(textoRuaSeguro(fallbackTexto, '')); return; }
+  ultimaConsultaRua = agora;
+  var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng);
+  fetch(url, { headers: { 'Accept': 'application/json' } })
+    .then(function(res) { return res && res.ok ? res.json() : null; })
+    .then(function(data) {
+      var nomeRua = formatarNomeRua(data, fallbackTexto);
+      if (!parecerCoordenadas(nomeRua)) cacheRuas[chaveCoord] = nomeRua;
+      callback(nomeRua);
+    })
+    .catch(function() { callback(textoRuaSeguro(fallbackTexto, '')); });
+}
+
+function salvarPontoAtual() {
+  var nomeInput = document.getElementById('nome-novo-ponto');
+  var endInput = document.getElementById('endereco-novo-ponto');
+  var nomePonto = nomeInput ? nomeInput.value.trim() : '';
+  var endDigitado = endInput ? endInput.value.trim() : '';
+
+  if (!nomePonto && !endDigitado) {
+    mostrarAviso('Digite o nome do ponto ou endereço lembrado.');
+    return;
+  }
+
+  var tituloPonto = nomePonto || endDigitado;
+  var perfil = getPerfil();
+  var grupoAlvo = (perfil && perfil.grupo) ? perfil.grupo : (grupoDaUrl || '32 Entregas');
+
+  var idPonto = 'p_' + Date.now();
+  var novoPonto = {
+    id: idPonto,
+    nome: tituloPonto,
+    rua: endDigitado || nomePonto,
+    lat: null,
+    lng: null,
+    grupo: grupoAlvo
+  };
+
+  var locais = getPontosLocais().filter(function(pt) { return pt.id !== idPonto; });
+  locais.push(novoPonto);
+  salvarPontosLocais(locais);
+  if (firebaseAtivo && db) {
+    try { db.ref('grupos/' + chaveLimpa(grupoAlvo) + '/pontos/' + idPonto).set(novoPonto); } catch (e) {}
+  }
+  if (nomeInput) nomeInput.value = '';
+  if (endInput) endInput.value = '';
+  renderizarPontos();
+  mostrarAviso('Ponto "' + tituloPonto + '" salvo!');
+}
+
+function removerPonto(idPonto) {
+  var perfil = getPerfil();
+  var grupoAlvo = (perfil && perfil.grupo) ? perfil.grupo : (grupoDaUrl || '32 Entregas');
+  var locais = getPontosLocais().filter(function(pt) { return pt.id !== idPonto; });
+  salvarPontosLocais(locais);
+  pontosNuvem = pontosNuvem.filter(function(pt) { return pt.id !== idPonto; });
+  if (firebaseAtivo && db) {
+    try {
+      db.ref('grupos/' + chaveLimpa(grupoAlvo) + '/pontos/' + idPonto).remove();
+      db.ref('grupos/familia/pontos/' + idPonto).remove();
+    } catch (e) {}
+  }
+  renderizarPontos();
+  mostrarAviso('Ponto removido.');
+}
+
+function renderizarPontos() {
+  try {
+    var locaisTodos = getPontosLocais();
+    var listaCombinada = firebaseAtivo ? pontosNuvem.concat(locaisTodos) : locaisTodos;
+    var unicos = {};
+    listaCombinada.forEach(function(pt) {
+      if (!pt) return;
+      var chave = pt.id ? String(pt.id) : ((pt.nome || '') + '|' + (pt.rua || ''));
+      if (!unicos[chave]) unicos[chave] = pt;
+    });
+    var base = Object.keys(unicos).map(function(k) { return unicos[k]; });
+
+    var qtdEl = document.getElementById('qtd-pontos');
+    var qtdRap = document.getElementById('qtd-pontos-rapido');
+    if (qtdEl) qtdEl.textContent = base.length;
+    if (qtdRap) qtdRap.textContent = base.length;
+
+    var lista = document.getElementById('lista-pontos');
+    if (!lista) return;
+    lista.innerHTML = base.length === 0 ? '<div style="color:#4B5563;">Nenhum ponto salvo ainda.</div>' : '';
+    base.forEach(function(pt) {
+      var nomePonto = pt.nome || pt.rua || 'Ponto salvo';
+      var ruaPonto = pt.rua || pt.endereco || 'Ponto salvo';
+      var alvoTrajeto = (ruaPonto !== 'Ponto salvo' ? ruaPonto : nomePonto).replace(/'/g, '');
+      var linkPonto = montarLinkTrajetoDestino(alvoTrajeto, ultimaLatLng ? ultimaLatLng[0] : null, ultimaLatLng ? ultimaLatLng[1] : null);
+      var item = document.createElement('div');
+      item.className = 'linha-ponto-item';
+      item.innerHTML =
+        '<div><div class="nome-membro">' + nomePonto + '</div><div class="texto-suave">' + ruaPonto + '</div></div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+          '<button type="button" class="btn-acao" onclick="definirMeuDestino(\'' + alvoTrajeto + '\')">Destino</button>' +
+          '<a class="btn-acao btn-rota" target="_blank" rel="noopener" href="' + linkPonto + '">Trajeto</a>' +
+          '<button type="button" class="btn-excluir" onclick="removerPonto(\'' + String(pt.id || '').replace(/'/g, '') + '\')">Excluir</button>' +
+        '</div>';
+      lista.appendChild(item);
+    });
+  } catch (e) {}
+}
+
+function definirMeuDestino(textoDestino) {
+  var p = getPerfil();
+  if (!p) {
+    var compTopo = document.getElementById('dado-destino-topo');
+    if (compTopo) compTopo.textContent = 'Onde vai: ' + ((textoDestino || '').trim() || 'Não informado');
+    atualizarBotaoComecarTrajeto();
+    fecharTelasInternas();
+    mostrarAviso('Destino selecionado: ' + ((textoDestino || '').trim() || 'Não informado'));
+    return;
+  }
+  p.destino = (textoDestino || '').trim();
+  salvarPerfilLocal(p);
+  gravarPessoa(p, ultimaLatLng ? ultimaLatLng[0] : p.lat, ultimaLatLng ? ultimaLatLng[1] : p.lng, posicaoAtualFixada || undefined);
+  fecharTelasInternas();
+  atualizarBotaoComecarTrajeto();
+  renderizarPessoas(true);
+  mostrarAviso('Destino definido: ' + (p.destino || 'Não informado'));
+}
+
+function salvarDestinoRapido(uKey, inputId) {
+  var inp = document.getElementById(inputId);
+  var novoDestino = inp ? String(inp.value || '').trim() : '';
+  editandoDestinoAtivo = false;
+
+  var perfil = getPerfil();
+  if (perfil && chaveUnicaMembro(perfil) === uKey) {
+    definirMeuDestino(novoDestino);
+    return;
+  }
+
+  var lista = getPessoasLocais();
+  var idx = lista.findIndex(function(item) { return chaveUnicaMembro(item) === uKey; });
+  if (idx >= 0) {
+    lista[idx].destino = novoDestino;
+    salvarPessoasLocais(lista);
+  }
+  var grupoAlvo = (perfil && perfil.grupo) ? perfil.grupo : (grupoDaUrl || '32 Entregas');
+  if (firebaseAtivo && db) {
+    try { db.ref('grupos/' + chaveLimpa(grupoAlvo) + '/membros/' + uKey + '/destino').set(novoDestino); } catch (e) {}
+  }
+  renderizarPessoas(true);
+  mostrarAviso('Destino salvo.');
+}
+
+function enviarPedidoCliente() {
+  var nomeEl = document.getElementById('ped-nome');
+  var zapEl = document.getElementById('ped-whatsapp');
+  var retEl = document.getElementById('ped-retirada');
+  var entEl = document.getElementById('ped-entrega');
+  var itemEl = document.getElementById('ped-item');
+
+  var nome = nomeEl ? nomeEl.value.trim() : '';
+  var zap = zapEl ? zapEl.value.trim() : '';
+  var retirada = retEl ? retEl.value.trim() : '';
+  var entrega = entEl ? entEl.value.trim() : '';
+  var item = itemEl ? itemEl.value.trim() : '';
+
+  if (!nome || (!retirada && !entrega)) {
+    mostrarAviso('Informe o nome e o endereço de retirada ou entrega.');
+    return;
+  }
+
+  var perfil = getPerfil();
+  var grupoAlvo = (perfil && perfil.grupo) ? perfil.grupo : (grupoDaUrl || '32 Entregas');
+  var horaAgora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  var idPedido = 'pedido_' + Date.now();
+
+  var novoPedido = {
+    idPedido: idPedido,
+    tipoRegistro: 'pedido',
+    apelido: nome,
+    nome: nome,
+    telefone: zap,
+    whatsapp: zap,
+    endereco: retirada || entrega || 'Não informado',
+    retirada: retirada || 'Não informada',
+    destino: entrega || retirada || '',
+    mercadoria: item || 'Mercadoria para entrega',
+    ruaAtual: retirada ? ('Coleta: ' + retirada) : ('Entrega: ' + entrega),
+    localAtual: retirada ? ('Coleta: ' + retirada) : ('Entrega: ' + entrega),
+    grupo: grupoAlvo,
+    foto: '',
+    atualizadoEm: horaAgora,
+    lat: null,
+    lng: null
+  };
+
+  var lista = getPessoasLocais();
+  lista.push(novoPedido);
+  salvarPessoasLocais(lista);
+
+  if (firebaseAtivo && db) {
+    try { db.ref('grupos/' + chaveLimpa(grupoAlvo) + '/membros/' + chaveUnicaMembro(novoPedido)).set(novoPedido); } catch (e) {}
+  }
+
+  if (nomeEl) nomeEl.value = '';
+  if (zapEl) zapEl.value = '';
+  if (retEl) retEl.value = '';
+  if (entEl) entEl.value = '';
+  if (itemEl) itemEl.value = '';
+
+  mostrarAviso('Pedido enviado! O 32 Entregas recebeu sua solicitação.');
+  abrirPainelEntregador();
+}
+
+function renderizarPessoas(forcarAtualizacao) {
+  try {
+    if (editandoDestinoAtivo && !forcarAtualizacao) {
+      return;
+    }
+
+    var perfil = getPerfil();
+    var grupoAlvo = (perfil && perfil.grupo) ? perfil.grupo : (grupoDaUrl || '32 Entregas');
+    var locaisGrupo = getPessoasLocais().filter(function(p) { return !p.grupo || chaveLimpa(p.grupo) === chaveLimpa(grupoAlvo); });
+    var base = firebaseAtivo ? membrosNuvem.concat(locaisGrupo) : locaisGrupo;
+    var todas = deduplicarPessoas(base);
+
+    var qtdEl = document.getElementById('qtd-pessoas-topo');
+    if (qtdEl) qtdEl.textContent = todas.length;
+
+    var compTopo = document.getElementById('dado-companhia-topo');
+    if (compTopo) {
+      compTopo.textContent = todas.length > 0
+        ? ('Clientes / Pedidos ativos: ' + todas.length)
+        : 'Aguardando pedidos pelo Link Pedido';
+    }
+
+    var lista = document.getElementById('lista-pessoas');
+    if (!lista) return;
+    lista.innerHTML = '';
+
+    if (todas.length === 0) {
+      lista.innerHTML = '<div class="texto-suave">Nenhum pedido ou cliente na lista ainda. Envie o Link Pedido para receber solicitações.</div>';
+      return;
+    }
+
+    todas.forEach(function(p, idx) {
+      var curto = rotuloCurto(p) || 'Cliente';
+      var uKey = chaveUnicaMembro(p);
+      var ondeEsta = p.retirada
+        ? ('Retirada: ' + p.retirada + (p.mercadoria ? (' • ' + p.mercadoria) : ''))
+        : textoRuaSeguro(p.ruaAtual || p.localAtual, p.endereco);
+      var ondeVai = (p.destino && p.destino.trim()) ? p.destino.trim() : 'Não informado';
+
+      var badgeTexto = 'Cliente / Pedido';
+      if (perfil && chaveUnicaMembro(p) === chaveUnicaMembro(perfil)) {
+        badgeTexto = 'Entregador';
+      } else if (ultimaLatLng && typeof p.lat === 'number' && typeof p.lng === 'number') {
+        var distKm = calcularDistanciaKm(ultimaLatLng[0], ultimaLatLng[1], p.lat, p.lng);
+        badgeTexto = formatarDistancia(distKm);
+      }
+
+      var telDig = digitosTelefone(p.telefone);
+      var zapDig = digitosTelefone(p.whatsapp || p.telefone);
+      var alvoMapa = (p.destino && p.destino.trim()) ? p.destino.trim() : (p.retirada || ondeEsta);
+      var linkTrajeto = montarLinkTrajetoDestino(alvoMapa, p.lat, p.lng);
+      var horaInfo = p.atualizadoEm ? (' (' + p.atualizadoEm + ')') : '';
+      var inputId = 'dest_inp_' + idx;
+
+      var acoesHtml = '<a class="btn-acao btn-rota" target="_blank" rel="noopener" href="' + linkTrajeto + '">Começar trajeto</a>';
+      acoesHtml += '<button type="button" class="btn-acao" onclick="definirMeuDestino(\'' + alvoMapa.replace(/'/g, '') + '\')">Usar destino</button>';
+      if (telDig) acoesHtml += '<a class="btn-acao" href="tel:' + telDig + '">Ligar</a>';
+      if (zapDig) {
+        var numZap = zapDig.indexOf('55') === 0 ? zapDig : '55' + zapDig;
+        acoesHtml += '<a class="btn-acao" target="_blank" rel="noopener" href="https://wa.me/' + numZap + '">Zap</a>';
+      }
+
+      var card = document.createElement('div');
+      card.className = 'card-pessoa';
+      card.innerHTML =
+        '<div class="pessoa-cabecalho">' +
+          '<div class="pessoa-esq">' +
+            renderAvatarHtml(p.foto, curto) +
+            '<div><div class="nome-membro">' + curto + '</div><div class="texto-suave">' + (p.grupo || grupoAlvo) + horaInfo + '</div></div>' +
+          '</div>' +
+          '<span class="badge-status">' + badgeTexto + '</span>' +
+        '</div>' +
+        '<div class="grade-info">' +
+          '<div class="linha-info"><span class="rotulo-info">Coleta / Local:</span> ' + ondeEsta + '</div>' +
+          '<div class="linha-info"><span class="rotulo-info">Onde vai / Entrega:</span> ' + ondeVai + '</div>' +
+        '</div>' +
+        '<div class="linha-destino-edit">' +
+          '<input type="text" id="' + inputId + '" class="input-destino-mini" placeholder="Atualizar onde vai..." value="' + (p.destino || '').replace(/"/g, '&quot;') + '" onfocus="editandoDestinoAtivo=true;" onblur="setTimeout(function(){ editandoDestinoAtivo=false; renderizarPessoas(true); }, 250);">' +
+          '<button type="button" class="btn-salvar-mini" onmousedown="event.preventDefault();" onclick="salvarDestinoRapido(\'' + uKey + '\',\'' + inputId + '\')">Salvar destino</button>' +
+        '</div>' +
+        '<div class="acoes-pessoa">' + acoesHtml + '</div>';
+      lista.appendChild(card);
+    });
+  } catch (e) {}
+}
+
+function atualizarPosicaoNaTela(perfil, lat, lng, nomeRua) {
+  var localFinal = aplicarReferenciaLocal(lat, lng, nomeRua, perfil);
+  posicaoAtualFixada = localFinal;
+  ultimaLatLng = [lat, lng];
+  var horaAgora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  var locEl = document.getElementById('dado-local');
+  var horEl = document.getElementById('dado-hora');
+  if (locEl) locEl.textContent = localFinal;
+  if (horEl) horEl.textContent = horaAgora;
+
+  atualizarBotaoComecarTrajeto();
+  gravarPessoa(perfil, lat, lng, localFinal, horaAgora);
+  if (!firebaseAtivo) renderizarPessoas();
+}
+
+function processarCoordenadaGPS(pos) {
+  var pAtual = getPerfil();
+  if (!pAtual || !monitorando) return;
+  var precisao = pos && pos.coords && typeof pos.coords.accuracy === 'number' ? Math.round(pos.coords.accuracy) : 0;
+
+  if (ultimaLatLng && precisao > 40 && ultimaPrecisaoMetros !== null && ultimaPrecisaoMetros <= 35) {
+    registrarStatusGps('GPS ±' + precisao + 'm (mantido)');
+    return;
+  }
+
+  if (precisao > 0) ultimaPrecisaoMetros = precisao;
+  registrarStatusGps(precisao > 0 ? ('GPS ±' + precisao + 'm') : 'GPS ativo');
+
+  var lat = pos.coords.latitude;
+  var lng = pos.coords.longitude;
+  var fallback = textoRuaSeguro(pAtual.endereco, '');
+  atualizarPosicaoNaTela(pAtual, lat, lng, fallback);
+  buscarNomeRua(lat, lng, fallback, function(nomeRua) {
+    var pRecente = getPerfil();
+    if (!pRecente || !monitorando) return;
+    atualizarPosicaoNaTela(pRecente, lat, lng, nomeRua);
+  });
+}
+
+function iniciarProtecaoAutomatica() {
+  try {
+    var perfil = getPerfil();
+    if (!perfil || !navigator.geolocation) return;
+    if (monitorando && watchId !== null) return;
+    monitorando = true;
+    registrarStatusGps('Buscando GPS...');
+    atualizarEstadoProtecaoNaTela();
+
+    navigator.geolocation.getCurrentPosition(processarCoordenadaGPS, aoReceberErroGPS, { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 });
+    watchId = navigator.geolocation.watchPosition(processarCoordenadaGPS, aoReceberErroGPS, { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 });
+  } catch (e) {}
+}
+
+function atualizarEstadoProtecaoNaTela() {
+  var btn = document.getElementById('btn-protecao-cadastro');
+  if (btn) btn.textContent = monitorando ? 'Pausar GPS' : 'Retomar GPS';
+}
+
+function carregarScriptExterno(src, callback) {
+  try {
+    var s = document.createElement('script');
+    s.src = src;
+    s.async = true;
+    s.onload = callback;
+    s.onerror = function() { registrarStatusGps('Modo local'); };
+    document.body.appendChild(s);
+  } catch (e) {}
+}
+
+function iniciarFirebaseSeguro(grupoAtual) {
+  try {
+    if (typeof firebase !== 'undefined' && firebase.initializeApp) {
+      conectarFirebaseAgora(grupoAtual);
+      return;
+    }
+    carregarScriptExterno('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js', function() {
+      carregarScriptExterno('https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js', function() {
+        conectarFirebaseAgora(grupoAtual);
+      });
+    });
+  } catch (e) {
+    firebaseAtivo = false;
+    registrarStatusGps('Modo local');
+  }
+}
+
+function conectarFirebaseAgora(grupoAtual) {
+  try {
+    if (typeof firebase === 'undefined' || !firebase.initializeApp) return;
+    if (!firebase.apps || firebase.apps.length === 0) firebase.initializeApp(firebaseConfig);
+    db = firebase.database();
+    firebaseAtivo = true;
+    registrarStatusGps('');
+    conectarListenersGrupo(grupoAtual || '32 Entregas');
+  } catch (e) {
+    firebaseAtivo = false;
+    registrarStatusGps('Modo local');
+  }
+}
+
+function conectarListenersGrupo(nomeGrupo) {
+  if (!firebaseAtivo || !db) return;
+  try {
+    if (refGrupoMembros) refGrupoMembros.off();
+    if (refGrupoPontos) refGrupoPontos.off();
+    if (refGrupoSOS) refGrupoSOS.off();
+
+    var gKey = chaveLimpa(nomeGrupo || '32 Entregas');
+    refGrupoMembros = db.ref('grupos/' + gKey + '/membros');
+    refGrupoPontos = db.ref('grupos/' + gKey + '/pontos');
+    refGrupoSOS = db.ref('grupos/' + gKey + '/sosAtivo');
+
+    refGrupoMembros.on('value', function(snap) {
+      var val = snap.val() || {};
+      membrosNuvem = deduplicarPessoas(Object.keys(val).map(function(k) { return val[k]; }));
+      renderizarPessoas();
+    });
+
+    refGrupoPontos.on('value', function(snap) {
+      pontosNuvem = normalizarListaPontos(snap.val());
+      renderizarPontos();
+    });
+
+    refGrupoSOS.on('value', function(snap) {
+      var val = snap.val();
+      if (val && val.quem) {
+        alertaSOSAtual = val;
+        salvarAlertaSOSLocal(val);
+      } else {
+        alertaSOSAtual = null;
+        salvarAlertaSOSLocal(null);
+      }
+      renderizarAlertaSOSNaFrente();
+    });
+  } catch (e) {}
+}
+
+function gravarPessoa(p, lat, lng, localAtual, horaAtual) {
+  var lista = getPessoasLocais();
+  var uKey = chaveUnicaMembro(p);
+  var idx = lista.findIndex(function(item) {
+    return chaveUnicaMembro(item) === uKey && chaveLimpa(item.grupo) === chaveLimpa(p.grupo);
+  });
+  var ruaSalva = textoRuaSeguro(localAtual || posicaoAtualFixada || p.endereco || (idx >= 0 ? (lista[idx].ruaAtual || lista[idx].localAtual) : ''), '');
+  var horaSalva = horaAtual || (idx >= 0 ? lista[idx].atualizadoEm : '') || new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  var obj = {
+    apelido: rotuloCurto(p),
+    nome: p.nome,
+    endereco: p.endereco,
+    destino: (p.destino !== undefined ? p.destino : (idx >= 0 ? (lista[idx].destino || '') : '')),
+    telefone: p.telefone || (idx >= 0 ? lista[idx].telefone : '') || '',
+    whatsapp: p.whatsapp || (idx >= 0 ? lista[idx].whatsapp : '') || '',
+    email: p.email,
+    grupo: p.grupo,
+    foto: p.foto || '',
+    ruaAtual: ruaSalva,
+    localAtual: ruaSalva,
+    atualizadoEm: horaSalva,
+    lat: typeof lat === 'number' ? lat : (idx >= 0 ? lista[idx].lat : null),
+    lng: typeof lng === 'number' ? lng : (idx >= 0 ? lista[idx].lng : null)
+  };
+  if (idx >= 0) lista[idx] = obj;
+  else lista.push(obj);
+  salvarPessoasLocais(lista);
+  if (firebaseAtivo && db) {
+    try { db.ref('grupos/' + chaveLimpa(p.grupo) + '/membros/' + uKey).set(obj); } catch (e) {}
+  }
+}
+
+function atualizarTela() {
+  try {
+    var p = getPerfil();
+    var grupoAtual = p ? p.grupo : (grupoDaUrl || '32 Entregas');
+    var topGrupo = document.getElementById('nome-grupo-topo');
+    var cmpGrupo = document.getElementById('campo-grupo');
+    if (topGrupo) topGrupo.textContent = grupoAtual;
+    if (cmpGrupo) cmpGrupo.value = grupoAtual;
+
+    atualizarBotaoComecarTrajeto();
+    renderizarPessoas();
+    renderizarPontos();
+    renderizarAlertaSOSNaFrente();
+
+    if (!p) return;
+    var curto = rotuloCurto(p);
+    fotoEdicaoTemp = p.foto || '';
+
+    var edAp = document.getElementById('ed-apelido');
+    var edNo = document.getElementById('ed-nome');
+    var edEn = document.getElementById('ed-endereco');
+    var edDe = document.getElementById('ed-destino');
+    var edTe = document.getElementById('ed-telefone');
+    var edWa = document.getElementById('ed-whatsapp');
+    var edEm = document.getElementById('ed-email');
+    if (edAp) edAp.value = p.apelido || curto;
+    if (edNo) edNo.value = p.nome || '';
+    if (edEn) edEn.value = p.endereco || '';
+    if (edDe) edDe.value = p.destino || '';
+    if (edTe) edTe.value = p.telefone || '';
+    if (edWa) edWa.value = p.whatsapp || '';
+    if (edEm) edEm.value = p.email || '';
+
+    atualizarPreviaFoto('ed', p.foto || '', curto);
+    atualizarEstadoProtecaoNaTela();
+    conectarListenersGrupo(p.grupo);
+  } catch (e) {}
+}
+
+function concluirCadastro() {
+  var apelido = (document.getElementById('cad-apelido').value || '').trim();
+  var nome = (document.getElementById('cad-nome').value || '').trim();
+  var endereco = (document.getElementById('cad-endereco').value || '').trim();
+  var destino = (document.getElementById('cad-destino').value || '').trim();
+  var telefone = (document.getElementById('cad-telefone').value || '').trim();
+  var whatsapp = (document.getElementById('cad-whatsapp').value || '').trim();
+  var email = (document.getElementById('cad-email').value || '').trim();
+  var grupo = (document.getElementById('cad-grupo').value || '').trim() || '32 Entregas';
+  var apelidoFinal = apelido || (nome ? nome.split(/\s+/)[0] : 'Junior');
+
+  var perfil = {
+    apelido: apelidoFinal,
+    nome: nome || apelidoFinal,
+    endereco: endereco || 'Não informado',
+    destino: destino,
+    telefone: telefone,
+    whatsapp: whatsapp,
+    email: email,
+    grupo: grupo,
+    foto: fotoCadastroTemp || ''
+  };
+
+  salvarPerfilLocal(perfil);
+  fecharTelasInternas();
+  gravarPessoa(perfil);
+  atualizarTela();
+  iniciarProtecaoAutomatica();
+  mostrarAviso('Cadastro salvo!');
+}
+
+function salvarEdicaoCadastro() {
+  var atual = getPerfil() || { grupo: '32 Entregas', foto: '' };
+  var apelido = (document.getElementById('ed-apelido').value || '').trim();
+  var nome = (document.getElementById('ed-nome').value || '').trim();
+  var endereco = (document.getElementById('ed-endereco').value || '').trim();
+  var destino = (document.getElementById('ed-destino').value || '').trim();
+  var telefone = (document.getElementById('ed-telefone').value || '').trim();
+  var whatsapp = (document.getElementById('ed-whatsapp').value || '').trim();
+  var email = (document.getElementById('ed-email').value || '').trim();
+  var apelidoFinal = apelido || (nome ? nome.split(/\s+/)[0] : (atual.apelido || 'Junior'));
+
+  var novo = {
+    apelido: apelidoFinal,
+    nome: nome || atual.nome || apelidoFinal,
+    endereco: endereco || atual.endereco || 'Não informado',
+    destino: destino,
+    telefone: telefone,
+    whatsapp: whatsapp,
+    email: email || atual.email || '',
+    grupo: atual.grupo,
+    foto: fotoEdicaoTemp || atual.foto || ''
+  };
+
+  salvarPerfilLocal(novo);
+  fecharTelasInternas();
+  gravarPessoa(novo, ultimaLatLng ? ultimaLatLng[0] : undefined, ultimaLatLng ? ultimaLatLng[1] : undefined, posicaoAtualFixada || undefined);
+  atualizarTela();
+  mostrarAviso('Cadastro atualizado!');
+}
+
+function setGrupoRapido(nomeG) {
+  var cmp = document.getElementById('campo-grupo');
+  if (cmp) cmp.value = nomeG;
+}
+
+function salvarGrupo() {
+  var p = getPerfil();
+  if (!p) { abrirTela('tela-cadastro'); return; }
+  var g = (document.getElementById('campo-grupo').value || '').trim();
+  if (!g) { mostrarAviso('Digite o nome do grupo.'); return; }
+  p.grupo = g;
+  salvarPerfilLocal(p);
+  fecharTelasInternas();
+  gravarPessoa(p, ultimaLatLng ? ultimaLatLng[0] : undefined, ultimaLatLng ? ultimaLatLng[1] : undefined, posicaoAtualFixada || undefined);
+  atualizarTela();
+  mostrarAviso('Grupo "' + g + '" salvo!');
+}
+
+function toggleProtecao() {
+  var perfil = getPerfil();
+  if (!perfil) return;
+  if (monitorando) {
+    monitorando = false;
+    if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+    registrarStatusGps('Pausado');
+    mostrarAviso('GPS pausado.');
+  } else {
+    iniciarProtecaoAutomatica();
+    mostrarAviso('GPS retomado!');
+  }
+  atualizarEstadoProtecaoNaTela();
+}
+
+function copiarTextoSeguro(url, msgSucesso) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(function() { mostrarAviso(msgSucesso); }).catch(function() { mostrarAviso(url); });
+  } else {
+    mostrarAviso(url);
+  }
+}
+
+function copiarLinkPedido() {
+  var p = getPerfil();
+  var g = p ? p.grupo : (grupoDaUrl || '32 Entregas');
+  copiarTextoSeguro(
+    window.location.origin + window.location.pathname + '?grupo=' + encodeURIComponent(g) + '&pedido=1',
+    'Link de pedido do cliente copiado!'
+  );
+}
+
+function copiarLink() {
+  var p = getPerfil();
+  var g = p ? p.grupo : (grupoDaUrl || '32 Entregas');
+  copiarTextoSeguro(window.location.origin + window.location.pathname + '?grupo=' + encodeURIComponent(g), 'Link do grupo "' + g + '" copiado!');
+}
+
+function iniciarApp() {
+  try {
+    var perfil = getPerfil();
+    var conviteTexto = document.getElementById('texto-convite');
+    var grupoInicial = perfil ? perfil.grupo : (grupoDaUrl || '32 Entregas');
+
+    atualizarTela();
+
+    if (modoPedidoUrl) {
+      abrirTela('tela-pedido-cliente');
+    } else if (ehConviteLimpo && (!perfil || chaveLimpa(perfil.grupo) !== chaveLimpa(grupoDaUrl))) {
+      limparFormularioCadastro(grupoDaUrl);
+      if (conviteTexto) conviteTexto.textContent = 'Convite para o grupo "' + grupoDaUrl + '". Preencha seus dados e foto.';
+      abrirTela('tela-cadastro');
+    } else if (perfil) {
+      fecharTelasInternas();
+      iniciarProtecaoAutomatica();
+    }
+
+    iniciarFirebaseSeguro(grupoInicial);
+  } catch (e) {}
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', iniciarApp);
+} else {
+  iniciarApp();
+}
+</script>
+</body>
+</html>
