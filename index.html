@@ -41,9 +41,14 @@ html, body {
   background: #1B2028;
 }
 
-/* Modo noturno com relevo/sombreamento sutil */
-.leaflet-tile-pane {
-  filter: brightness(0.84) contrast(1.14) saturate(0.92);
+/* Modo diurno: ruas nítidas e leves */
+#mapa.mapa-diurno .leaflet-tile-pane {
+  filter: brightness(0.98) contrast(1.04);
+}
+
+/* Modo noturno automático/ativo: ruas visíveis, fundo escuro e relevo suave */
+#mapa.mapa-noturno .leaflet-tile-pane {
+  filter: invert(0.92) hue-rotate(180deg) brightness(0.84) contrast(1.16) saturate(0.85);
 }
 
 /* Alerta SOS visível na frente quando acionado */
@@ -481,7 +486,7 @@ input[type="tel"] {
 <body>
 
 <div id="tela-mapa-principal">
-  <div id="mapa"></div>
+  <div id="mapa" class="mapa-noturno"></div>
 
   <button type="button" class="btn-circulo btn-menu-flutuante" aria-label="Menu" onclick="alternarMenu()">☰</button>
   <button type="button" class="btn-circulo btn-link-grupo-flutuante" aria-label="Link do Grupo" title="Link do Grupo" onclick="copiarLink()">🔗</button>
@@ -491,7 +496,7 @@ input[type="tel"] {
 
   <button type="button" class="btn-circulo btn-link-app-flutuante" aria-label="Link do App" title="Link do App" onclick="copiarLinkApp()">⧉</button>
   <button type="button" class="btn-circulo btn-ponto-flutuante" aria-label="Pontos Salvos" title="Pontos Salvos" onclick="abrirTela('tela-pontos')">★</button>
-  <button type="button" class="btn-circulo btn-camadas-flutuante" aria-label="Alternar estilo do mapa" title="Camadas" onclick="alternarEstiloMapa()">❖</button>
+  <button type="button" class="btn-circulo btn-camadas-flutuante" aria-label="Alternar dia/noite" title="Dia / Noite" onclick="alternarEstiloMapa()">❖</button>
 
   <div id="menu-suspenso" class="menu-suspenso">
     <button type="button" class="item-menu" onclick="fecharMenu()">Mapa</button>
@@ -646,7 +651,8 @@ var alertaSOSAtual = null;
 
 var mapa = null;
 var camadaTiles = null;
-var estiloEscuro = true;
+var modoNoturnoAtivo = true;
+var modoManualMapa = false;
 var camadaMarcadores = null;
 var camadaPontos = null;
 var watchId = null;
@@ -932,19 +938,34 @@ function enviarSOS() {
   mostrarAviso('SOS: ' + quem + ' solicitou');
 }
 
-function aplicarCamadaTiles() {
-  if (!mapa) return;
-  if (camadaTiles) mapa.removeLayer(camadaTiles);
-  var urlTiles = estiloEscuro
-    ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-    : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-  camadaTiles = L.tileLayer(urlTiles, { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(mapa);
+function deveSerNoturnoPelaHora() {
+  var hora = new Date().getHours();
+  return (hora >= 18 || hora < 6);
+}
+
+function aplicarClasseDiaNoite() {
+  var boxMapa = document.getElementById('mapa');
+  if (!boxMapa) return;
+  boxMapa.classList.remove('mapa-diurno', 'mapa-noturno');
+  boxMapa.classList.add(modoNoturnoAtivo ? 'mapa-noturno' : 'mapa-diurno');
+}
+
+function sincronizarDiaNoiteAutomatico(avisarMudanca) {
+  if (modoManualMapa) return;
+  var novoNoturno = deveSerNoturnoPelaHora();
+  var mudou = (novoNoturno !== modoNoturnoAtivo);
+  modoNoturnoAtivo = novoNoturno;
+  aplicarClasseDiaNoite();
+  if (mudou && avisarMudanca) {
+    mostrarAviso(modoNoturnoAtivo ? 'Modo noturno automático ativo' : 'Modo diurno automático ativo');
+  }
 }
 
 function alternarEstiloMapa() {
-  estiloEscuro = !estiloEscuro;
-  aplicarCamadaTiles();
-  mostrarAviso(estiloEscuro ? 'Mapa noturno ativo' : 'Mapa diurno ativo');
+  modoManualMapa = true;
+  modoNoturnoAtivo = !modoNoturnoAtivo;
+  aplicarClasseDiaNoite();
+  mostrarAviso(modoNoturnoAtivo ? 'Mapa noturno ativo' : 'Mapa diurno ativo');
 }
 
 function centralizarEmMim() {
@@ -958,11 +979,19 @@ function centralizarEmMim() {
 function iniciarMapa() {
   var boxMapa = document.getElementById('mapa');
   if (!boxMapa || typeof L === 'undefined') return;
+  sincronizarDiaNoiteAutomatico(false);
   if (!mapa) {
     mapa = L.map('mapa', { zoomControl: false }).setView([-32.1833, -52.1667], 15);
-    aplicarCamadaTiles();
+    camadaTiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap'
+    }).addTo(mapa);
     camadaMarcadores = L.layerGroup().addTo(mapa);
     camadaPontos = L.layerGroup().addTo(mapa);
+
+    setInterval(function() {
+      sincronizarDiaNoiteAutomatico(true);
+    }, 60000);
 
     mapa.on('dragstart zoomstart', function() { usuarioMexeuNoMapa = true; });
     mapa.on('click', function(e) {
@@ -1422,6 +1451,7 @@ function copiarLink() {
 }
 
 function iniciarApp() {
+  sincronizarDiaNoiteAutomatico(false);
   var perfil = getPerfil();
   var conviteTexto = document.getElementById('texto-convite');
 
