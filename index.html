@@ -181,10 +181,20 @@ header {
   padding: 14px;
   margin-bottom: 12px;
 }
+.caixa-topo-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
 .caixa h2 {
-  margin: 0 0 10px 0;
+  margin: 0;
   color: #0A2342;
   font-size: 19px;
+}
+.caixa > h2 {
+  margin-bottom: 10px;
 }
 .linha-dado {
   padding: 7px 0;
@@ -410,7 +420,7 @@ nav.barra-inferior {
       </div>
       <label for="nome-novo-ponto">Identificação do Ponto</label>
       <input type="text" id="nome-novo-ponto" placeholder="Ex: Casa, Oficina, Escola">
-      <button type="button" class="btn-pequeno" onclick="salvarPontoNoMapa()">Marcar ponto</button>
+      <button type="button" class="btn-pequeno" onclick="salvarPontoNoMapa()">Adicionar ponto</button>
     </div>
 
     <div class="caixa">
@@ -419,7 +429,10 @@ nav.barra-inferior {
     </div>
 
     <div class="caixa">
-      <h2>Histórico de Deslocamentos</h2>
+      <div class="caixa-topo-linha">
+        <h2>Histórico de Deslocamentos</h2>
+        <button type="button" class="btn-remover" style="margin-left:0;" onclick="limparHistorico()">Limpar Histórico</button>
+      </div>
       <div id="lista-historico-aba"></div>
     </div>
   </div>
@@ -513,6 +526,7 @@ var idTrajetoAtivoNuvem = null;
 var pontoSelecionado = null;
 var cacheRuas = {};
 var ultimaConsultaRua = 0;
+var ultimoPontoRegistrado = null;
 
 var params = new URLSearchParams(window.location.search);
 var grupoDaUrl = params.get('grupo');
@@ -552,6 +566,33 @@ function iniciaisCurto(texto) {
   var partes = limpo.split(/\s+/);
   if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
   return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
+}
+
+function parecerCoordenadas(texto) {
+  if (!texto) return false;
+  return /^-?\d{1,3}\.\d+\s*,\s*-?\d{1,3}\.\d+$/.test(String(texto).trim());
+}
+
+function textoRuaSeguro(texto, fallbackEndereco) {
+  var limpo = (texto || '').trim();
+  if (limpo && !parecerCoordenadas(limpo)) return limpo;
+  var endLimpo = (fallbackEndereco || '').trim();
+  if (endLimpo && !parecerCoordenadas(endLimpo)) return endLimpo;
+  return 'Rua não informada';
+}
+
+function distanciaMetros(lat1, lng1, lat2, lng2) {
+  if (typeof lat1 !== 'number' || typeof lng1 !== 'number' || typeof lat2 !== 'number' || typeof lng2 !== 'number') {
+    return 999999;
+  }
+  var R = 6371000;
+  var dLat = (lat2 - lat1) * Math.PI / 180;
+  var dLng = (lng2 - lng1) * Math.PI / 180;
+  var a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
 function renderAvatarHtml(foto, rotulo) {
@@ -677,7 +718,7 @@ function formatarNomeRua(data, fallbackTexto) {
   }
   if (bairro && cidade) return bairro + ' - ' + cidade;
   if (cidade) return cidade;
-  return fallbackTexto || 'Rua não identificada';
+  return textoRuaSeguro(fallbackTexto, '');
 }
 
 function buscarNomeRua(lat, lng, fallbackTexto, callback) {
@@ -689,7 +730,7 @@ function buscarNomeRua(lat, lng, fallbackTexto, callback) {
 
   var agora = Date.now();
   if ((agora - ultimaConsultaRua) < 1200) {
-    callback(fallbackTexto || 'Buscando rua...');
+    callback(textoRuaSeguro(fallbackTexto, ''));
     return;
   }
   ultimaConsultaRua = agora;
@@ -700,14 +741,14 @@ function buscarNomeRua(lat, lng, fallbackTexto, callback) {
       .then(function(res) { return res && res.ok ? res.json() : null; })
       .then(function(data) {
         var nomeRua = formatarNomeRua(data, fallbackTexto);
-        cacheRuas[chaveCoord] = nomeRua;
+        if (!parecerCoordenadas(nomeRua)) cacheRuas[chaveCoord] = nomeRua;
         callback(nomeRua);
       })
       .catch(function() {
-        callback(fallbackTexto || 'Buscando rua...');
+        callback(textoRuaSeguro(fallbackTexto, ''));
       });
   } catch (e) {
-    callback(fallbackTexto || 'Buscando rua...');
+    callback(textoRuaSeguro(fallbackTexto, ''));
   }
 }
 
@@ -808,7 +849,7 @@ function iniciarMapa() {
         pontoSelecionado = { lat: lat, lng: lng, rua: '' };
         var txtPonto = document.getElementById('ponto-escolhido-texto');
         if (txtPonto) txtPonto.textContent = 'Buscando rua...';
-        mostrarAviso('Local escolhido! Abra Histórico para nomear.');
+        mostrarAviso('Local escolhido! Abra Histórico para adicionar o ponto.');
 
         buscarNomeRua(lat, lng, 'Local no mapa', function(nomeRua) {
           pontoSelecionado = { lat: lat, lng: lng, rua: nomeRua };
@@ -831,7 +872,7 @@ function salvarPontoNoMapa() {
     var nomeInput = document.getElementById('nome-novo-ponto');
     var nomePonto = nomeInput ? nomeInput.value.trim() : '';
     if (!nomePonto) {
-      mostrarAviso('Digite um nome para o ponto.');
+      mostrarAviso('Digite a identificação do ponto.');
       return;
     }
     if (!pontoSelecionado) {
@@ -845,7 +886,7 @@ function salvarPontoNoMapa() {
     var novoPonto = {
       id: idPonto,
       nome: nomePonto,
-      rua: pontoSelecionado.rua || 'Local marcado',
+      rua: textoRuaSeguro(pontoSelecionado.rua, ''),
       lat: pontoSelecionado.lat,
       lng: pontoSelecionado.lng,
       grupo: grupoAlvo,
@@ -868,7 +909,7 @@ function salvarPontoNoMapa() {
     if (txtPonto) txtPonto.textContent = 'Vá no mapa e toque no local';
 
     if (!firebaseAtivo) renderizarPontos();
-    mostrarAviso('Ponto "' + nomePonto + '" salvo!');
+    mostrarAviso('Ponto "' + nomePonto + '" adicionado!');
   } catch (e) {}
 }
 
@@ -916,7 +957,6 @@ function renderizarPontos() {
           item.innerHTML =
             '<div style="flex:1;">' +
               '<div style="font-weight:bold;color:#137A48;font-size:17px;">' + pt.nome + '</div>' +
-              '<div style="font-size:15px;color:#0F1E30;margin-top:2px;">' + (pt.rua || 'Local marcado') + '</div>' +
             '</div>' +
             '<button type="button" class="btn-remover" onclick="removerPonto(\'' + pt.id + '\')">Excluir</button>';
           lista.appendChild(item);
@@ -930,7 +970,7 @@ function renderizarPontos() {
         if (pt.lat && pt.lng) {
           var pontinho = L.divIcon({
             className: '',
-            html: '<div class="pontinho-marcado" title="' + (pt.nome || 'Ponto') + '"></div>',
+            html: '<div class="pontinho-marcado"></div>',
             iconSize: [0, 0],
             iconAnchor: [0, 0]
           });
@@ -959,6 +999,7 @@ function renderizarPessoas() {
   try {
     var perfil = getPerfil();
     var grupoAlvo = (perfil && perfil.grupo) ? perfil.grupo : (grupoDaUrl || 'Família');
+    var minhaChave = perfil ? chaveUnicaMembro(perfil) : '';
 
     var base = firebaseAtivo
       ? membrosNuvem
@@ -975,14 +1016,19 @@ function renderizarPessoas() {
 
     todas.forEach(function(p) {
       var curto = rotuloCurto(p) || 'Membro';
-      var ruaExibida = p.ruaAtual || p.localAtual || p.endereco || 'Buscando rua...';
+      var ehEu = minhaChave && chaveUnicaMembro(p) === minhaChave;
+      var ruaExibida = textoRuaSeguro(p.endereco || p.ruaAtual || p.localAtual, '');
+      var detalheHtml = ehEu
+        ? '<div style="font-size:15px;color:#0F1E30;margin-top:2px;">' + ruaExibida + '</div>'
+        : '';
+
       var item = document.createElement('div');
       item.className = 'card-pessoa';
       item.innerHTML =
         renderAvatarHtml(p.foto, curto) +
         '<div>' +
         '<div style="font-weight:bold;color:#0A2342;font-size:17px;">' + curto + ' • ' + (p.grupo || grupoAlvo) + '</div>' +
-        '<div style="font-size:15px;color:#0F1E30;margin-top:2px;">' + ruaExibida + '</div>' +
+        detalheHtml +
         '</div>';
       lista.appendChild(item);
 
@@ -996,12 +1042,14 @@ function renderizarPessoas() {
 function montarCardTrajeto(t) {
   var cor = t.tipo === 'SOS' ? '#C62828' : '#0A2342';
   var titulo = t.tipo === 'SOS' ? 'SOS — ' + t.apelido : t.apelido + ' • ' + t.grupo;
+  var saidaLimpa = textoRuaSeguro(t.saidaLocal, '');
+  var chegadaLimpa = textoRuaSeguro(t.chegadaLocal, saidaLimpa);
   return '<div class="card-pessoa">' +
     renderAvatarHtml(t.foto, t.apelido) +
     '<div style="flex:1;">' +
       '<div style="font-weight:bold;color:' + cor + ';font-size:17px;">' + titulo + '</div>' +
-      '<div style="font-size:15px;margin-top:4px;"><strong>Saída:</strong> ' + t.saidaLocal + ' (' + t.saidaHora + ')</div>' +
-      '<div style="font-size:15px;margin-top:2px;"><strong>Atual:</strong> ' + t.chegadaLocal + ' (' + t.chegadaHora + ')</div>' +
+      '<div style="font-size:15px;margin-top:4px;"><strong>Saída:</strong> ' + saidaLimpa + ' (' + t.saidaHora + ')</div>' +
+      '<div style="font-size:15px;margin-top:2px;"><strong>Atual:</strong> ' + chegadaLimpa + ' (' + t.chegadaHora + ')</div>' +
     '</div>' +
   '</div>';
 }
@@ -1011,7 +1059,7 @@ function renderizarTrajetos() {
     var trajetos = firebaseAtivo ? trajetosNuvem : getTrajetosLocais();
     var elAba = document.getElementById('lista-historico-aba');
     if (!elAba) return;
-    if (trajetos.length === 0) {
+    if (!trajetos || trajetos.length === 0) {
       elAba.innerHTML = '<div style="color:#4A607A;">Nenhum deslocamento registrado ainda.</div>';
     } else {
       elAba.innerHTML = trajetos.slice().reverse().map(montarCardTrajeto).join('');
@@ -1019,25 +1067,59 @@ function renderizarTrajetos() {
   } catch (e) {}
 }
 
-function atualizarResumoSaidaChegada(perfil, localTexto, tipoEvento) {
+function limparHistorico() {
+  try {
+    var perfil = getPerfil();
+    var grupoAlvo = (perfil && perfil.grupo) ? perfil.grupo : (grupoDaUrl || 'Família');
+    idTrajetoAtivoNuvem = null;
+    ultimoPontoRegistrado = null;
+    trajetosNuvem = [];
+    try { localStorage.setItem('g32_trajetos', JSON.stringify([])); } catch (e) {}
+
+    if (firebaseAtivo && db) {
+      try { db.ref('grupos/' + chaveLimpa(grupoAlvo) + '/trajetos').remove(); } catch (e) {}
+    }
+
+    renderizarTrajetos();
+    mostrarAviso('Histórico limpo!');
+  } catch (e) {}
+}
+
+function atualizarResumoSaidaChegada(perfil, localTexto, tipoEvento, lat, lng) {
   if (!perfil) return;
   try {
     var curto = rotuloCurto(perfil) || 'Membro';
     var hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    var ruaSegura = textoRuaSeguro(localTexto, perfil.endereco || '');
+
+    if (tipoEvento !== 'SOS') {
+      if (typeof lat === 'number' && typeof lng === 'number') {
+        if (!ultimoPontoRegistrado) {
+          ultimoPontoRegistrado = { lat: lat, lng: lng, rua: ruaSegura };
+        } else {
+          var dist = distanciaMetros(ultimoPontoRegistrado.lat, ultimoPontoRegistrado.lng, lat, lng);
+          var mesmaRua = ultimoPontoRegistrado.rua && ruaSegura && (ultimoPontoRegistrado.rua === ruaSegura);
+          if (dist < 25 && mesmaRua) {
+            return;
+          }
+          ultimoPontoRegistrado = { lat: lat, lng: lng, rua: ruaSegura };
+        }
+      }
+    }
 
     if (firebaseAtivo && db) {
       try {
         var refBase = db.ref('grupos/' + chaveLimpa(perfil.grupo) + '/trajetos');
         if (tipoEvento === 'SOS') {
-          refBase.push({ tipo: 'SOS', apelido: curto, grupo: perfil.grupo, foto: perfil.foto || '', saidaLocal: localTexto, saidaHora: hora, chegadaLocal: localTexto, chegadaHora: hora });
+          refBase.push({ tipo: 'SOS', apelido: curto, grupo: perfil.grupo, foto: perfil.foto || '', saidaLocal: ruaSegura, saidaHora: hora, chegadaLocal: ruaSegura, chegadaHora: hora });
           return;
         }
         if (!idTrajetoAtivoNuvem || tipoEvento === 'INICIO') {
           var novoRef = refBase.push();
           idTrajetoAtivoNuvem = novoRef.key;
-          novoRef.set({ tipo: 'PERCURSO', apelido: curto, grupo: perfil.grupo, foto: perfil.foto || '', saidaLocal: localTexto, saidaHora: hora, chegadaLocal: localTexto, chegadaHora: hora });
+          novoRef.set({ tipo: 'PERCURSO', apelido: curto, grupo: perfil.grupo, foto: perfil.foto || '', saidaLocal: ruaSegura, saidaHora: hora, chegadaLocal: ruaSegura, chegadaHora: hora });
         } else {
-          refBase.child(idTrajetoAtivoNuvem).update({ apelido: curto, foto: perfil.foto || '', chegadaLocal: localTexto, chegadaHora: hora });
+          refBase.child(idTrajetoAtivoNuvem).update({ apelido: curto, foto: perfil.foto || '', chegadaLocal: ruaSegura, chegadaHora: hora });
         }
         return;
       } catch (e) {}
@@ -1045,7 +1127,7 @@ function atualizarResumoSaidaChegada(perfil, localTexto, tipoEvento) {
 
     var trajetos = getTrajetosLocais();
     if (tipoEvento === 'SOS') {
-      trajetos.push({ tipo: 'SOS', apelido: curto, grupo: perfil.grupo, foto: perfil.foto || '', saidaLocal: localTexto, saidaHora: hora, chegadaLocal: localTexto, chegadaHora: hora, ativo: false });
+      trajetos.push({ tipo: 'SOS', apelido: curto, grupo: perfil.grupo, foto: perfil.foto || '', saidaLocal: ruaSegura, saidaHora: hora, chegadaLocal: ruaSegura, chegadaHora: hora, ativo: false });
       try { localStorage.setItem('g32_trajetos', JSON.stringify(trajetos)); } catch (e) {}
       renderizarTrajetos();
       return;
@@ -1060,11 +1142,11 @@ function atualizarResumoSaidaChegada(perfil, localTexto, tipoEvento) {
     }
     if (idxAtivo === -1 || tipoEvento === 'INICIO') {
       if (idxAtivo !== -1) trajetos[idxAtivo].ativo = false;
-      trajetos.push({ tipo: 'PERCURSO', apelido: curto, grupo: perfil.grupo, foto: perfil.foto || '', saidaLocal: localTexto, saidaHora: hora, chegadaLocal: localTexto, chegadaHora: hora, ativo: true });
+      trajetos.push({ tipo: 'PERCURSO', apelido: curto, grupo: perfil.grupo, foto: perfil.foto || '', saidaLocal: ruaSegura, saidaHora: hora, chegadaLocal: ruaSegura, chegadaHora: hora, ativo: true });
     } else {
       trajetos[idxAtivo].apelido = curto;
       trajetos[idxAtivo].foto = perfil.foto || trajetos[idxAtivo].foto || '';
-      trajetos[idxAtivo].chegadaLocal = localTexto;
+      trajetos[idxAtivo].chegadaLocal = ruaSegura;
       trajetos[idxAtivo].chegadaHora = hora;
     }
     try { localStorage.setItem('g32_trajetos', JSON.stringify(trajetos)); } catch (e) {}
@@ -1074,7 +1156,7 @@ function atualizarResumoSaidaChegada(perfil, localTexto, tipoEvento) {
 
 function atualizarPosicaoNaTela(perfil, lat, lng, nomeRua, tipoEvento) {
   try {
-    var localFinal = nomeRua || perfil.endereco || 'Buscando rua...';
+    var localFinal = textoRuaSeguro(nomeRua, perfil.endereco || '');
     var apEl = document.getElementById('dado-apelido');
     var locEl = document.getElementById('dado-local');
     var horEl = document.getElementById('dado-hora');
@@ -1088,7 +1170,7 @@ function atualizarPosicaoNaTela(perfil, lat, lng, nomeRua, tipoEvento) {
       mapa.setView([lat, lng], 16);
       centralizouInicial = true;
     }
-    if (tipoEvento) atualizarResumoSaidaChegada(perfil, localFinal, tipoEvento);
+    if (tipoEvento) atualizarResumoSaidaChegada(perfil, localFinal, tipoEvento, lat, lng);
   } catch (e) {}
 }
 
@@ -1098,7 +1180,7 @@ function processarCoordenadaGPS(pos, registrarTrajeto) {
     if (!pAtual || !monitorando) return;
     var lat = pos.coords.latitude;
     var lng = pos.coords.longitude;
-    var fallback = pAtual.endereco || 'Buscando rua...';
+    var fallback = textoRuaSeguro(pAtual.endereco, '');
 
     atualizarPosicaoNaTela(pAtual, lat, lng, fallback, registrarTrajeto);
     buscarNomeRua(lat, lng, fallback, function(nomeRua) {
@@ -1141,7 +1223,7 @@ function atualizarTela() {
     var cmpGrupo = document.getElementById('campo-grupo');
     if (topGrupo) topGrupo.textContent = p.grupo;
     if (dadoAp) dadoAp.textContent = curto + ' (' + p.grupo + ')';
-    if (dadoLoc && dadoLoc.textContent === 'Buscando rua...' && p.endereco) dadoLoc.textContent = p.endereco;
+    if (dadoLoc && dadoLoc.textContent === 'Buscando rua...' && p.endereco) dadoLoc.textContent = textoRuaSeguro(p.endereco, '');
     if (cmpGrupo) cmpGrupo.value = p.grupo;
 
     var edAp = document.getElementById('ed-apelido');
@@ -1170,6 +1252,8 @@ function gravarPessoa(p, lat, lng, localAtual) {
       return chaveUnicaMembro(item) === uKey && chaveLimpa(item.grupo) === chaveLimpa(p.grupo);
     });
 
+    var ruaSalva = textoRuaSeguro(p.endereco || localAtual || (idx >= 0 ? (lista[idx].ruaAtual || lista[idx].localAtual) : ''), '');
+
     var obj = {
       apelido: rotuloCurto(p),
       nome: p.nome,
@@ -1177,8 +1261,8 @@ function gravarPessoa(p, lat, lng, localAtual) {
       email: p.email,
       grupo: p.grupo,
       foto: p.foto || '',
-      ruaAtual: localAtual || (idx >= 0 ? (lista[idx].ruaAtual || lista[idx].localAtual) : p.endereco),
-      localAtual: localAtual || (idx >= 0 ? lista[idx].localAtual : p.endereco),
+      ruaAtual: ruaSalva,
+      localAtual: ruaSalva,
       lat: lat || (idx >= 0 ? lista[idx].lat : -32.1833),
       lng: lng || (idx >= 0 ? lista[idx].lng : -52.1667)
     };
@@ -1304,6 +1388,7 @@ function salvarGrupo() {
       return;
     }
     idTrajetoAtivoNuvem = null;
+    ultimoPontoRegistrado = null;
     p.grupo = g;
     salvarPerfilLocal(p);
     gravarPessoa(p);
@@ -1354,8 +1439,8 @@ function enviarSOS() {
     if (!p) return;
     var localEl = document.getElementById('dado-local');
     var localAtual = localEl ? localEl.textContent : '';
-    var localFinal = (localAtual && localAtual !== 'Buscando rua...') ? localAtual : p.endereco;
-    atualizarResumoSaidaChegada(p, localFinal, 'SOS');
+    var localFinal = textoRuaSeguro(localAtual, p.endereco || '');
+    atualizarResumoSaidaChegada(p, localFinal, 'SOS', null, null);
     mostrarAviso('SOS enviado para o grupo ' + p.grupo + '!');
   } catch (e) {}
 }
