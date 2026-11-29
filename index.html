@@ -4,17 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>32 Guardião</title>
-<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0A2342">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <style>
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
-  padding: 0 0 90px 0;
+  padding: 0 0 84px 0;
   background: #FFFFFF;
   color: #0F1E30;
   font-family: Arial, Helvetica, sans-serif;
-  font-size: 18px;
+  font-size: 17px;
 }
 
 header {
@@ -37,7 +40,7 @@ header {
 }
 
 .titulo-app {
-  font-size: 21px;
+  font-size: 20px;
   font-weight: bold;
 }
 
@@ -53,7 +56,7 @@ header {
 }
 
 .container {
-  padding: 14px;
+  padding: 12px 14px;
   max-width: 680px;
   margin: 0 auto;
 }
@@ -79,7 +82,7 @@ header {
   background: #F2F6FA;
   border: 1px solid #C9D6E3;
   border-radius: 10px;
-  padding: 12px;
+  padding: 10px 12px;
   margin-bottom: 12px;
   display: flex;
   align-items: center;
@@ -89,7 +92,7 @@ header {
 
 #mapa {
   width: 100%;
-  height: 310px;
+  height: 340px;
   border: 2px solid #0A2342;
   border-radius: 12px;
   margin-bottom: 12px;
@@ -105,8 +108,8 @@ header {
 }
 
 .pino-foto {
-  width: 48px;
-  height: 48px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   border: 3px solid #0A2342;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
@@ -116,3 +119,268 @@ header {
   display: flex;
   align-items: center;
   justify-content: center;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.pino-apelido {
+  margin-top: 2px;
+  background: #0A2342;
+  color: #FFFFFF;
+  border: 1.5px solid #FFFFFF;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 13px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.pontinho-marcado {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #137A48;
+  border: 2.5px solid #FFFFFF;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  transform: translate(-50%, -50%);
+}
+
+.btn-verde {
+  width: 100%;
+  background: #137A48;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  padding: 13px;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.btn-vermelho {
+  width: 100%;
+  background: #C62828;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  padding: 15px 12px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-bottom: 12px;
+}
+
+.btn-pequeno {
+  background: #0A2342;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+.btn-remover {
+  background: #FFFFFF;
+  color: #C62828;
+  border: 1.5px solid #C62828;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-left: auto;
+}
+
+.caixa {
+  background: #F7F9FC;
+  border: 1px solid #D0DCE8;
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.caixa h2 {
+  margin: 0 0 10px 0;
+  color: #0A2342;
+  font-size: 19px;
+}
+
+.linha-dado {
+  padding: 7px 0;
+  border-bottom: 1px solid #E1E8F0;
+  font-size: 16px;
+}
+
+.linha-dado:last-child {
+  border-bottom: none;
+}
+
+.card-pessoa {
+  background: #FFFFFF;
+  border: 1px solid #C9D6E3;
+  border-radius: 10px;
+  padding: 11px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar-lista {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 2px solid #0A2342;
+  object-fit: cover;
+  background: #0A2342;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.foto-seletor-linha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-galeria {
+  background: #FFFFFF;
+  color: #0A2342;
+  border: 2px solid #0A2342;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  display: inline-block;
+}
+
+.input-arquivo {
+  margin-top: 8px;
+  font-size: 15px;
+  max-width: 100%;
+}
+
+label {
+  display: block;
+  margin-top: 10px;
+  margin-bottom: 4px;
+  font-weight: bold;
+  color: #0A2342;
+  font-size: 16px;
+}
+
+input[type="text"],
+input[type="email"] {
+  width: 100%;
+  padding: 12px;
+  font-size: 17px;
+  border: 1px solid #9FB3C8;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #0F1E30;
+}
+
+.btn-azul {
+  width: 100%;
+  margin-top: 14px;
+  padding: 14px;
+  background: #0A2342;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.chip {
+  background: #FFFFFF;
+  color: #0A2342;
+  border: 1.5px solid #0A2342;
+  border-radius: 18px;
+  padding: 6px 12px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.aba {
+  display: none;
+}
+
+.aba.ativa {
+  display: block;
+}
+
+nav.barra-inferior {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #FFFFFF;
+  border-top: 2px solid #C9D6E3;
+  display: flex;
+  justify-content: space-around;
+  padding: 12px 4px;
+  z-index: 2000;
+}
+
+.btn-nav {
+  background: none;
+  border: none;
+  font-size: 15px;
+  font-weight: bold;
+  color: #4A607A;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+.btn-nav.ativa {
+  color: #0A2342;
+  text-decoration: underline;
+}
+
+#aviso {
+  display: none;
+  position: fixed;
+  bottom: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0A2342;
+  color: #FFFFFF;
+  padding: 11px 16px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: bold;
+  z-index: 3000;
+  width: 88%;
+  max-width: 400px;
+  text-align: center;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="topo-esq">
+    <svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true">
+      <path d="M2
