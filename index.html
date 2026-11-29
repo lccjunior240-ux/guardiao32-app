@@ -407,7 +407,7 @@ nav {
       </div>
       <input type="text" id="cad-grupo" value="Família" style="margin-top:8px;">
 
-      <button type="button" class="btn-azul" onclick="concluirCadastro()">Salvar e Abrir Mapa</button>
+      <button type="button" class="btn-azul" onclick="concluirCadastro()">Salvar e ir para o mapa</button>
     </div>
   </div>
 
@@ -464,7 +464,7 @@ nav {
       </div>
       <label for="campo-grupo">Nome do Grupo</label>
       <input type="text" id="campo-grupo" placeholder="Ex: Família">
-      <button type="button" class="btn-azul" onclick="salvarGrupo()">Salvar Grupo e Copiar Link</button>
+      <button type="button" class="btn-azul" onclick="salvarGrupo()">Salvar e ir para o mapa</button>
     </div>
 
     <div class="caixa">
@@ -489,7 +489,7 @@ nav {
       <label for="ed-email">E-mail</label>
       <input type="email" id="ed-email">
 
-      <button type="button" class="btn-azul" onclick="salvarEdicaoCadastro()">Salvar Cadastro</button>
+      <button type="button" class="btn-azul" onclick="salvarEdicaoCadastro()">Salvar e ir para o mapa</button>
     </div>
   </div>
 </div>
@@ -541,76 +541,4 @@ function iniciarFirebaseSeguro(grupoAtual) {
     }
     db = firebase.database();
     firebaseAtivo = true;
-    barra.textContent = 'Rede 32 Guardiao conectada';
-    barra.classList.remove('offline');
-    if (grupoAtual) conectarListenersGrupo(grupoAtual);
-  } catch (err) {
-    firebaseAtivo = false;
-    barra.textContent = 'Modo local ativo';
-    barra.classList.add('offline');
-  }
-}
-
-function conectarListenersGrupo(nomeGrupo) {
-  if (!firebaseAtivo || !db) return;
-  try {
-    if (refGrupoMembros) refGrupoMembros.off();
-    if (refGrupoTrajetos) refGrupoTrajetos.off();
-
-    var gKey = chaveLimpa(nomeGrupo);
-    refGrupoMembros = db.ref('grupos/' + gKey + '/membros');
-    refGrupoTrajetos = db.ref('grupos/' + gKey + '/trajetos');
-
-    refGrupoMembros.on('value', function(snap) {
-      var val = snap.val() || {};
-      membrosNuvem = Object.keys(val).map(function(k) { return val[k]; });
-      renderizarPessoas();
-    });
-
-    refGrupoTrajetos.limitToLast(25).on('value', function(snap) {
-      var val = snap.val() || {};
-      trajetosNuvem = Object.keys(val).map(function(k) {
-        var item = val[k];
-        item._id = k;
-        return item;
-      });
-      renderizarTrajetos();
-    });
-  } catch (e) {}
-}
-
-var mapa = null;
-var camadaMarcadores = null;
-var watchId = null;
-var monitorando = false;
-
-var fotoCadastroTemp = '';
-var fotoEdicaoTemp = '';
-var ultimoEnderecoRua = '';
-var ultimaBuscaRua = 0;
-var idTrajetoAtivoNuvem = null;
-
-var params = new URLSearchParams(window.location.search);
-var grupoDaUrl = params.get('grupo');
-
-function mostrarAviso(msg) {
-  var el = document.getElementById('aviso');
-  el.textContent = msg;
-  el.style.display = 'block';
-  setTimeout(function() { el.style.display = 'none'; }, 3200);
-}
-
-function rotuloCurto(perfil) {
-  if (!perfil) return 'JR';
-  if (perfil.apelido && perfil.apelido.trim()) return perfil.apelido.trim();
-  if (perfil.nome && perfil.nome.trim()) return perfil.nome.trim().split(/\s+/)[0];
-  return 'JR';
-}
-
-function iniciaisCurto(texto) {
-  if (!texto) return 'JR';
-  var limpo = texto.trim();
-  if (limpo.length <= 2) return limpo.toUpperCase();
-  var partes = limpo.split(/\s+/);
-  if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
-  return (
+    barra.textContent = 'Rede 32 Guard
