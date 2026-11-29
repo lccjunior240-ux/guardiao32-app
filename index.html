@@ -5,9 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>32 Guardião</title>
 <meta name="theme-color" content="#181C24">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 * { box-sizing: border-box; }
 html, body {
@@ -16,8 +13,7 @@ html, body {
   min-height: 100%;
   background: #141820;
   color: #111827;
-  font-family: 'Roboto', 'Inter', Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
+  font-family: Arial, Helvetica, sans-serif;
 }
 
 .app-container {
@@ -43,7 +39,6 @@ html, body {
 .titulo-app {
   font-size: 20px;
   font-weight: 700;
-  letter-spacing: -0.01em;
 }
 .sub-app {
   font-size: 12px;
@@ -65,7 +60,6 @@ html, body {
   font-weight: 700;
   cursor: pointer;
 }
-.btn-topo:active { transform: scale(0.97); }
 .btn-sos {
   background: #E53935;
   color: #FFFFFF;
@@ -120,16 +114,13 @@ html, body {
   font-weight: 700;
   cursor: pointer;
   text-align: center;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
-.btn-rapido:active { transform: scale(0.97); }
 
 .card-painel {
   background: #E5E9EE;
   border-radius: 16px;
   padding: 14px;
   margin-bottom: 12px;
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.28);
 }
 .card-titulo {
   font-size: 16px;
@@ -218,4 +209,368 @@ html, body {
 .linha-destino-edit {
   display: flex;
   gap: 6px;
-  margin-top: 6px
+  margin-top: 6px;
+}
+.input-destino-mini {
+  flex: 1;
+  padding: 7px 9px;
+  font-size: 13px;
+  border: 1px solid #94A3B8;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #111827;
+}
+.btn-salvar-mini {
+  background: #1E293B;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.acoes-pessoa {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.btn-acao {
+  background: #F1F5F9;
+  color: #0F172A;
+  border: 1px solid #CBD5E1;
+  border-radius: 9px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn-rota {
+  background: #137A48;
+  color: #FFFFFF;
+  border: none;
+}
+
+.tela-interna {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #F3F4F6;
+  z-index: 2000;
+  overflow-y: auto;
+  padding: 16px;
+}
+.tela-interna.ativa { display: block; }
+.topo-interna {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.topo-interna h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #111827;
+}
+.btn-voltar {
+  background: #111827;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.caixa-form {
+  background: #FFFFFF;
+  border: 1px solid #D1D5DB;
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+label {
+  display: block;
+  margin-top: 10px;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #111827;
+}
+input[type="text"],
+input[type="email"],
+input[type="tel"] {
+  width: 100%;
+  padding: 11px;
+  font-size: 16px;
+  font-family: Arial, Helvetica, sans-serif;
+  border: 1px solid #9CA3AF;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #111827;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.chip {
+  background: #E5E7EB;
+  color: #111827;
+  border: none;
+  border-radius: 16px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.btn-primario {
+  width: 100%;
+  margin-top: 14px;
+  padding: 13px;
+  background: #111827;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-verde {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+  background: #137A48;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-excluir {
+  background: #FFFFFF;
+  color: #C62828;
+  border: 1px solid #C62828;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.foto-linha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+.linha-ponto-item {
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+#aviso {
+  display: none;
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #111827;
+  color: #FFFFFF;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  z-index: 3000;
+  max-width: 88%;
+  text-align: center;
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="topo-app">
+    <div class="topo-linha-1">
+      <div>
+        <div class="titulo-app">32 Guardião</div>
+        <div class="sub-app">Grupo: <span id="nome-grupo-topo">Família</span> • <span id="barra-nuvem">Modo local</span></div>
+      </div>
+      <div class="acoes-topo">
+        <button type="button" class="btn-topo" onclick="forcarAtualizacaoGPSAgora()">Atualizar GPS</button>
+        <button type="button" class="btn-sos" onclick="enviarSOS()">SOS</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="alerta-sos-frente" role="alert">
+    <span class="sos-banner-texto">SOS: <span id="sos-quem">--</span> solicitou</span>
+    <button type="button" class="btn-fechar-sos" aria-label="Fechar SOS" onclick="limparAlertaSOS()">✕</button>
+  </div>
+
+  <div class="barra-acoes-rapidas">
+    <button type="button" class="btn-rapido" onclick="abrirTela('tela-grupos')">Cadastro &amp; Grupo</button>
+    <button type="button" class="btn-rapido" onclick="abrirTela('tela-pontos')">Pontos (<span id="qtd-pontos-rapido">0</span>)</button>
+    <button type="button" class="btn-rapido" onclick="copiarLink()">Link Grupo</button>
+    <button type="button" class="btn-rapido" onclick="copiarLinkApp()">Link App</button>
+  </div>
+
+  <div class="card-painel">
+    <div class="card-titulo">
+      <span>Minha Posição Atual</span>
+      <span id="dado-hora" style="font-size:13px;color:#374151;">--:--</span>
+    </div>
+    <div id="dado-local" class="texto-destaque">A aguardar GPS...</div>
+    <div id="dado-companhia-topo" class="texto-suave">Com quem está: a verificar grupo...</div>
+  </div>
+
+  <div class="card-painel">
+    <div class="card-titulo">
+      <span>Pessoas do Grupo</span>
+      <span id="qtd-pessoas-topo" style="font-size:13px;color:#374151;">0</span>
+    </div>
+    <div id="lista-pessoas"></div>
+  </div>
+</div>
+
+<!-- Tela Cadastro -->
+<div id="tela-cadastro" class="tela-interna">
+  <div class="topo-interna">
+    <h2>Cadastro na Rede 32 Guardião</h2>
+  </div>
+  <div class="caixa-form">
+    <p id="texto-convite" style="margin:0 0 8px 0;color:#4B5563;font-size:14px;">
+      Preencha os seus dados, apelido e foto para entrar no grupo.
+    </p>
+    <label for="cad-foto">Foto da Galeria</label>
+    <div class="foto-linha">
+      <div id="cad-foto-preview" class="avatar-membro">+</div>
+      <input type="file" id="cad-foto" accept="image/*" onchange="processarFoto(this, 'cad')">
+    </div>
+    <label for="cad-apelido">Apelido</label>
+    <input type="text" id="cad-apelido" placeholder="Ex: Junior">
+    <label for="cad-nome">Nome Completo</label>
+    <input type="text" id="cad-nome" placeholder="O seu nome completo">
+    <label for="cad-endereco">Endereço de Referência</label>
+    <input type="text" id="cad-endereco" placeholder="Rua, número e bairro">
+    <label for="cad-destino">Onde vai / Destino atual</label>
+    <input type="text" id="cad-destino" placeholder="Ex: Casa, Casa da mãe, Centro...">
+    <label for="cad-telefone">Telefone</label>
+    <input type="tel" id="cad-telefone" placeholder="(53) 99999-9999">
+    <label for="cad-whatsapp">WhatsApp</label>
+    <input type="tel" id="cad-whatsapp" placeholder="(53) 99999-9999">
+    <label for="cad-email">E-mail</label>
+    <input type="email" id="cad-email" placeholder="seu@email.com">
+    <label for="cad-grupo">Grupo</label>
+    <div class="chips">
+      <button type="button" class="chip" onclick="document.getElementById('cad-grupo').value='Família'">Família</button>
+      <button type="button" class="chip" onclick="document.getElementById('cad-grupo').value='Amigos'">Amigos</button>
+      <button type="button" class="chip" onclick="document.getElementById('cad-grupo').value='Proteção'">Proteção</button>
+    </div>
+    <input type="text" id="cad-grupo" placeholder="Nome do grupo" style="margin-top:8px;">
+    <button type="button" class="btn-primario" onclick="concluirCadastro()">Guardar e entrar</button>
+  </div>
+</div>
+
+<!-- Tela Pontos / Destinos -->
+<div id="tela-pontos" class="tela-interna">
+  <div class="topo-interna">
+    <h2>Pontos &amp; Destinos (<span id="qtd-pontos">0</span>)</h2>
+    <button type="button" class="btn-voltar" onclick="fecharTelasInternas()">Voltar</button>
+  </div>
+  <div class="caixa-form">
+    <div style="font-size:13px;color:#4B5563;margin-bottom:6px;">
+      Guarda um local usando a sua posição GPS atual ou o endereço digitado.
+    </div>
+    <label for="nome-novo-ponto">Nome do Local</label>
+    <input type="text" id="nome-novo-ponto" placeholder="Ex: Casa, Casa da mãe, Farmácia...">
+    <label for="endereco-novo-ponto">Endereço / Ponto de referência</label>
+    <input type="text" id="endereco-novo-ponto" placeholder="Opcional (usa a rua atual se vazio)">
+    <button type="button" class="btn-primario" onclick="salvarPontoAtual()">Guardar ponto</button>
+  </div>
+  <div id="lista-pontos"></div>
+</div>
+
+<!-- Tela Cadastro & Grupos -->
+<div id="tela-grupos" class="tela-interna">
+  <div class="topo-interna">
+    <h2>Cadastro &amp; Grupos</h2>
+    <button type="button" class="btn-voltar" onclick="fecharTelasInternas()">Voltar</button>
+  </div>
+  <div class="caixa-form">
+    <strong>Grupo Atual</strong>
+    <div class="chips">
+      <button type="button" class="chip" onclick="setGrupoRapido('Família')">Família</button>
+      <button type="button" class="chip" onclick="setGrupoRapido('Amigos')">Amigos</button>
+      <button type="button" class="chip" onclick="setGrupoRapido('Proteção')">Proteção</button>
+    </div>
+    <label for="campo-grupo">Nome do Grupo</label>
+    <input type="text" id="campo-grupo" placeholder="Ex: Família">
+    <button type="button" class="btn-primario" onclick="salvarGrupo()">Guardar grupo</button>
+  </div>
+
+  <div class="caixa-form">
+    <strong>O Meu Cadastro</strong>
+    <label for="ed-foto">Foto da Galeria</label>
+    <div class="foto-linha">
+      <div id="ed-foto-preview" class="avatar-membro">+</div>
+      <input type="file" id="ed-foto" accept="image/*" onchange="processarFoto(this, 'ed')">
+    </div>
+    <label for="ed-apelido">Apelido</label>
+    <input type="text" id="ed-apelido">
+    <label for="ed-nome">Nome Completo</label>
+    <input type="text" id="ed-nome">
+    <label for="ed-endereco">Endereço de Referência</label>
+    <input type="text" id="ed-endereco">
+    <label for="ed-destino">Onde vai / Destino atual</label>
+    <input type="text" id="ed-destino" placeholder="Ex: Casa, Casa da mãe...">
+    <label for="ed-telefone">Telefone</label>
+    <input type="tel" id="ed-telefone">
+    <label for="ed-whatsapp">WhatsApp</label>
+    <input type="tel" id="ed-whatsapp">
+    <label for="ed-email">E-mail</label>
+    <input type="email" id="ed-email">
+    <button type="button" class="btn-primario" onclick="salvarEdicaoCadastro()">Guardar cadastro</button>
+    <button type="button" id="btn-protecao-cadastro" class="btn-verde" onclick="toggleProtecao()">Pausar GPS</button>
+  </div>
+</div>
+
+<div id="aviso"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+var firebaseConfig = {
+  apiKey: "AIzaSyA6NCeVvgFD6_fJnkL4I25e-75agxHhi08",
+  authDomain: "guardiao-8abba.firebaseapp.com",
+  databaseURL: "https://guardiao-8abba-default-rtdb.firebaseio.com",
+  projectId: "guardiao-8abba",
+  storageBucket: "guardiao-8abba.firebasestorage.app",
+  messagingSenderId: "764807636362",
+  appId: "1:764807636362:web:4988b18e396e502cd51473",
+  measurementId: "G-PWSTYYG4M1"
+};
+
+var db = null;
+var firebaseAtivo = false;
+var refGrupoMembros = null;
+var refGrupoPontos = null;
+var refGrupoSOS = null;
+var membrosNuvem = [];
+var pontosNuvem = [];
+var alertaSOSAtual = null;
+
+var watchId = null;
+var monitorando = false;
+var ultimaLatLng = null
