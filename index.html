@@ -139,25 +139,26 @@ header {
 }
 
 .btn-verde {
-  flex: 1;
+  width: 100%;
   background: #137A48;
   color: #FFFFFF;
   border: none;
   border-radius: 10px;
-  padding: 15px 10px;
+  padding: 14px;
   font-size: 17px;
   font-weight: bold;
   cursor: pointer;
+  margin-top: 10px;
 }
 
 .btn-vermelho {
-  flex: 1;
+  width: 100%;
   background: #C62828;
   color: #FFFFFF;
   border: none;
   border-radius: 10px;
-  padding: 15px 10px;
-  font-size: 17px;
+  padding: 16px 12px;
+  font-size: 18px;
   font-weight: bold;
   cursor: pointer;
 }
@@ -374,7 +375,7 @@ nav.barra-inferior {
       </div>
 
       <label for="cad-apelido">Apelido no Mapa / Histórico</label>
-      <input type="text" id="cad-apelido" value="" placeholder="Ex: Isabela">
+      <input type="text" id="cad-apelido" value="" placeholder="Ex: Junior">
 
       <label for="cad-nome">Nome Completo</label>
       <input type="text" id="cad-nome" value="" placeholder="Seu nome completo">
@@ -410,14 +411,14 @@ nav.barra-inferior {
     <div id="mapa"></div>
 
     <div class="botoes-acao">
-      <button type="button" id="btn-protecao" class="btn-verde" onclick="toggleProtecao()">Iniciar Proteção</button>
       <button type="button" class="btn-vermelho" onclick="enviarSOS()">BOTÃO SOS</button>
     </div>
 
     <div class="caixa">
       <h2>Resumo Atual</h2>
       <div class="linha-dado"><strong>Quem:</strong> <span id="dado-apelido">--</span></div>
-      <div class="linha-dado"><strong>Local atual:</strong> <span id="dado-local">Toque em Iniciar Proteção ou no mapa</span></div>
+      <div class="linha-dado"><strong>Proteção:</strong> <span id="dado-protecao">Ativa automaticamente</span></div>
+      <div class="linha-dado"><strong>Local atual:</strong> <span id="dado-local">Localizando...</span></div>
       <div class="linha-dado"><strong>Coordenadas:</strong> <span id="dado-coords">--</span></div>
       <div class="linha-dado"><strong>Atualização:</strong> <span id="dado-hora">--</span></div>
     </div>
@@ -477,6 +478,7 @@ nav.barra-inferior {
       <input type="email" id="ed-email">
 
       <button type="button" class="btn-azul" onclick="salvarEdicaoCadastro()">Salvar e ir para o mapa</button>
+      <button type="button" id="btn-protecao-cadastro" class="btn-verde" onclick="toggleProtecao()">Pausar Proteção</button>
     </div>
   </div>
 </div>
@@ -662,6 +664,18 @@ function getTrajetosLocais() {
   } catch (e) { return []; }
 }
 
+function atualizarEstadoProtecaoNaTela() {
+  var btn = document.getElementById('btn-protecao-cadastro');
+  var txt = document.getElementById('dado-protecao');
+  if (monitorando) {
+    if (btn) btn.textContent = 'Pausar Proteção';
+    if (txt) txt.textContent = 'Ativa';
+  } else {
+    if (btn) btn.textContent = 'Retomar Proteção';
+    if (txt) txt.textContent = 'Pausada no cadastro';
+  }
+}
+
 function iniciarFirebaseSeguro(grupoAtual) {
   var barra = document.getElementById('barra-nuvem');
   try {
@@ -733,7 +747,9 @@ function iniciarMapa() {
       try {
         if (mapa) mapa.invalidateSize();
         renderizarPessoas();
-        buscarPosicaoAtual(false);
+        if (getPerfil() && monitorando) {
+          buscarPosicaoAtual(false);
+        }
       } catch (err) {}
     }, 200);
   } catch (e) {}
@@ -808,7 +824,7 @@ function renderizarTrajetos() {
   var htmlUltimo = '';
 
   if (trajetos.length === 0) {
-    htmlCompleto = '<div style="color:#4A607A;">Nenhum deslocamento registrado ainda. Toque em Iniciar Proteção.</div>';
+    htmlCompleto = '<div style="color:#4A607A;">Nenhum deslocamento registrado ainda.</div>';
     htmlUltimo = htmlCompleto;
   } else {
     var ordenados = trajetos.slice().reverse();
@@ -891,7 +907,7 @@ function atualizarPosicaoNaTela(perfil, lat, lng, coordsStr, localTexto, tipoEve
 
 function buscarPosicaoAtual(registrarTrajeto) {
   var perfil = getPerfil();
-  if (!perfil || !navigator.geolocation) return;
+  if (!perfil || !navigator.geolocation || !monitorando) return;
   navigator.geolocation.getCurrentPosition(function(pos) {
     var lat = pos.coords.latitude;
     var lng = pos.coords.longitude;
@@ -900,6 +916,33 @@ function buscarPosicaoAtual(registrarTrajeto) {
   }, function() {
     if (registrarTrajeto) mostrarAviso('Permita o GPS no Chrome.');
   }, { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 });
+}
+
+function iniciarProtecaoAutomatica() {
+  var perfil = getPerfil();
+  if (!perfil || !navigator.geolocation) return;
+  if (monitorando && watchId !== null) return;
+
+  monitorando = true;
+  atualizarEstadoProtecaoNaTela();
+
+  navigator.geolocation.getCurrentPosition(function(pos) {
+    var pAtual = getPerfil();
+    if (!pAtual || !monitorando) return;
+    var lat = pos.coords.latitude;
+    var lng = pos.coords.longitude;
+    var coordsStr = lat.toFixed(5) + ', ' + lng.toFixed(5);
+    atualizarPosicaoNaTela(pAtual, lat, lng, coordsStr, coordsStr, 'INICIO');
+  }, function() {}, { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 });
+
+  watchId = navigator.geolocation.watchPosition(function(pos) {
+    var pAtual = getPerfil();
+    if (!pAtual || !monitorando) return;
+    var lat = pos.coords.latitude;
+    var lng = pos.coords.longitude;
+    var coordsStr = lat.toFixed(5) + ', ' + lng.toFixed(5);
+    atualizarPosicaoNaTela(pAtual, lat, lng, coordsStr, coordsStr, 'MOVIMENTO');
+  }, function() {}, { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 });
 }
 
 function atualizarTela() {
@@ -925,6 +968,7 @@ function atualizarTela() {
   if (edEm) edEm.value = p.email || '';
 
   atualizarPreviaFoto('ed', p.foto || '', curto);
+  atualizarEstadoProtecaoNaTela();
   conectarListenersGrupo(p.grupo);
   renderizarPessoas();
   renderizarTrajetos();
@@ -982,6 +1026,8 @@ function abrirAba(idAba, btn) {
     iniciarMapa();
   } else if (idAba === 'aba-historico') {
     renderizarTrajetos();
+  } else if (idAba === 'aba-grupos') {
+    atualizarEstadoProtecaoNaTela();
   }
 }
 
@@ -1007,7 +1053,8 @@ function concluirCadastro() {
     salvarPerfilLocal(perfil);
     gravarPessoa(perfil);
     atualizarTela();
-    mostrarAviso('Salvo como "' + apelidoFinal + '" no grupo ' + grupo + '!');
+    iniciarProtecaoAutomatica();
+    mostrarAviso('Salvo como "' + apelidoFinal + '"! Proteção ligada.');
   } catch (e) {}
   irParaMapa();
 }
@@ -1074,41 +1121,22 @@ function copiarLink() {
 }
 
 function toggleProtecao() {
-  var btn = document.getElementById('btn-protecao');
   var perfil = getPerfil();
   if (!perfil) {
     abrirAba('aba-cadastro', document.getElementById('nav-grupos'));
     return;
   }
-  if (!monitorando) {
-    if (!navigator.geolocation) {
-      mostrarAviso('GPS indisponível.');
-      return;
-    }
-    monitorando = true;
-    if (btn) btn.textContent = 'Pausar Proteção';
-
-    navigator.geolocation.getCurrentPosition(function(pos) {
-      var lat = pos.coords.latitude;
-      var lng = pos.coords.longitude;
-      var coordsStr = lat.toFixed(5) + ', ' + lng.toFixed(5);
-      atualizarPosicaoNaTela(perfil, lat, lng, coordsStr, coordsStr, 'INICIO');
-    }, function() {
-      mostrarAviso('Permita o GPS no Chrome.');
-    }, { enableHighAccuracy: true, maximumAge: 0 });
-
-    watchId = navigator.geolocation.watchPosition(function(pos) {
-      var lat = pos.coords.latitude;
-      var lng = pos.coords.longitude;
-      var coordsStr = lat.toFixed(5) + ', ' + lng.toFixed(5);
-      var pAtual = getPerfil();
-      if (pAtual) atualizarPosicaoNaTela(pAtual, lat, lng, coordsStr, coordsStr, 'MOVIMENTO');
-    }, function() {}, { enableHighAccuracy: true, maximumAge: 0 });
-  } else {
+  if (monitorando) {
     monitorando = false;
-    if (watchId !== null) navigator.geolocation.clearWatch(watchId);
-    if (btn) btn.textContent = 'Iniciar Proteção';
-    mostrarAviso('Proteção pausada.');
+    if (watchId !== null) {
+      navigator.geolocation.clearWatch(watchId);
+      watchId = null;
+    }
+    atualizarEstadoProtecaoNaTela();
+    mostrarAviso('Proteção pausada no cadastro.');
+  } else {
+    iniciarProtecaoAutomatica();
+    mostrarAviso('Proteção retomada!');
   }
 }
 
@@ -1117,7 +1145,7 @@ function enviarSOS() {
   if (!p) return;
   var localEl = document.getElementById('dado-local');
   var localAtual = localEl ? localEl.textContent : '';
-  var localFinal = (localAtual && localAtual !== 'Toque em Iniciar Proteção ou no mapa') ? localAtual : p.endereco;
+  var localFinal = (localAtual && localAtual !== 'Localizando...') ? localAtual : p.endereco;
   atualizarResumoSaidaChegada(p, localFinal, 'SOS');
   mostrarAviso('SOS enviado para o grupo ' + p.grupo + '!');
 }
@@ -1141,6 +1169,7 @@ function enviarSOS() {
     } else {
       abrirAba('aba-mapa', document.getElementById('nav-mapa'));
       atualizarTela();
+      iniciarProtecaoAutomatica();
       setTimeout(function() { iniciarFirebaseSeguro(perfil.grupo); }, 150);
     }
   } catch (e) {
