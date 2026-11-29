@@ -82,6 +82,18 @@ header {
   border: 1px solid #FFE082;
 }
 
+.confirmacao-salvo {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #E8F5E9;
+  color: #137A48;
+  border: 1px solid #A5D6A7;
+  font-size: 15px;
+  font-weight: bold;
+  display: none;
+}
+
 .faixa-grupo {
   background: #F2F6FA;
   border: 1px solid #C9D6E3;
@@ -407,6 +419,7 @@ nav {
       </div>
       <input type="text" id="cad-grupo" value="Família" style="margin-top:8px;">
 
+      <div id="conf-cadastro" class="confirmacao-salvo"></div>
       <button type="button" class="btn-azul" onclick="concluirCadastro()">Salvar e ir para o mapa</button>
     </div>
   </div>
@@ -464,6 +477,7 @@ nav {
       </div>
       <label for="campo-grupo">Nome do Grupo</label>
       <input type="text" id="campo-grupo" placeholder="Ex: Família">
+      <div id="conf-grupo" class="confirmacao-salvo"></div>
       <button type="button" class="btn-azul" onclick="salvarGrupo()">Salvar e ir para o mapa</button>
     </div>
 
@@ -481,64 +495,3 @@ nav {
       <input type="text" id="ed-apelido">
 
       <label for="ed-nome">Nome Completo</label>
-      <input type="text" id="ed-nome">
-
-      <label for="ed-endereco">Endereço</label>
-      <input type="text" id="ed-endereco">
-
-      <label for="ed-email">E-mail</label>
-      <input type="email" id="ed-email">
-
-      <button type="button" class="btn-azul" onclick="salvarEdicaoCadastro()">Salvar e ir para o mapa</button>
-    </div>
-  </div>
-</div>
-
-<div id="aviso"></div>
-
-<nav>
-  <button type="button" id="nav-mapa" class="btn-nav" onclick="abrirAba('aba-mapa', this)">Mapa & SOS</button>
-  <button type="button" id="nav-hist" class="btn-nav" onclick="abrirAba('aba-historico', this)">Histórico</button>
-  <button type="button" id="nav-grupos" class="btn-nav ativa" onclick="abrirAba('aba-grupos', this)">Cadastro & Grupos</button>
-</nav>
-
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script>
-var firebaseConfig = {
-  apiKey: "AIzaSyA6NCeVvgFD6_fJnkL4I25e-75agxHhi08",
-  authDomain: "guardiao-8abba.firebaseapp.com",
-  databaseURL: "https://guardiao-8abba-default-rtdb.firebaseio.com",
-  projectId: "guardiao-8abba",
-  storageBucket: "guardiao-8abba.firebasestorage.app",
-  messagingSenderId: "764807636362",
-  appId: "1:764807636362:web:4988b18e396e502cd51473",
-  measurementId: "G-PWSTYYG4M1"
-};
-
-var db = null;
-var firebaseAtivo = false;
-var refGrupoMembros = null;
-var refGrupoTrajetos = null;
-var membrosNuvem = [];
-var trajetosNuvem = [];
-
-function chaveLimpa(texto) {
-  return (texto || 'geral').toLowerCase().replace(/[^a-z0-9]/g, '_');
-}
-
-function iniciarFirebaseSeguro(grupoAtual) {
-  var barra = document.getElementById('barra-nuvem');
-  try {
-    if (typeof firebase === 'undefined' || !firebase.initializeApp) {
-      barra.textContent = 'Modo local ativo';
-      barra.classList.add('offline');
-      return;
-    }
-    if (!firebase.apps || firebase.apps.length === 0) {
-      firebase.initializeApp(firebaseConfig);
-    }
-    db = firebase.database();
-    firebaseAtivo = true;
-    barra.textContent = 'Rede 32 Guard
