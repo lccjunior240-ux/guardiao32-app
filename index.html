@@ -132,6 +132,19 @@ header {
   white-space: nowrap;
 }
 
+.pino-local-tag {
+  background: #137A48;
+  color: #FFFFFF;
+  border: 1.5px solid #FFFFFF;
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 13px;
+  font-weight: bold;
+  white-space: nowrap;
+  transform: translate(-50%, -100%);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
 .botoes-acao {
   display: flex;
   gap: 10px;
@@ -161,6 +174,30 @@ header {
   font-size: 18px;
   font-weight: bold;
   cursor: pointer;
+}
+
+.btn-pequeno {
+  background: #0A2342;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+.btn-remover {
+  background: #FFFFFF;
+  color: #C62828;
+  border: 1.5px solid #C62828;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-left: auto;
 }
 
 .caixa {
@@ -410,6 +447,16 @@ nav.barra-inferior {
 
     <div id="mapa"></div>
 
+    <div class="caixa">
+      <h2>Marcar Ponto no Mapa</h2>
+      <div style="font-size:15px;color:#4A607A;margin-bottom:6px;">
+        Ponto escolhido: <strong id="ponto-escolhido-texto">Toque no mapa para escolher</strong>
+      </div>
+      <label for="nome-novo-ponto">Nome do Ponto</label>
+      <input type="text" id="nome-novo-ponto" placeholder="Ex: Casa, Escola, Trabalho">
+      <button type="button" class="btn-pequeno" onclick="salvarPontoNoMapa()">Marcar ponto</button>
+    </div>
+
     <div class="botoes-acao">
       <button type="button" class="btn-vermelho" onclick="enviarSOS()">BOTÃO SOS</button>
     </div>
@@ -421,6 +468,11 @@ nav.barra-inferior {
       <div class="linha-dado"><strong>Local atual:</strong> <span id="dado-local">Localizando...</span></div>
       <div class="linha-dado"><strong>Coordenadas:</strong> <span id="dado-coords">--</span></div>
       <div class="linha-dado"><strong>Atualização:</strong> <span id="dado-hora">--</span></div>
+    </div>
+
+    <div class="caixa">
+      <h2>Pontos Marcados (<span id="qtd-pontos">0</span>)</h2>
+      <div id="lista-pontos"></div>
     </div>
 
     <div class="caixa">
@@ -510,17 +562,23 @@ var db = null;
 var firebaseAtivo = false;
 var refGrupoMembros = null;
 var refGrupoTrajetos = null;
+var refGrupoPontos = null;
 var membrosNuvem = [];
 var trajetosNuvem = [];
+var pontosNuvem = [];
 
 var mapa = null;
 var camadaMarcadores = null;
+var camadaPontos = null;
 var watchId = null;
 var monitorando = false;
 
 var fotoCadastroTemp = '';
 var fotoEdicaoTemp = '';
 var idTrajetoAtivoNuvem = null;
+var pontoSelecionado = null;
+var cacheRuas = {};
+var ultimaConsultaRua = 0;
 
 var params = new URLSearchParams(window.location.search);
 var grupoDaUrl = params.get('grupo');
@@ -664,6 +722,56 @@ function getTrajetosLocais() {
   } catch (e) { return []; }
 }
 
+function getPontosLocais() {
+  try {
+    var d = localStorage.getItem('g32_pontos');
+    return d ? JSON.parse(d) : [];
+  } catch (e) { return []; }
+}
+
+function salvarPontosLocais(lista) {
+  try { localStorage.setItem('g32_pontos', JSON.stringify(lista)); } catch (e) {}
+}
+
+function buscarNomeRua(lat, lng, callback) {
+  var coordsStr = lat.toFixed(5) + ', ' + lng.toFixed(5);
+  var chaveCoord = lat.toFixed(4) + ',' + lng.toFixed(4);
+  if (cacheRuas[chaveCoord]) {
+    callback(cacheRuas[chaveCoord], coordsStr);
+    return;
+  }
+
+  var agora = Date.now();
+  if ((agora - ultimaConsultaRua) < 1200) {
+    callback(coordsStr, coordsStr);
+    return;
+  }
+  ultimaConsultaRua = agora;
+
+  var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng);
+  fetch(url, { headers: { 'Accept': 'application/json' } })
+    .then(function(res) { return res.ok ? res.json() : null; })
+    .then(function(data) {
+      var addr = data && data.address ? data.address : {};
+      var rua = addr.road || addr.pedestrian || addr.footway || addr.path || addr.cycleway || '';
+      var numero = addr.house_number ? ', ' + addr.house_number : '';
+      var bairro = addr.suburb || addr.neighbourhood || addr.quarter || '';
+      var cidade = addr.city || addr.town || addr.village || addr.municipality || '';
+
+      var partes = [];
+      if (rua) partes.push(rua + numero);
+      if (bairro && bairro !== rua) partes.push(bairro);
+      if (!rua && cidade) partes.push(cidade);
+
+      var nomeRua = partes.length > 0 ? partes.join(' - ') : coordsStr;
+      cacheRuas[chaveCoord] = nomeRua;
+      callback(nomeRua, coordsStr);
+    })
+    .catch(function() {
+      callback(coordsStr, coordsStr);
+    });
+}
+
 function atualizarEstadoProtecaoNaTela() {
   var btn = document.getElementById('btn-protecao-cadastro');
   var txt = document.getElementById('dado-protecao');
@@ -700,9 +808,12 @@ function conectarListenersGrupo(nomeGrupo) {
   try {
     if (refGrupoMembros) refGrupoMembros.off();
     if (refGrupoTrajetos) refGrupoTrajetos.off();
+    if (refGrupoPontos) refGrupoPontos.off();
+
     var gKey = chaveLimpa(nomeGrupo);
     refGrupoMembros = db.ref('grupos/' + gKey + '/membros');
     refGrupoTrajetos = db.ref('grupos/' + gKey + '/trajetos');
+    refGrupoPontos = db.ref('grupos/' + gKey + '/pontos');
 
     refGrupoMembros.on('value', function(snap) {
       var val = snap.val() || {};
@@ -719,6 +830,16 @@ function conectarListenersGrupo(nomeGrupo) {
       });
       renderizarTrajetos();
     });
+
+    refGrupoPontos.on('value', function(snap) {
+      var val = snap.val() || {};
+      pontosNuvem = Object.keys(val).map(function(k) {
+        var item = val[k];
+        if (!item.id) item.id = k;
+        return item;
+      });
+      renderizarPontos();
+    });
   } catch (e) {}
 }
 
@@ -733,26 +854,141 @@ function iniciarMapa() {
         attribution: '© OpenStreetMap'
       }).addTo(mapa);
       camadaMarcadores = L.layerGroup().addTo(mapa);
+      camadaPontos = L.layerGroup().addTo(mapa);
 
       mapa.on('click', function(e) {
-        var p = getPerfil();
-        if (!p) return;
         var lat = e.latlng.lat;
         var lng = e.latlng.lng;
-        var coordsTxt = lat.toFixed(5) + ', ' + lng.toFixed(5);
-        atualizarPosicaoNaTela(p, lat, lng, coordsTxt, coordsTxt, null);
+        pontoSelecionado = { lat: lat, lng: lng, rua: '' };
+        var txtPonto = document.getElementById('ponto-escolhido-texto');
+        if (txtPonto) txtPonto.textContent = 'Buscando nome da rua...';
+
+        buscarNomeRua(lat, lng, function(nomeRua, coordsStr) {
+          pontoSelecionado = { lat: lat, lng: lng, rua: nomeRua };
+          if (txtPonto) txtPonto.textContent = nomeRua + ' (' + coordsStr + ')';
+        });
       });
     }
     setTimeout(function() {
       try {
         if (mapa) mapa.invalidateSize();
         renderizarPessoas();
+        renderizarPontos();
         if (getPerfil() && monitorando) {
           buscarPosicaoAtual(false);
         }
       } catch (err) {}
     }, 200);
   } catch (e) {}
+}
+
+function salvarPontoNoMapa() {
+  var nomeInput = document.getElementById('nome-novo-ponto');
+  var nomePonto = nomeInput ? nomeInput.value.trim() : '';
+  if (!nomePonto) {
+    mostrarAviso('Digite um nome para o ponto.');
+    return;
+  }
+  if (!pontoSelecionado) {
+    mostrarAviso('Toque no mapa primeiro para escolher o ponto.');
+    return;
+  }
+
+  var perfil = getPerfil();
+  var grupoAlvo = (perfil && perfil.grupo) ? perfil.grupo : (grupoDaUrl || 'Família');
+  var idPonto = 'p_' + Date.now();
+  var novoPonto = {
+    id: idPonto,
+    nome: nomePonto,
+    rua: pontoSelecionado.rua || (pontoSelecionado.lat.toFixed(5) + ', ' + pontoSelecionado.lng.toFixed(5)),
+    lat: pontoSelecionado.lat,
+    lng: pontoSelecionado.lng,
+    grupo: grupoAlvo,
+    criadoPor: rotuloCurto(perfil) || 'Membro'
+  };
+
+  var locais = getPontosLocais().filter(function(pt) { return pt.id !== idPonto; });
+  locais.push(novoPonto);
+  salvarPontosLocais(locais);
+
+  if (firebaseAtivo && db) {
+    try {
+      db.ref('grupos/' + chaveLimpa(grupoAlvo) + '/pontos/' + idPonto).set(novoPonto);
+    } catch (e) {}
+  }
+
+  if (nomeInput) nomeInput.value = '';
+  pontoSelecionado = null;
+  var txtPonto = document.getElementById('ponto-escolhido-texto');
+  if (txtPonto) txtPonto.textContent = 'Toque no mapa para escolher';
+
+  if (!firebaseAtivo) renderizarPontos();
+  mostrarAviso('Ponto "' + nomePonto + '" marcado!');
+}
+
+function removerPonto(idPonto) {
+  var perfil = getPerfil();
+  var grupoAlvo = (perfil && perfil.grupo) ? perfil.grupo : (grupoDaUrl || 'Família');
+
+  var locais = getPontosLocais().filter(function(pt) { return pt.id !== idPonto; });
+  salvarPontosLocais(locais);
+  pontosNuvem = pontosNuvem.filter(function(pt) { return pt.id !== idPonto; });
+
+  if (firebaseAtivo && db) {
+    try {
+      db.ref('grupos/' + chaveLimpa(grupoAlvo) + '/pontos/' + idPonto).remove();
+    } catch (e) {}
+  }
+
+  renderizarPontos();
+  mostrarAviso('Ponto removido.');
+}
+
+function renderizarPontos() {
+  var perfil = getPerfil();
+  var grupoAlvo = (perfil && perfil.grupo) ? perfil.grupo : (grupoDaUrl || 'Família');
+
+  var base = firebaseAtivo
+    ? pontosNuvem
+    : getPontosLocais().filter(function(pt) { return chaveLimpa(pt.grupo) === chaveLimpa(grupoAlvo); });
+
+  var qtdEl = document.getElementById('qtd-pontos');
+  if (qtdEl) qtdEl.textContent = base.length;
+
+  var lista = document.getElementById('lista-pontos');
+  if (lista) {
+    lista.innerHTML = '';
+    if (base.length === 0) {
+      lista.innerHTML = '<div style="color:#4A607A;">Nenhum ponto marcado ainda. Toque no mapa para escolher e nomear.</div>';
+    } else {
+      base.forEach(function(pt) {
+        var item = document.createElement('div');
+        item.className = 'card-pessoa';
+        item.innerHTML =
+          '<div style="flex:1;">' +
+            '<div style="font-weight:bold;color:#137A48;font-size:18px;">' + pt.nome + '</div>' +
+            '<div style="font-size:15px;color:#0F1E30;margin-top:2px;">' + (pt.rua || (pt.lat.toFixed(5) + ', ' + pt.lng.toFixed(5))) + '</div>' +
+          '</div>' +
+          '<button type="button" class="btn-remover" onclick="removerPonto(\'' + pt.id + '\')">Excluir</button>';
+        lista.appendChild(item);
+      });
+    }
+  }
+
+  if (camadaPontos) {
+    camadaPontos.clearLayers();
+    base.forEach(function(pt) {
+      if (pt.lat && pt.lng) {
+        var iconePonto = L.divIcon({
+          className: '',
+          html: '<div class="pino-local-tag">' + pt.nome + '</div>',
+          iconSize: [0, 0],
+          iconAnchor: [0, 0]
+        });
+        L.marker([pt.lat, pt.lng], { icon: iconePonto }).addTo(camadaPontos);
+      }
+    });
+  }
 }
 
 function criarIconePessoa(p) {
@@ -788,13 +1024,14 @@ function renderizarPessoas() {
 
   todas.forEach(function(p) {
     var curto = rotuloCurto(p) || 'Membro';
+    var localExibido = p.ruaAtual || p.localAtual || p.endereco || '--';
     var item = document.createElement('div');
     item.className = 'card-pessoa';
     item.innerHTML =
       renderAvatarHtml(p.foto, curto) +
       '<div>' +
       '<div style="font-weight:bold;color:#0A2342;font-size:18px;">' + curto + ' • Grupo ' + (p.grupo || grupoAlvo) + '</div>' +
-      '<div style="font-size:15px;color:#4A607A;">Local: ' + (p.localAtual || p.endereco || '--') + '</div>' +
+      '<div style="font-size:15px;color:#0F1E30;margin-top:2px;">Rua: ' + localExibido + '</div>' +
       '<div style="font-size:14px;color:#4A607A;">' + (p.email || '') + '</div>' +
       '</div>';
     lista.appendChild(item);
@@ -889,30 +1126,43 @@ function atualizarResumoSaidaChegada(perfil, localTexto, tipoEvento) {
   renderizarTrajetos();
 }
 
-function atualizarPosicaoNaTela(perfil, lat, lng, coordsStr, localTexto, tipoEvento) {
+function atualizarPosicaoNaTela(perfil, lat, lng, coordsStr, nomeRua, tipoEvento) {
+  var localFinal = nomeRua || coordsStr;
   var apEl = document.getElementById('dado-apelido');
   var locEl = document.getElementById('dado-local');
   var cooEl = document.getElementById('dado-coords');
   var horEl = document.getElementById('dado-hora');
   if (apEl) apEl.textContent = rotuloCurto(perfil) + ' (' + perfil.grupo + ')';
-  if (locEl) locEl.textContent = localTexto;
+  if (locEl) locEl.textContent = localFinal;
   if (cooEl) cooEl.textContent = coordsStr;
   if (horEl) horEl.textContent = new Date().toLocaleTimeString('pt-BR');
 
-  gravarPessoa(perfil, lat, lng, localTexto);
+  gravarPessoa(perfil, lat, lng, localFinal);
   if (!firebaseAtivo) renderizarPessoas();
   if (mapa) mapa.setView([lat, lng], 16);
-  if (tipoEvento) atualizarResumoSaidaChegada(perfil, localTexto, tipoEvento);
+  if (tipoEvento) atualizarResumoSaidaChegada(perfil, localFinal, tipoEvento);
+}
+
+function processarCoordenadaGPS(pos, registrarTrajeto) {
+  var pAtual = getPerfil();
+  if (!pAtual || !monitorando) return;
+  var lat = pos.coords.latitude;
+  var lng = pos.coords.longitude;
+  var coordsStr = lat.toFixed(5) + ', ' + lng.toFixed(5);
+
+  atualizarPosicaoNaTela(pAtual, lat, lng, coordsStr, coordsStr, registrarTrajeto);
+  buscarNomeRua(lat, lng, function(nomeRua) {
+    var pRecente = getPerfil();
+    if (!pRecente || !monitorando) return;
+    atualizarPosicaoNaTela(pRecente, lat, lng, coordsStr, nomeRua, null);
+  });
 }
 
 function buscarPosicaoAtual(registrarTrajeto) {
   var perfil = getPerfil();
   if (!perfil || !navigator.geolocation || !monitorando) return;
   navigator.geolocation.getCurrentPosition(function(pos) {
-    var lat = pos.coords.latitude;
-    var lng = pos.coords.longitude;
-    var coordsStr = lat.toFixed(5) + ', ' + lng.toFixed(5);
-    atualizarPosicaoNaTela(perfil, lat, lng, coordsStr, coordsStr, registrarTrajeto ? 'MOVIMENTO' : null);
+    processarCoordenadaGPS(pos, registrarTrajeto ? 'MOVIMENTO' : null);
   }, function() {
     if (registrarTrajeto) mostrarAviso('Permita o GPS no Chrome.');
   }, { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 });
@@ -927,21 +1177,11 @@ function iniciarProtecaoAutomatica() {
   atualizarEstadoProtecaoNaTela();
 
   navigator.geolocation.getCurrentPosition(function(pos) {
-    var pAtual = getPerfil();
-    if (!pAtual || !monitorando) return;
-    var lat = pos.coords.latitude;
-    var lng = pos.coords.longitude;
-    var coordsStr = lat.toFixed(5) + ', ' + lng.toFixed(5);
-    atualizarPosicaoNaTela(pAtual, lat, lng, coordsStr, coordsStr, 'INICIO');
+    processarCoordenadaGPS(pos, 'INICIO');
   }, function() {}, { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 });
 
   watchId = navigator.geolocation.watchPosition(function(pos) {
-    var pAtual = getPerfil();
-    if (!pAtual || !monitorando) return;
-    var lat = pos.coords.latitude;
-    var lng = pos.coords.longitude;
-    var coordsStr = lat.toFixed(5) + ', ' + lng.toFixed(5);
-    atualizarPosicaoNaTela(pAtual, lat, lng, coordsStr, coordsStr, 'MOVIMENTO');
+    processarCoordenadaGPS(pos, 'MOVIMENTO');
   }, function() {}, { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 });
 }
 
@@ -971,6 +1211,7 @@ function atualizarTela() {
   atualizarEstadoProtecaoNaTela();
   conectarListenersGrupo(p.grupo);
   renderizarPessoas();
+  renderizarPontos();
   renderizarTrajetos();
 }
 
@@ -988,6 +1229,7 @@ function gravarPessoa(p, lat, lng, localAtual) {
     email: p.email,
     grupo: p.grupo,
     foto: p.foto || '',
+    ruaAtual: localAtual || (idx >= 0 ? (lista[idx].ruaAtual || lista[idx].localAtual) : p.endereco),
     localAtual: localAtual || (idx >= 0 ? lista[idx].localAtual : p.endereco),
     lat: lat || (idx >= 0 ? lista[idx].lat : -32.1833),
     lng: lng || (idx >= 0 ? lista[idx].lng : -52.1667)
