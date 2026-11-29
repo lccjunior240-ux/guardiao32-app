@@ -4,79 +4,149 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>32 Guardião</title>
-<meta name="theme-color" content="#0A2342">
+<meta name="theme-color" content="#181C24">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <style>
 * { box-sizing: border-box; }
-body {
+html, body {
   margin: 0;
-  padding: 0 0 32px 0;
-  background: #FFFFFF;
-  color: #0F1E30;
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 17px;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #181C24;
+  color: #111827;
+  font-family: 'Roboto', 'Inter', Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.01em;
 }
-header {
-  background: #0A2342;
+
+/* Tela principal em camadas estilo mapa + painel inferior */
+#tela-mapa-principal {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+#mapa {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  background: #1B2028;
+}
+
+/* Modo noturno com relevo/sombreamento sutil */
+.leaflet-tile-pane {
+  filter: brightness(0.84) contrast(1.14) saturate(0.92);
+}
+
+/* Alerta SOS visível na frente quando acionado */
+#alerta-sos-frente {
+  display: none;
+  position: fixed;
+  top: 74px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 28px);
+  max-width: 440px;
+  background: #C62828;
   color: #FFFFFF;
-  padding: 12px 14px;
-  display: flex;
+  border: 2px solid #FFFFFF;
+  border-radius: 14px;
+  padding: 10px 14px;
+  z-index: 2600;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  position: sticky;
-  top: 0;
-  z-index: 2000;
+  gap: 10px;
 }
-.topo-esq {
+#alerta-sos-frente.ativo {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
 }
-.titulo-app {
-  font-size: 18px;
-  font-weight: bold;
-  white-space: nowrap;
+.sos-banner-texto {
+  font-size: 15px;
+  font-weight: 700;
 }
-.topo-acoes {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-.btn-copiar-topo {
-  background: #173D6B;
-  color: #FFFFFF;
-  border: 1px solid #6D9AC9;
-  border-radius: 8px;
-  padding: 7px 9px;
-  font-size: 13px;
-  font-weight: bold;
-  cursor: pointer;
-}
-.btn-menu-topo {
+.btn-fechar-sos {
   background: #FFFFFF;
-  color: #0A2342;
+  color: #C62828;
   border: none;
   border-radius: 8px;
-  padding: 7px 10px;
-  font-size: 13px;
-  font-weight: bold;
+  width: 28px;
+  height: 28px;
+  font-size: 16px;
+  font-weight: 700;
   cursor: pointer;
+  flex-shrink: 0;
 }
+
+/* Botões flutuantes sobre o mapa */
+.btn-circulo {
+  position: fixed;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #ECEFF2;
+  color: #1F2937;
+  border: none;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  font-weight: 700;
+  font-family: 'Roboto', 'Inter', Arial, sans-serif;
+  cursor: pointer;
+  z-index: 1200;
+}
+.btn-circulo:active {
+  transform: scale(0.95);
+}
+
+.btn-menu-flutuante { top: 14px; left: 14px; }
+.btn-link-grupo-flutuante { top: 72px; left: 14px; }
+.btn-sos-flutuante {
+  top: 130px;
+  left: 14px;
+  background: #E53935;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.btn-topo-centro {
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.btn-topo-centro:active {
+  transform: translateX(-50%) scale(0.95);
+}
+
+.btn-link-app-flutuante { top: 14px; right: 14px; }
+.btn-ponto-flutuante { top: 72px; right: 14px; }
+.btn-camadas-flutuante { bottom: 356px; right: 14px; }
+
+/* Menu suspenso lateral */
 .menu-suspenso {
   display: none;
   position: fixed;
-  top: 62px;
-  right: 12px;
+  top: 68px;
+  left: 14px;
   background: #FFFFFF;
-  border: 2px solid #0A2342;
-  border-radius: 12px;
+  border: 2px solid #1F2937;
+  border-radius: 14px;
   padding: 8px;
   z-index: 2500;
-  width: 240px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  width: 230px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
 }
 .menu-suspenso.aberto {
   display: block;
@@ -84,132 +154,179 @@ header {
 .item-menu {
   width: 100%;
   text-align: left;
-  background: #F7F9FC;
-  color: #0A2342;
-  border: 1px solid #D0DCE8;
-  border-radius: 8px;
-  padding: 11px 12px;
-  font-size: 16px;
-  font-weight: bold;
+  background: #F3F4F6;
+  color: #111827;
+  border: 1px solid #D1D5DB;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 15px;
+  font-weight: 500;
   cursor: pointer;
   margin-bottom: 6px;
 }
 .item-menu:last-child {
   margin-bottom: 0;
 }
-.container {
-  padding: 12px 14px;
-  max-width: 680px;
-  margin: 0 auto;
-}
-.status-nuvem {
+
+/* Barra de local / ponto logo acima do painel inferior */
+.barra-local-mapa {
+  position: fixed;
+  left: 14px;
+  right: 14px;
+  bottom: 294px;
+  background: rgba(236, 239, 242, 0.95);
+  color: #111827;
+  border-radius: 10px;
+  padding: 9px 14px;
   font-size: 14px;
-  font-weight: bold;
-  padding: 8px 12px;
-  border-radius: 8px;
-  margin-bottom: 12px;
-  background: #FFF8E1;
-  color: #8D6E00;
-  border: 1px solid #FFE082;
+  font-weight: 500;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 1200;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
 }
-.status-nuvem.online {
-  background: #E8F5E9;
-  color: #137A48;
-  border-color: #B7DFC1;
+
+/* Painel inferior claro estilo bottom sheet */
+.painel-inferior {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 282px;
+  background: #DCE2E8;
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  padding: 14px 16px 18px 16px;
+  z-index: 1300;
+  box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
 }
-.alerta-sos-frente {
-  display: none;
-  background: #FFEBEE;
-  color: #7F0000;
-  border: 2px solid #C62828;
-  border-radius: 12px;
-  padding: 12px 14px;
-  margin-bottom: 12px;
-  box-shadow: 0 3px 10px rgba(198, 40, 40, 0.2);
-}
-.alerta-sos-frente.ativo {
-  display: block;
-}
-.alerta-sos-topo {
+.painel-topo {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  margin-bottom: 10px;
 }
-.alerta-sos-titulo {
-  font-size: 17px;
-  font-weight: bold;
-  color: #B71C1C;
+.titulo-painel {
+  font-size: 19px;
+  font-weight: 700;
+  color: #111827;
 }
-.btn-fechar-sos {
+.sub-painel {
+  font-size: 12px;
+  color: #374151;
+  font-weight: 500;
+}
+.btn-add-pessoa {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
   background: #FFFFFF;
-  color: #B71C1C;
-  border: 1.5px solid #B71C1C;
-  border-radius: 8px;
-  padding: 4px 10px;
-  font-size: 15px;
-  font-weight: bold;
+  color: #111827;
+  border: 1px solid #CBD5E1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: 700;
   cursor: pointer;
-  flex-shrink: 0;
-  line-height: 1.2;
 }
-.faixa-grupo {
-  background: #F2F6FA;
-  border: 1px solid #C9D6E3;
-  border-radius: 10px;
-  padding: 10px 12px;
-  margin-bottom: 12px;
+.lista-membros-scroll {
+  overflow-y: auto;
+  flex: 1;
+  padding-right: 2px;
+}
+.linha-membro {
+  background: rgba(255, 255, 255, 0.75);
+  border-radius: 12px;
+  padding: 9px 11px;
+  margin-bottom: 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  flex-wrap: wrap;
 }
-.faixa-grupo-botoes {
+.linha-membro-esq {
   display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-#mapa {
-  width: 100%;
-  height: 340px;
-  border: 2px solid #0A2342;
-  border-radius: 12px;
-  margin-bottom: 12px;
-  background: #E5ECF2;
-  z-index: 1;
-}
-.pino-pessoa-wrap {
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  transform: translate(-50%, -85%);
+  gap: 10px;
+  min-width: 0;
 }
-.pino-foto {
-  width: 46px;
-  height: 46px;
+.avatar-membro {
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  border: 3px solid #0A2342;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
   object-fit: cover;
-  background: #0A2342;
+  background: #1F2937;
   color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
-  font-weight: bold;
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
 }
-.pino-apelido {
-  margin-top: 2px;
-  background: #0A2342;
-  color: #FFFFFF;
-  border: 1.5px solid #FFFFFF;
-  border-radius: 6px;
-  padding: 2px 8px;
-  font-size: 13px;
-  font-weight: bold;
+.nome-membro {
+  font-size: 15px;
+  font-weight: 700;
+  color: #111827;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.meta-membro {
+  font-size: 12px;
+  font-weight: 400;
+  color: #374151;
+}
+.acoes-membro {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.btn-acao-mini {
+  background: #FFFFFF;
+  color: #111827;
+  border: 1px solid #CBD5E1;
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+/* Marcadores agrupados e pontos no mapa */
+.cluster-avatares {
+  display: flex;
+  align-items: center;
+  background: #FFFFFF;
+  padding: 4px 7px;
+  border-radius: 26px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  transform: translate(-50%, -85%);
+}
+.cluster-foto {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #FFFFFF;
+  background: #1F2937;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  margin-left: -6px;
+}
+.cluster-foto:first-child {
+  margin-left: 0;
 }
 .pino-local-nome {
   background: #FFFFFF;
@@ -217,165 +334,74 @@ header {
   border: 2px solid #000000;
   border-radius: 6px;
   padding: 3px 8px;
-  font-size: 13px;
-  font-weight: bold;
+  font-size: 12px;
+  font-weight: 700;
   white-space: nowrap;
   transform: translate(-50%, -100%);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
 }
-.btn-verde {
-  width: 100%;
-  background: #137A48;
+
+/* Telas internas (Cadastro, Pontos, Grupos/Perfil) */
+.tela-interna {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #F3F4F6;
+  z-index: 2000;
+  overflow-y: auto;
+  padding: 16px;
+}
+.tela-interna.ativa {
+  display: block;
+}
+.topo-interna {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.topo-interna h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #111827;
+}
+.btn-voltar {
+  background: #111827;
   color: #FFFFFF;
   border: none;
   border-radius: 10px;
-  padding: 13px;
-  font-size: 17px;
-  font-weight: bold;
-  cursor: pointer;
-  margin-top: 10px;
-}
-.btn-vermelho {
-  width: 100%;
-  background: #C62828;
-  color: #FFFFFF;
-  border: none;
-  border-radius: 10px;
-  padding: 15px 12px;
-  font-size: 18px;
-  font-weight: bold;
-  cursor: pointer;
-  margin-bottom: 12px;
-}
-.btn-pequeno {
-  background: #0A2342;
-  color: #FFFFFF;
-  border: none;
-  border-radius: 8px;
-  padding: 11px 16px;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
-  margin-top: 10px;
-}
-.btn-remover {
-  background: #FFFFFF;
-  color: #C62828;
-  border: 1.5px solid #C62828;
-  border-radius: 8px;
-  padding: 6px 10px;
+  padding: 9px 14px;
   font-size: 14px;
-  font-weight: bold;
+  font-weight: 700;
   cursor: pointer;
-  margin-left: auto;
 }
-.contato-rapido {
-  margin-top: 6px;
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.link-contato {
-  display: inline-block;
-  text-decoration: none;
-  background: #F2F6FA;
-  color: #0A2342;
-  border: 1px solid #9FB3C8;
-  border-radius: 6px;
-  padding: 4px 9px;
-  font-size: 13px;
-  font-weight: bold;
-}
-.link-contato.zap {
-  background: #E8F5E9;
-  color: #137A48;
-  border-color: #81C784;
-}
-.caixa {
-  background: #F7F9FC;
-  border: 1px solid #D0DCE8;
-  border-radius: 12px;
-  padding: 14px;
-  margin-bottom: 12px;
-}
-.caixa h2 {
-  margin: 0 0 10px 0;
-  color: #0A2342;
-  font-size: 19px;
-}
-.linha-dado {
-  padding: 7px 0;
-  border-bottom: 1px solid #E1E8F0;
-  font-size: 16px;
-}
-.linha-dado:last-child { border-bottom: none; }
-.card-pessoa {
+.caixa-form {
   background: #FFFFFF;
-  border: 1px solid #C9D6E3;
-  border-radius: 10px;
-  padding: 11px;
-  margin-bottom: 10px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.avatar-lista {
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  border: 2px solid #0A2342;
-  object-fit: cover;
-  background: #0A2342;
-  color: #FFFFFF;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 17px;
-  font-weight: bold;
-  flex-shrink: 0;
-}
-.foto-seletor-linha {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 8px;
-  flex-wrap: wrap;
-}
-.input-arquivo {
-  margin-top: 8px;
-  font-size: 15px;
-  max-width: 100%;
+  border: 1px solid #D1D5DB;
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 14px;
 }
 label {
   display: block;
   margin-top: 10px;
   margin-bottom: 4px;
-  font-weight: bold;
-  color: #0A2342;
-  font-size: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #111827;
 }
 input[type="text"],
 input[type="email"],
 input[type="tel"] {
   width: 100%;
-  padding: 12px;
-  font-size: 17px;
-  border: 1px solid #9FB3C8;
+  padding: 11px;
+  font-size: 16px;
+  font-family: 'Roboto', 'Inter', Arial, sans-serif;
+  border: 1px solid #9CA3AF;
   border-radius: 8px;
   background: #FFFFFF;
-  color: #0F1E30;
-}
-.btn-azul {
-  width: 100%;
-  margin-top: 14px;
-  padding: 14px;
-  background: #0A2342;
-  color: #FFFFFF;
-  border: none;
-  border-radius: 10px;
-  font-size: 18px;
-  font-weight: bold;
-  cursor: pointer;
+  color: #111827;
 }
 .chips {
   display: flex;
@@ -384,208 +410,211 @@ input[type="tel"] {
   margin-top: 8px;
 }
 .chip {
-  background: #FFFFFF;
-  color: #0A2342;
-  border: 1.5px solid #0A2342;
-  border-radius: 18px;
+  background: #E5E7EB;
+  color: #111827;
+  border: none;
+  border-radius: 16px;
   padding: 6px 12px;
-  font-size: 15px;
-  font-weight: bold;
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
 }
-.aba { display: none; }
-.aba.ativa { display: block; }
+.btn-primario {
+  width: 100%;
+  margin-top: 14px;
+  padding: 13px;
+  background: #111827;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-verde {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+  background: #137A48;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-excluir {
+  background: #FFFFFF;
+  color: #C62828;
+  border: 1px solid #C62828;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.foto-linha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
 #aviso {
   display: none;
   position: fixed;
-  bottom: 20px;
+  bottom: 300px;
   left: 50%;
   transform: translateX(-50%);
-  background: #0A2342;
+  background: #111827;
   color: #FFFFFF;
-  padding: 11px 16px;
+  padding: 10px 16px;
   border-radius: 10px;
-  font-size: 15px;
-  font-weight: bold;
+  font-size: 14px;
+  font-weight: 500;
   z-index: 3000;
-  width: 88%;
-  max-width: 400px;
+  max-width: 88%;
   text-align: center;
 }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="topo-esq">
-    <svg viewBox="0 0 44 44" width="34" height="34" aria-hidden="true">
-      <path d="M22 3 L38 9 V22 C38 32 29 38 22 41 C15 38 6 32 6 22 V9 Z" fill="#07172C" stroke="#6D9AC9" stroke-width="2.2"/>
-      <text x="22" y="25" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="13" font-weight="bold">32</text>
-    </svg>
-    <span class="titulo-app">32 Guardião</span>
-  </div>
-  <div class="topo-acoes">
-    <button type="button" class="btn-copiar-topo" onclick="copiarLinkApp()">Link App</button>
-    <button type="button" class="btn-copiar-topo" onclick="copiarLink()">Link Grupo</button>
-    <button type="button" class="btn-menu-topo" onclick="alternarMenu()">Menu</button>
-  </div>
-</header>
+<div id="tela-mapa-principal">
+  <div id="mapa"></div>
 
-<div id="menu-suspenso" class="menu-suspenso">
-  <button type="button" class="item-menu" onclick="irParaMapa()">Mapa</button>
-  <button type="button" class="item-menu" onclick="abrirAba('aba-ponto')">Adicionar Ponto</button>
-  <button type="button" class="item-menu" onclick="abrirAba('aba-grupos')">Cadastro &amp; Grupos</button>
-  <button type="button" class="item-menu" onclick="copiarLinkApp()">Copiar Link do App</button>
-  <button type="button" class="item-menu" onclick="copiarLink()">Copiar Link do Grupo</button>
+  <button type="button" class="btn-circulo btn-menu-flutuante" aria-label="Menu" onclick="alternarMenu()">☰</button>
+  <button type="button" class="btn-circulo btn-link-grupo-flutuante" aria-label="Link do Grupo" title="Link do Grupo" onclick="copiarLink()">🔗</button>
+  <button type="button" class="btn-circulo btn-sos-flutuante" aria-label="SOS" onclick="enviarSOS()">SOS</button>
+
+  <button type="button" class="btn-circulo btn-topo-centro" aria-label="Centralizar em mim" title="Centralizar" onclick="centralizarEmMim()">◎</button>
+
+  <button type="button" class="btn-circulo btn-link-app-flutuante" aria-label="Link do App" title="Link do App" onclick="copiarLinkApp()">⧉</button>
+  <button type="button" class="btn-circulo btn-ponto-flutuante" aria-label="Pontos Salvos" title="Pontos Salvos" onclick="abrirTela('tela-pontos')">★</button>
+  <button type="button" class="btn-circulo btn-camadas-flutuante" aria-label="Alternar estilo do mapa" title="Camadas" onclick="alternarEstiloMapa()">❖</button>
+
+  <div id="menu-suspenso" class="menu-suspenso">
+    <button type="button" class="item-menu" onclick="fecharMenu()">Mapa</button>
+    <button type="button" class="item-menu" onclick="abrirTela('tela-pontos')">Pontos Salvos</button>
+    <button type="button" class="item-menu" onclick="abrirTela('tela-grupos')">Cadastro &amp; Grupos</button>
+    <button type="button" class="item-menu" onclick="copiarLinkApp()">Copiar Link do App</button>
+    <button type="button" class="item-menu" onclick="copiarLink()">Copiar Link do Grupo</button>
+  </div>
+
+  <div id="alerta-sos-frente" role="alert">
+    <span class="sos-banner-texto">SOS: <span id="sos-quem">--</span> solicitou</span>
+    <button type="button" class="btn-fechar-sos" aria-label="Fechar SOS" onclick="limparAlertaSOS()">✕</button>
+  </div>
+
+  <div id="barra-local-mapa" class="barra-local-mapa">
+    <span id="dado-local">Buscando rua...</span> • <span id="dado-hora">--:--</span>
+  </div>
+
+  <div class="painel-inferior">
+    <div class="painel-topo">
+      <div>
+        <div class="titulo-painel">Todos amigos ▾</div>
+        <div class="sub-painel">Grupo: <span id="nome-grupo-topo">Família</span> • <span id="barra-nuvem">Modo local</span></div>
+      </div>
+      <button type="button" class="btn-add-pessoa" aria-label="Convidar ou cadastrar" onclick="abrirTela('tela-grupos')">+👤</button>
+    </div>
+    <div id="lista-pessoas" class="lista-membros-scroll"></div>
+  </div>
 </div>
 
-<div class="container">
-  <div id="barra-nuvem" class="status-nuvem">Modo local ativo</div>
-
-  <div id="alerta-sos-frente" class="alerta-sos-frente" role="alert">
-    <div class="alerta-sos-topo">
-      <span class="alerta-sos-titulo">SOS: <span id="sos-quem">--</span> solicitou</span>
-      <button type="button" class="btn-fechar-sos" aria-label="Fechar e limpar SOS" onclick="limparAlertaSOS()">✕</button>
+<!-- Tela Cadastro -->
+<div id="tela-cadastro" class="tela-interna">
+  <div class="topo-interna">
+    <h2>Cadastro na Rede 32 Guardião</h2>
+  </div>
+  <div class="caixa-form">
+    <p id="texto-convite" style="margin:0 0 8px 0;color:#4B5563;font-size:14px;">
+      Preencha seus dados, apelido e foto para entrar no mapa.
+    </p>
+    <label for="cad-foto">Foto da Galeria</label>
+    <div class="foto-linha">
+      <div id="cad-foto-preview" class="avatar-membro">+</div>
+      <input type="file" id="cad-foto" accept="image/*" onchange="processarFoto(this, 'cad')">
     </div>
+    <label for="cad-apelido">Apelido no Mapa</label>
+    <input type="text" id="cad-apelido" placeholder="Ex: Junior">
+    <label for="cad-nome">Nome Completo</label>
+    <input type="text" id="cad-nome" placeholder="Seu nome completo">
+    <label for="cad-endereco">Endereço</label>
+    <input type="text" id="cad-endereco" placeholder="Rua, número e bairro">
+    <label for="cad-telefone">Telefone</label>
+    <input type="tel" id="cad-telefone" placeholder="(53) 99999-9999">
+    <label for="cad-whatsapp">WhatsApp</label>
+    <input type="tel" id="cad-whatsapp" placeholder="(53) 99999-9999">
+    <label for="cad-email">E-mail</label>
+    <input type="email" id="cad-email" placeholder="seu@email.com">
+    <label for="cad-grupo">Grupo</label>
+    <div class="chips">
+      <button type="button" class="chip" onclick="document.getElementById('cad-grupo').value='Família'">Família</button>
+      <button type="button" class="chip" onclick="document.getElementById('cad-grupo').value='Amigos'">Amigos</button>
+      <button type="button" class="chip" onclick="document.getElementById('cad-grupo').value='Proteção'">Proteção</button>
+    </div>
+    <input type="text" id="cad-grupo" placeholder="Nome do grupo" style="margin-top:8px;">
+    <button type="button" class="btn-primario" onclick="concluirCadastro()">Salvar e ir para o mapa</button>
+  </div>
+</div>
+
+<!-- Tela Pontos Salvos -->
+<div id="tela-pontos" class="tela-interna">
+  <div class="topo-interna">
+    <h2>Pontos Salvos (<span id="qtd-pontos">0</span>)</h2>
+    <button type="button" class="btn-voltar" onclick="fecharTelasInternas()">Mapa</button>
+  </div>
+  <div class="caixa-form">
+    <div style="font-size:13px;color:#4B5563;margin-bottom:6px;">
+      Local escolhido no mapa: <strong id="ponto-escolhido-texto">Toque no mapa para escolher</strong>
+    </div>
+    <label for="nome-novo-ponto">Nome do Local</label>
+    <input type="text" id="nome-novo-ponto" placeholder="Ex: Farmácias São João 13">
+    <button type="button" class="btn-primario" onclick="salvarPontoNoMapa()">Adicionar ponto</button>
+  </div>
+  <div id="lista-pontos"></div>
+</div>
+
+<!-- Tela Cadastro & Grupos -->
+<div id="tela-grupos" class="tela-interna">
+  <div class="topo-interna">
+    <h2>Cadastro &amp; Grupos</h2>
+    <button type="button" class="btn-voltar" onclick="fecharTelasInternas()">Mapa</button>
+  </div>
+  <div class="caixa-form">
+    <strong>Grupo Atual</strong>
+    <div class="chips">
+      <button type="button" class="chip" onclick="setGrupoRapido('Família')">Família</button>
+      <button type="button" class="chip" onclick="setGrupoRapido('Amigos')">Amigos</button>
+      <button type="button" class="chip" onclick="setGrupoRapido('Proteção')">Proteção</button>
+    </div>
+    <label for="campo-grupo">Nome do Grupo</label>
+    <input type="text" id="campo-grupo" placeholder="Ex: Família">
+    <button type="button" class="btn-primario" onclick="salvarGrupo()">Salvar grupo</button>
   </div>
 
-  <div id="aba-cadastro" class="aba ativa">
-    <div class="caixa" style="border: 2px solid #0A2342;">
-      <h2>Cadastro na Rede 32 Guardião</h2>
-      <p id="texto-convite" style="margin:0 0 10px 0;color:#4A607A;font-size:15px;">
-        Preencha seus dados, escolha seu apelido e sua foto da galeria. Ao salvar, vai direto para o mapa.
-      </p>
-
-      <label for="cad-foto">Foto da Galeria</label>
-      <div class="foto-seletor-linha">
-        <div id="cad-foto-preview" class="avatar-lista">+</div>
-        <input type="file" id="cad-foto" class="input-arquivo" accept="image/*" onchange="processarFoto(this, 'cad')">
-      </div>
-
-      <label for="cad-apelido">Apelido no Mapa</label>
-      <input type="text" id="cad-apelido" placeholder="Ex: Junior">
-
-      <label for="cad-nome">Nome Completo</label>
-      <input type="text" id="cad-nome" placeholder="Seu nome completo">
-
-      <label for="cad-endereco">Endereço</label>
-      <input type="text" id="cad-endereco" placeholder="Rua, número e bairro">
-
-      <label for="cad-telefone">Telefone</label>
-      <input type="tel" id="cad-telefone" placeholder="Ex: (53) 99999-9999">
-
-      <label for="cad-whatsapp">WhatsApp</label>
-      <input type="tel" id="cad-whatsapp" placeholder="Ex: (53) 99999-9999">
-
-      <label for="cad-email">E-mail</label>
-      <input type="email" id="cad-email" placeholder="seu@email.com">
-
-      <label for="cad-grupo">Grupo (escolha ou digite o seu)</label>
-      <div class="chips">
-        <button type="button" class="chip" onclick="document.getElementById('cad-grupo').value='Família'">Família</button>
-        <button type="button" class="chip" onclick="document.getElementById('cad-grupo').value='Amigos'">Amigos</button>
-        <button type="button" class="chip" onclick="document.getElementById('cad-grupo').value='Escola'">Escola</button>
-        <button type="button" class="chip" onclick="document.getElementById('cad-grupo').value='Proteção'">Proteção</button>
-      </div>
-      <input type="text" id="cad-grupo" placeholder="Digite o nome do seu grupo" value="" style="margin-top:8px;">
-
-      <button type="button" class="btn-azul" onclick="concluirCadastro()">Salvar e ir para o mapa</button>
+  <div class="caixa-form">
+    <strong>Meu Cadastro</strong>
+    <label for="ed-foto">Foto da Galeria</label>
+    <div class="foto-linha">
+      <div id="ed-foto-preview" class="avatar-membro">+</div>
+      <input type="file" id="ed-foto" accept="image/*" onchange="processarFoto(this, 'ed')">
     </div>
-  </div>
-
-  <div id="aba-mapa" class="aba">
-    <div class="faixa-grupo">
-      <div>
-        <div style="font-size:13px;color:#4A607A;">Grupo atual:</div>
-        <strong id="nome-grupo-topo">Família</strong>
-      </div>
-      <div class="faixa-grupo-botoes">
-        <button type="button" class="btn-copiar-topo" onclick="copiarLinkApp()">Link App</button>
-        <button type="button" class="btn-copiar-topo" onclick="copiarLink()">Link Grupo</button>
-      </div>
-    </div>
-
-    <div id="mapa"></div>
-
-    <button type="button" class="btn-vermelho" onclick="enviarSOS()">SOS</button>
-
-    <div class="caixa">
-      <h2>Resumo Atual</h2>
-      <div class="linha-dado"><strong>SOS:</strong> <span id="dado-sos-status">Nenhum</span></div>
-      <div class="linha-dado"><strong>Quem:</strong> <span id="dado-apelido">--</span></div>
-      <div class="linha-dado"><strong>Proteção:</strong> <span id="dado-protecao">Ativa automaticamente</span></div>
-      <div class="linha-dado"><strong>Rua / Local:</strong> <span id="dado-local">Buscando rua...</span></div>
-      <div class="linha-dado"><strong>Atualização:</strong> <span id="dado-hora">--</span></div>
-    </div>
-
-    <div class="caixa">
-      <h2>Pessoas no Grupo (<span id="qtd-pessoas">0</span>)</h2>
-      <div id="lista-pessoas"></div>
-    </div>
-  </div>
-
-  <div id="aba-ponto" class="aba">
-    <div class="caixa">
-      <h2>Adicionar Ponto</h2>
-      <div style="font-size:14px;color:#4A607A;margin-bottom:6px;">
-        Local escolhido no mapa: <strong id="ponto-escolhido-texto">Vá no Mapa e toque no local</strong>
-      </div>
-      <label for="nome-novo-ponto">Nome do Local</label>
-      <input type="text" id="nome-novo-ponto" placeholder="Ex: Farmácias São João 13">
-      <button type="button" class="btn-pequeno" onclick="salvarPontoNoMapa()">Adicionar ponto</button>
-      <button type="button" class="btn-pequeno" style="background:#173D6B;margin-left:8px;" onclick="irParaMapa()">Ir para o mapa</button>
-    </div>
-
-    <div class="caixa">
-      <h2>Pontos Salvos (<span id="qtd-pontos">0</span>)</h2>
-      <div id="lista-pontos"></div>
-    </div>
-  </div>
-
-  <div id="aba-grupos" class="aba">
-    <div class="caixa">
-      <h2>Criar ou Mudar Grupo</h2>
-      <div class="chips">
-        <button type="button" class="chip" onclick="setGrupoRapido('Família')">Família</button>
-        <button type="button" class="chip" onclick="setGrupoRapido('Amigos')">Amigos</button>
-        <button type="button" class="chip" onclick="setGrupoRapido('Escola')">Escola</button>
-        <button type="button" class="chip" onclick="setGrupoRapido('Proteção')">Proteção</button>
-      </div>
-      <label for="campo-grupo">Nome do Grupo</label>
-      <input type="text" id="campo-grupo" placeholder="Ex: Família">
-      <button type="button" class="btn-azul" onclick="salvarGrupo()">Salvar e ir para o mapa</button>
-    </div>
-
-    <div class="caixa">
-      <h2>Meu Cadastro, Apelido e Foto</h2>
-
-      <label for="ed-foto">Foto da Galeria</label>
-      <div class="foto-seletor-linha">
-        <div id="ed-foto-preview" class="avatar-lista">+</div>
-        <input type="file" id="ed-foto" class="input-arquivo" accept="image/*" onchange="processarFoto(this, 'ed')">
-      </div>
-
-      <label for="ed-apelido">Apelido no Mapa</label>
-      <input type="text" id="ed-apelido">
-
-      <label for="ed-nome">Nome Completo</label>
-      <input type="text" id="ed-nome">
-
-      <label for="ed-endereco">Endereço</label>
-      <input type="text" id="ed-endereco">
-
-      <label for="ed-telefone">Telefone</label>
-      <input type="tel" id="ed-telefone" placeholder="Ex: (53) 99999-9999">
-
-      <label for="ed-whatsapp">WhatsApp</label>
-      <input type="tel" id="ed-whatsapp" placeholder="Ex: (53) 99999-9999">
-
-      <label for="ed-email">E-mail</label>
-      <input type="email" id="ed-email">
-
-      <button type="button" class="btn-azul" onclick="salvarEdicaoCadastro()">Salvar e ir para o mapa</button>
-      <button type="button" id="btn-protecao-cadastro" class="btn-verde" onclick="toggleProtecao()">Pausar Proteção</button>
-    </div>
+    <label for="ed-apelido">Apelido no Mapa</label>
+    <input type="text" id="ed-apelido">
+    <label for="ed-nome">Nome Completo</label>
+    <input type="text" id="ed-nome">
+    <label for="ed-endereco">Endereço</label>
+    <input type="text" id="ed-endereco">
+    <label for="ed-telefone">Telefone</label>
+    <input type="tel" id="ed-telefone">
+    <label for="ed-whatsapp">WhatsApp</label>
+    <input type="tel" id="ed-whatsapp">
+    <label for="ed-email">E-mail</label>
+    <input type="email" id="ed-email">
+    <button type="button" class="btn-primario" onclick="salvarEdicaoCadastro()">Salvar cadastro</button>
+    <button type="button" id="btn-protecao-cadastro" class="btn-verde" onclick="toggleProtecao()">Pausar Proteção</button>
   </div>
 </div>
 
@@ -616,12 +645,15 @@ var pontosNuvem = [];
 var alertaSOSAtual = null;
 
 var mapa = null;
+var camadaTiles = null;
+var estiloEscuro = true;
 var camadaMarcadores = null;
 var camadaPontos = null;
 var watchId = null;
 var monitorando = false;
 var usuarioMexeuNoMapa = false;
 var centralizouInicial = false;
+var ultimaLatLng = null;
 
 var perfilMemoria = null;
 var pessoasMemoria = [];
@@ -643,23 +675,38 @@ function mostrarAviso(msg) {
     if (!el) return;
     el.textContent = msg;
     el.style.display = 'block';
-    setTimeout(function() { el.style.display = 'none'; }, 2800);
+    setTimeout(function() { el.style.display = 'none'; }, 2600);
   } catch (e) {}
 }
 
 function alternarMenu() {
-  try {
-    var menu = document.getElementById('menu-suspenso');
-    if (!menu) return;
-    menu.classList.toggle('aberto');
-  } catch (e) {}
+  var menu = document.getElementById('menu-suspenso');
+  if (menu) menu.classList.toggle('aberto');
 }
 
 function fecharMenu() {
-  try {
-    var menu = document.getElementById('menu-suspenso');
-    if (menu) menu.classList.remove('aberto');
-  } catch (e) {}
+  var menu = document.getElementById('menu-suspenso');
+  if (menu) menu.classList.remove('aberto');
+}
+
+function abrirTela(idTela) {
+  fecharMenu();
+  var telas = document.querySelectorAll('.tela-interna');
+  for (var i = 0; i < telas.length; i++) {
+    telas[i].classList.remove('ativa');
+  }
+  if (idTela) {
+    var alvo = document.getElementById(idTela);
+    if (alvo) alvo.classList.add('ativa');
+  }
+  if (idTela === 'tela-pontos') renderizarPontos();
+  if (!idTela && mapa) {
+    setTimeout(function() { mapa.invalidateSize(); }, 100);
+  }
+}
+
+function fecharTelasInternas() {
+  abrirTela(null);
 }
 
 function chaveLimpa(texto) {
@@ -692,22 +739,6 @@ function digitosTelefone(tel) {
   return String(tel || '').replace(/\D/g, '');
 }
 
-function montarBotoesContato(p) {
-  var telDig = digitosTelefone(p && p.telefone);
-  var zapDig = digitosTelefone((p && p.whatsapp) || (p && p.telefone));
-  if (!telDig && !zapDig) return '';
-  var html = '<div class="contato-rapido">';
-  if (telDig) {
-    html += '<a class="link-contato" href="tel:' + telDig + '">Ligar: ' + p.telefone + '</a>';
-  }
-  if (zapDig) {
-    var numeroZap = zapDig.indexOf('55') === 0 ? zapDig : '55' + zapDig;
-    html += '<a class="link-contato zap" target="_blank" rel="noopener" href="https://wa.me/' + numeroZap + '">WhatsApp</a>';
-  }
-  html += '</div>';
-  return html;
-}
-
 function parecerCoordenadas(texto) {
   if (!texto) return false;
   return /^-?\d{1,3}\.\d+\s*,\s*-?\d{1,3}\.\d+$/.test(String(texto).trim());
@@ -721,11 +752,12 @@ function textoRuaSeguro(texto, fallbackEndereco) {
   return 'Rua não informada';
 }
 
-function renderAvatarHtml(foto, rotulo) {
+function renderAvatarHtml(foto, rotulo, classeExtra) {
+  var cls = classeExtra || 'avatar-membro';
   if (foto) {
-    return '<img src="' + foto + '" alt="' + (rotulo || 'Foto') + '" class="avatar-lista">';
+    return '<img src="' + foto + '" alt="' + (rotulo || 'Foto') + '" class="' + cls + '">';
   }
-  return '<div class="avatar-lista">' + iniciaisCurto(rotulo) + '</div>';
+  return '<div class="' + cls + '">' + iniciaisCurto(rotulo) + '</div>';
 }
 
 function atualizarPreviaFoto(alvo, foto, rotulo) {
@@ -733,27 +765,17 @@ function atualizarPreviaFoto(alvo, foto, rotulo) {
     var box = document.getElementById(alvo + '-foto-preview');
     if (!box) return;
     if (foto) {
-      box.outerHTML = '<img id="' + alvo + '-foto-preview" src="' + foto + '" alt="' + (rotulo || 'Foto') + '" class="avatar-lista">';
+      box.outerHTML = '<img id="' + alvo + '-foto-preview" src="' + foto + '" alt="' + (rotulo || 'Foto') + '" class="avatar-membro">';
     } else {
-      box.outerHTML = '<div id="' + alvo + '-foto-preview" class="avatar-lista">' + iniciaisCurto(rotulo) + '</div>';
+      box.outerHTML = '<div id="' + alvo + '-foto-preview" class="avatar-membro">' + iniciaisCurto(rotulo) + '</div>';
     }
   } catch (e) {}
 }
 
 function aplicarFotoEscolhida(alvo, dataUrl) {
-  var rotuloAtual = '';
-  try {
-    var elAp = document.getElementById(alvo + '-apelido');
-    var elNo = document.getElementById(alvo + '-nome');
-    rotuloAtual = (elAp && elAp.value) || (elNo && elNo.value) || '';
-  } catch (e) {}
-
-  if (alvo === 'cad') {
-    fotoCadastroTemp = dataUrl;
-  } else {
-    fotoEdicaoTemp = dataUrl;
-  }
-  atualizarPreviaFoto(alvo, dataUrl, rotuloAtual);
+  if (alvo === 'cad') fotoCadastroTemp = dataUrl;
+  else fotoEdicaoTemp = dataUrl;
+  atualizarPreviaFoto(alvo, dataUrl, '');
   mostrarAviso('Foto carregada!');
 }
 
@@ -766,7 +788,6 @@ function processarFoto(inputEl, alvo) {
       var bruto = evento && evento.target ? evento.target.result : '';
       if (!bruto) return;
       aplicarFotoEscolhida(alvo, bruto);
-
       try {
         var img = new Image();
         img.onload = function() {
@@ -786,10 +807,10 @@ function processarFoto(inputEl, alvo) {
               else fotoEdicaoTemp = reduzida;
               atualizarPreviaFoto(alvo, reduzida, '');
             }
-          } catch (errCanvas) {}
+          } catch (eC) {}
         };
         img.src = bruto;
-      } catch (errImg) {}
+      } catch (eI) {}
     };
     leitor.readAsDataURL(arquivo);
   } catch (e) {}
@@ -797,19 +818,11 @@ function processarFoto(inputEl, alvo) {
 
 function limparFormularioCadastro(grupoNome) {
   fotoCadastroTemp = '';
-  var ap = document.getElementById('cad-apelido');
-  var no = document.getElementById('cad-nome');
-  var en = document.getElementById('cad-endereco');
-  var te = document.getElementById('cad-telefone');
-  var wa = document.getElementById('cad-whatsapp');
-  var em = document.getElementById('cad-email');
+  ['cad-apelido', 'cad-nome', 'cad-endereco', 'cad-telefone', 'cad-whatsapp', 'cad-email'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.value = '';
+  });
   var gr = document.getElementById('cad-grupo');
-  if (ap) ap.value = '';
-  if (no) no.value = '';
-  if (en) en.value = '';
-  if (te) te.value = '';
-  if (wa) wa.value = '';
-  if (em) em.value = '';
   if (gr) gr.value = grupoNome || '';
   atualizarPreviaFoto('cad', '', '');
 }
@@ -828,14 +841,7 @@ function getPerfil() {
 
 function salvarPerfilLocal(perfil) {
   perfilMemoria = perfil;
-  try {
-    localStorage.setItem('g32_perfil', JSON.stringify(perfil));
-  } catch (e) {
-    try {
-      var semFoto = Object.assign({}, perfil, { foto: '' });
-      localStorage.setItem('g32_perfil', JSON.stringify(semFoto));
-    } catch (e2) {}
-  }
+  try { localStorage.setItem('g32_perfil', JSON.stringify(perfil)); } catch (e) {}
 }
 
 function deduplicarPessoas(lista) {
@@ -849,23 +855,14 @@ function deduplicarPessoas(lista) {
 function getPessoasLocais() {
   try {
     var d = localStorage.getItem('g32_pessoas');
-    if (d) {
-      pessoasMemoria = deduplicarPessoas(JSON.parse(d));
-    }
+    if (d) pessoasMemoria = deduplicarPessoas(JSON.parse(d));
   } catch (e) {}
   return deduplicarPessoas(pessoasMemoria);
 }
 
 function salvarPessoasLocais(lista) {
   pessoasMemoria = deduplicarPessoas(lista);
-  try {
-    localStorage.setItem('g32_pessoas', JSON.stringify(pessoasMemoria));
-  } catch (e) {
-    try {
-      var semFoto = pessoasMemoria.map(function(p) { return Object.assign({}, p, { foto: '' }); });
-      localStorage.setItem('g32_pessoas', JSON.stringify(semFoto));
-    } catch (e2) {}
-  }
+  try { localStorage.setItem('g32_pessoas', JSON.stringify(pessoasMemoria)); } catch (e) {}
 }
 
 function getPontosLocais() {
@@ -897,115 +894,316 @@ function salvarAlertaSOSLocal(alerta) {
 }
 
 function renderizarAlertaSOSNaFrente() {
-  try {
-    var box = document.getElementById('alerta-sos-frente');
-    var quemEl = document.getElementById('sos-quem');
-    var resumoEl = document.getElementById('dado-sos-status');
-
-    var alerta = alertaSOSAtual || getAlertaSOSLocal();
-    if (!alerta || !alerta.quem) {
-      if (box) box.classList.remove('ativo');
-      if (resumoEl) resumoEl.textContent = 'Nenhum';
-      return;
-    }
-
-    if (quemEl) quemEl.textContent = alerta.quem;
-    if (resumoEl) resumoEl.textContent = alerta.quem + ' solicitou';
-    if (box) box.classList.add('ativo');
-  } catch (e) {}
+  var box = document.getElementById('alerta-sos-frente');
+  var quemEl = document.getElementById('sos-quem');
+  var alerta = alertaSOSAtual || getAlertaSOSLocal();
+  if (!alerta || !alerta.quem) {
+    if (box) box.classList.remove('ativo');
+    return;
+  }
+  if (quemEl) quemEl.textContent = alerta.quem;
+  if (box) box.classList.add('ativo');
 }
 
 function limparAlertaSOS() {
-  try {
-    alertaSOSAtual = null;
-    salvarAlertaSOSLocal(null);
-    var box = document.getElementById('alerta-sos-frente');
-    if (box) box.classList.remove('ativo');
-    var resumoEl = document.getElementById('dado-sos-status');
-    if (resumoEl) resumoEl.textContent = 'Nenhum';
+  alertaSOSAtual = null;
+  salvarAlertaSOSLocal(null);
+  var box = document.getElementById('alerta-sos-frente');
+  if (box) box.classList.remove('ativo');
+  var perfil = getPerfil();
+  var grupoAlvo = (perfil && perfil.grupo) ? perfil.grupo : (grupoDaUrl || 'Família');
+  if (firebaseAtivo && db) {
+    try { db.ref('grupos/' + chaveLimpa(grupoAlvo) + '/sosAtivo').remove(); } catch (e) {}
+  }
+  mostrarAviso('SOS fechado.');
+}
 
-    var perfil = getPerfil();
-    var grupoAlvo = (perfil && perfil.grupo) ? perfil.grupo : (grupoDaUrl || 'Família');
-    if (firebaseAtivo && db) {
-      try { db.ref('grupos/' + chaveLimpa(grupoAlvo) + '/sosAtivo').remove(); } catch (e) {}
-    }
-    mostrarAviso('SOS fechado.');
-  } catch (e) {}
+function enviarSOS() {
+  var p = getPerfil();
+  if (!p) return;
+  var quem = rotuloCurto(p) || 'Membro';
+  var alerta = { quem: quem, grupo: p.grupo, hora: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) };
+  alertaSOSAtual = alerta;
+  salvarAlertaSOSLocal(alerta);
+  renderizarAlertaSOSNaFrente();
+  if (firebaseAtivo && db) {
+    try { db.ref('grupos/' + chaveLimpa(p.grupo) + '/sosAtivo').set(alerta); } catch (e) {}
+  }
+  mostrarAviso('SOS: ' + quem + ' solicitou');
+}
+
+function aplicarCamadaTiles() {
+  if (!mapa) return;
+  if (camadaTiles) mapa.removeLayer(camadaTiles);
+  var urlTiles = estiloEscuro
+    ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+    : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  camadaTiles = L.tileLayer(urlTiles, { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(mapa);
+}
+
+function alternarEstiloMapa() {
+  estiloEscuro = !estiloEscuro;
+  aplicarCamadaTiles();
+  mostrarAviso(estiloEscuro ? 'Mapa noturno ativo' : 'Mapa diurno ativo');
+}
+
+function centralizarEmMim() {
+  usuarioMexeuNoMapa = false;
+  if (mapa && ultimaLatLng) {
+    mapa.setView(ultimaLatLng, 16);
+    mostrarAviso('Centralizado em você');
+  }
+}
+
+function iniciarMapa() {
+  var boxMapa = document.getElementById('mapa');
+  if (!boxMapa || typeof L === 'undefined') return;
+  if (!mapa) {
+    mapa = L.map('mapa', { zoomControl: false }).setView([-32.1833, -52.1667], 15);
+    aplicarCamadaTiles();
+    camadaMarcadores = L.layerGroup().addTo(mapa);
+    camadaPontos = L.layerGroup().addTo(mapa);
+
+    mapa.on('dragstart zoomstart', function() { usuarioMexeuNoMapa = true; });
+    mapa.on('click', function(e) {
+      usuarioMexeuNoMapa = true;
+      pontoSelecionado = { lat: e.latlng.lat, lng: e.latlng.lng, rua: '' };
+      var txtPonto = document.getElementById('ponto-escolhido-texto');
+      if (txtPonto) txtPonto.textContent = 'Buscando rua...';
+      mostrarAviso('Ponto escolhido! Toque no ★ para salvar.');
+      buscarNomeRua(e.latlng.lat, e.latlng.lng, 'Local no mapa', function(nomeRua) {
+        pontoSelecionado = { lat: e.latlng.lat, lng: e.latlng.lng, rua: nomeRua };
+        if (txtPonto) txtPonto.textContent = nomeRua;
+      });
+    });
+  }
+  setTimeout(function() {
+    if (mapa) mapa.invalidateSize();
+    renderizarPessoas();
+    renderizarPontos();
+  }, 150);
 }
 
 function formatarNomeRua(data, fallbackTexto) {
   var addr = data && data.address ? data.address : {};
-  var rua = addr.road || addr.pedestrian || addr.footway || addr.path || addr.cycleway || addr.residential || '';
+  var rua = addr.road || addr.pedestrian || addr.residential || '';
   var numero = addr.house_number ? ', ' + addr.house_number : '';
-  var bairro = addr.suburb || addr.neighbourhood || addr.quarter || '';
-  var cidade = addr.city || addr.town || addr.village || addr.municipality || '';
-
-  if (rua) {
-    return bairro && bairro !== rua ? rua + numero + ' - ' + bairro : rua + numero;
-  }
-  if (bairro && cidade) return bairro + ' - ' + cidade;
-  if (cidade) return cidade;
+  var bairro = addr.suburb || addr.neighbourhood || '';
+  if (rua) return bairro && bairro !== rua ? rua + numero + ' - ' + bairro : rua + numero;
+  if (bairro) return bairro;
   return textoRuaSeguro(fallbackTexto, '');
 }
 
 function buscarNomeRua(lat, lng, fallbackTexto, callback) {
   var chaveCoord = lat.toFixed(4) + ',' + lng.toFixed(4);
-  if (cacheRuas[chaveCoord]) {
-    callback(cacheRuas[chaveCoord]);
-    return;
-  }
-
+  if (cacheRuas[chaveCoord]) { callback(cacheRuas[chaveCoord]); return; }
   var agora = Date.now();
-  if ((agora - ultimaConsultaRua) < 1200) {
-    callback(textoRuaSeguro(fallbackTexto, ''));
-    return;
-  }
+  if ((agora - ultimaConsultaRua) < 1200) { callback(textoRuaSeguro(fallbackTexto, '')); return; }
   ultimaConsultaRua = agora;
+  var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng);
+  fetch(url, { headers: { 'Accept': 'application/json' } })
+    .then(function(res) { return res && res.ok ? res.json() : null; })
+    .then(function(data) {
+      var nomeRua = formatarNomeRua(data, fallbackTexto);
+      if (!parecerCoordenadas(nomeRua)) cacheRuas[chaveCoord] = nomeRua;
+      callback(nomeRua);
+    })
+    .catch(function() { callback(textoRuaSeguro(fallbackTexto, '')); });
+}
 
-  try {
-    var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng);
-    fetch(url, { headers: { 'Accept': 'application/json' } })
-      .then(function(res) { return res && res.ok ? res.json() : null; })
-      .then(function(data) {
-        var nomeRua = formatarNomeRua(data, fallbackTexto);
-        if (!parecerCoordenadas(nomeRua)) cacheRuas[chaveCoord] = nomeRua;
-        callback(nomeRua);
-      })
-      .catch(function() {
-        callback(textoRuaSeguro(fallbackTexto, ''));
-      });
-  } catch (e) {
-    callback(textoRuaSeguro(fallbackTexto, ''));
+function salvarPontoNoMapa() {
+  var nomeInput = document.getElementById('nome-novo-ponto');
+  var nomePonto = nomeInput ? nomeInput.value.trim() : '';
+  if (!nomePonto) { mostrarAviso('Digite o nome do local.'); return; }
+  if (!pontoSelecionado) { mostrarAviso('Volte ao mapa e toque no local.'); return; }
+  var perfil = getPerfil();
+  var grupoAlvo = (perfil && perfil.grupo) ? perfil.grupo : (grupoDaUrl || 'Família');
+  var idPonto = 'p_' + Date.now();
+  var novoPonto = {
+    id: idPonto,
+    nome: nomePonto,
+    rua: textoRuaSeguro(pontoSelecionado.rua, ''),
+    lat: pontoSelecionado.lat,
+    lng: pontoSelecionado.lng,
+    grupo: grupoAlvo
+  };
+  var locais = getPontosLocais().filter(function(pt) { return pt.id !== idPonto; });
+  locais.push(novoPonto);
+  salvarPontosLocais(locais);
+  if (firebaseAtivo && db) {
+    try { db.ref('grupos/' + chaveLimpa(grupoAlvo) + '/pontos/' + idPonto).set(novoPonto); } catch (e) {}
+  }
+  if (nomeInput) nomeInput.value = '';
+  pontoSelecionado = null;
+  var txtPonto = document.getElementById('ponto-escolhido-texto');
+  if (txtPonto) txtPonto.textContent = 'Toque no mapa para escolher';
+  renderizarPontos();
+  mostrarAviso('Ponto "' + nomePonto + '" adicionado!');
+}
+
+function removerPonto(idPonto) {
+  var perfil = getPerfil();
+  var grupoAlvo = (perfil && perfil.grupo) ? perfil.grupo : (grupoDaUrl || 'Família');
+  var locais = getPontosLocais().filter(function(pt) { return pt.id !== idPonto; });
+  salvarPontosLocais(locais);
+  pontosNuvem = pontosNuvem.filter(function(pt) { return pt.id !== idPonto; });
+  if (firebaseAtivo && db) {
+    try { db.ref('grupos/' + chaveLimpa(grupoAlvo) + '/pontos/' + idPonto).remove(); } catch (e) {}
+  }
+  renderizarPontos();
+  mostrarAviso('Ponto removido.');
+}
+
+function renderizarPontos() {
+  var perfil = getPerfil();
+  var grupoAlvo = (perfil && perfil.grupo) ? perfil.grupo : (grupoDaUrl || 'Família');
+  var locaisGrupo = getPontosLocais().filter(function(pt) { return chaveLimpa(pt.grupo) === chaveLimpa(grupoAlvo); });
+  var unicos = {};
+  (firebaseAtivo ? pontosNuvem.concat(locaisGrupo) : locaisGrupo).forEach(function(pt) { if (pt && pt.id) unicos[pt.id] = pt; });
+  var base = Object.keys(unicos).map(function(k) { return unicos[k]; });
+
+  var qtdEl = document.getElementById('qtd-pontos');
+  if (qtdEl) qtdEl.textContent = base.length;
+  var lista = document.getElementById('lista-pontos');
+  if (lista) {
+    lista.innerHTML = base.length === 0 ? '<div style="color:#4B5563;">Nenhum ponto salvo ainda.</div>' : '';
+    base.forEach(function(pt) {
+      var item = document.createElement('div');
+      item.className = 'linha-membro';
+      item.innerHTML = '<div><div class="nome-membro">' + pt.nome + '</div><div class="meta-membro">' + (pt.rua || '') + '</div></div>' +
+        '<button type="button" class="btn-excluir" onclick="removerPonto(\'' + pt.id + '\')">Excluir</button>';
+      lista.appendChild(item);
+    });
+  }
+
+  if (camadaPontos) {
+    camadaPontos.clearLayers();
+    base.forEach(function(pt) {
+      if (pt.lat && pt.lng) {
+        var etiqueta = L.divIcon({
+          className: '',
+          html: '<div class="pino-local-nome">' + (pt.nome || 'Local') + '</div>',
+          iconSize: [0, 0],
+          iconAnchor: [0, 0]
+        });
+        L.marker([pt.lat, pt.lng], { icon: etiqueta }).addTo(camadaPontos);
+      }
+    });
   }
 }
 
-function atualizarEstadoProtecaoNaTela() {
-  try {
-    var btn = document.getElementById('btn-protecao-cadastro');
-    var txt = document.getElementById('dado-protecao');
-    if (monitorando) {
-      if (btn) btn.textContent = 'Pausar Proteção';
-      if (txt) txt.textContent = 'Ativa';
-    } else {
-      if (btn) btn.textContent = 'Retomar Proteção';
-      if (txt) txt.textContent = 'Pausada';
+function criarClusterAvatares(grupoMembros) {
+  var htmlFotos = grupoMembros.slice(0, 3).map(function(p) {
+    var curto = rotuloCurto(p) || 'Membro';
+    return renderAvatarHtml(p.foto, curto, 'cluster-foto');
+  }).join('');
+
+  return L.divIcon({
+    className: '',
+    html: '<div class="cluster-avatares">' + htmlFotos + '</div>',
+    iconSize: [0, 0],
+    iconAnchor: [0, 0]
+  });
+}
+
+function renderizarPessoas() {
+  var perfil = getPerfil();
+  var grupoAlvo = (perfil && perfil.grupo) ? perfil.grupo : (grupoDaUrl || 'Família');
+  var base = firebaseAtivo
+    ? membrosNuvem
+    : getPessoasLocais().filter(function(p) { return chaveLimpa(p.grupo) === chaveLimpa(grupoAlvo); });
+  var todas = deduplicarPessoas(base);
+
+  var lista = document.getElementById('lista-pessoas');
+  if (lista) {
+    lista.innerHTML = '';
+    todas.forEach(function(p) {
+      var curto = rotuloCurto(p) || 'Membro';
+      var telDig = digitosTelefone(p.telefone);
+      var zapDig = digitosTelefone(p.whatsapp || p.telefone);
+      var acoesHtml = '';
+      if (telDig) acoesHtml += '<a class="btn-acao-mini" href="tel:' + telDig + '">Ligar</a>';
+      if (zapDig) {
+        var numZap = zapDig.indexOf('55') === 0 ? zapDig : '55' + zapDig;
+        acoesHtml += '<a class="btn-acao-mini" target="_blank" rel="noopener" href="https://wa.me/' + numZap + '">Zap</a>';
+      }
+      var item = document.createElement('div');
+      item.className = 'linha-membro';
+      item.innerHTML =
+        '<div class="linha-membro-esq">' +
+          renderAvatarHtml(p.foto, curto, 'avatar-membro') +
+          '<div style="min-width:0;"><div class="nome-membro">' + curto + '</div><div class="meta-membro">' + textoRuaSeguro(p.ruaAtual || p.localAtual, p.endereco) + '</div></div>' +
+        '</div>' +
+        '<div class="acoes-membro">' + acoesHtml + '</div>';
+      lista.appendChild(item);
+    });
+  }
+
+  if (camadaMarcadores) {
+    camadaMarcadores.clearLayers();
+    var comPos = todas.filter(function(p) { return typeof p.lat === 'number' && typeof p.lng === 'number'; });
+    if (comPos.length > 0) {
+      var latMedia = comPos.reduce(function(acc, item) { return acc + item.lat; }, 0) / comPos.length;
+      var lngMedia = comPos.reduce(function(acc, item) { return acc + item.lng; }, 0) / comPos.length;
+      L.marker([latMedia, lngMedia], { icon: criarClusterAvatares(comPos) }).addTo(camadaMarcadores);
     }
-  } catch (e) {}
+  }
+}
+
+function atualizarPosicaoNaTela(perfil, lat, lng, nomeRua) {
+  ultimaLatLng = [lat, lng];
+  var localFinal = textoRuaSeguro(nomeRua, perfil.endereco || '');
+  var locEl = document.getElementById('dado-local');
+  var horEl = document.getElementById('dado-hora');
+  if (locEl) locEl.textContent = localFinal;
+  if (horEl) horEl.textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+  gravarPessoa(perfil, lat, lng, localFinal);
+  if (!firebaseAtivo) renderizarPessoas();
+  if (mapa && !usuarioMexeuNoMapa && !centralizouInicial) {
+    mapa.setView([lat, lng], 16);
+    centralizouInicial = true;
+  }
+}
+
+function processarCoordenadaGPS(pos) {
+  var pAtual = getPerfil();
+  if (!pAtual || !monitorando) return;
+  var lat = pos.coords.latitude;
+  var lng = pos.coords.longitude;
+  var fallback = textoRuaSeguro(pAtual.endereco, '');
+  atualizarPosicaoNaTela(pAtual, lat, lng, fallback);
+  buscarNomeRua(lat, lng, fallback, function(nomeRua) {
+    var pRecente = getPerfil();
+    if (!pRecente || !monitorando) return;
+    atualizarPosicaoNaTela(pRecente, lat, lng, nomeRua);
+  });
+}
+
+function iniciarProtecaoAutomatica() {
+  var perfil = getPerfil();
+  if (!perfil || !navigator.geolocation) return;
+  if (monitorando && watchId !== null) return;
+  monitorando = true;
+  atualizarEstadoProtecaoNaTela();
+
+  navigator.geolocation.getCurrentPosition(processarCoordenadaGPS, function() {}, { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 });
+  watchId = navigator.geolocation.watchPosition(processarCoordenadaGPS, function() {}, { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 });
+}
+
+function atualizarEstadoProtecaoNaTela() {
+  var btn = document.getElementById('btn-protecao-cadastro');
+  if (btn) btn.textContent = monitorando ? 'Pausar Proteção' : 'Retomar Proteção';
 }
 
 function iniciarFirebaseSeguro(grupoAtual) {
   var barra = document.getElementById('barra-nuvem');
   try {
     if (typeof firebase === 'undefined' || !firebase.initializeApp) return;
-    if (!firebase.apps || firebase.apps.length === 0) {
-      firebase.initializeApp(firebaseConfig);
-    }
+    if (!firebase.apps || firebase.apps.length === 0) firebase.initializeApp(firebaseConfig);
     db = firebase.database();
     firebaseAtivo = true;
-    if (barra) {
-      barra.textContent = 'Rede 32 Guardião conectada';
-      barra.classList.add('online');
-    }
+    if (barra) barra.textContent = 'Online';
     if (grupoAtual) conectarListenersGrupo(grupoAtual);
   } catch (e) {
     firebaseAtivo = false;
@@ -1018,7 +1216,6 @@ function conectarListenersGrupo(nomeGrupo) {
     if (refGrupoMembros) refGrupoMembros.off();
     if (refGrupoPontos) refGrupoPontos.off();
     if (refGrupoSOS) refGrupoSOS.off();
-
     var gKey = chaveLimpa(nomeGrupo);
     refGrupoMembros = db.ref('grupos/' + gKey + '/membros');
     refGrupoPontos = db.ref('grupos/' + gKey + '/pontos');
@@ -1054,473 +1251,122 @@ function conectarListenersGrupo(nomeGrupo) {
   } catch (e) {}
 }
 
-function iniciarMapa() {
-  var boxMapa = document.getElementById('mapa');
-  if (!boxMapa || typeof L === 'undefined') return;
-  try {
-    if (!mapa) {
-      mapa = L.map('mapa').setView([-32.1833, -52.1667], 15);
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '© OpenStreetMap'
-      }).addTo(mapa);
-      camadaMarcadores = L.layerGroup().addTo(mapa);
-      camadaPontos = L.layerGroup().addTo(mapa);
-
-      mapa.on('dragstart zoomstart', function() {
-        usuarioMexeuNoMapa = true;
-      });
-
-      mapa.on('click', function(e) {
-        usuarioMexeuNoMapa = true;
-        var lat = e.latlng.lat;
-        var lng = e.latlng.lng;
-        pontoSelecionado = { lat: lat, lng: lng, rua: '' };
-        var txtPonto = document.getElementById('ponto-escolhido-texto');
-        if (txtPonto) txtPonto.textContent = 'Buscando rua...';
-        mostrarAviso('Local escolhido! Abra Adicionar Ponto no Menu.');
-
-        buscarNomeRua(lat, lng, 'Local no mapa', function(nomeRua) {
-          pontoSelecionado = { lat: lat, lng: lng, rua: nomeRua };
-          if (txtPonto) txtPonto.textContent = nomeRua;
-        });
-      });
-    }
-    setTimeout(function() {
-      try {
-        if (mapa) mapa.invalidateSize();
-        renderizarPessoas();
-        renderizarPontos();
-      } catch (err) {}
-    }, 150);
-  } catch (e) {}
-}
-
-function salvarPontoNoMapa() {
-  try {
-    var nomeInput = document.getElementById('nome-novo-ponto');
-    var nomePonto = nomeInput ? nomeInput.value.trim() : '';
-    if (!nomePonto) {
-      mostrarAviso('Digite o nome do local.');
-      return;
-    }
-    if (!pontoSelecionado) {
-      mostrarAviso('Vá no Mapa e toque no local desejado.');
-      return;
-    }
-
-    var perfil = getPerfil();
-    var grupoAlvo = (perfil && perfil.grupo) ? perfil.grupo : (grupoDaUrl || 'Família');
-    var idPonto = 'p_' + Date.now();
-    var novoPonto = {
-      id: idPonto,
-      nome: nomePonto,
-      rua: textoRuaSeguro(pontoSelecionado.rua, ''),
-      lat: pontoSelecionado.lat,
-      lng: pontoSelecionado.lng,
-      grupo: grupoAlvo,
-      criadoPor: rotuloCurto(perfil) || 'Membro'
-    };
-
-    var locais = getPontosLocais().filter(function(pt) { return pt.id !== idPonto; });
-    locais.push(novoPonto);
-    salvarPontosLocais(locais);
-
-    if (firebaseAtivo && db) {
-      try {
-        db.ref('grupos/' + chaveLimpa(grupoAlvo) + '/pontos/' + idPonto).set(novoPonto);
-      } catch (e) {}
-    }
-
-    if (nomeInput) nomeInput.value = '';
-    pontoSelecionado = null;
-    var txtPonto = document.getElementById('ponto-escolhido-texto');
-    if (txtPonto) txtPonto.textContent = 'Vá no Mapa e toque no local';
-
-    renderizarPontos();
-    mostrarAviso('Ponto "' + nomePonto + '" adicionado!');
-  } catch (e) {}
-}
-
-function removerPonto(idPonto) {
-  try {
-    var perfil = getPerfil();
-    var grupoAlvo = (perfil && perfil.grupo) ? perfil.grupo : (grupoDaUrl || 'Família');
-
-    var locais = getPontosLocais().filter(function(pt) { return pt.id !== idPonto; });
-    salvarPontosLocais(locais);
-    pontosNuvem = pontosNuvem.filter(function(pt) { return pt.id !== idPonto; });
-
-    if (firebaseAtivo && db) {
-      try {
-        db.ref('grupos/' + chaveLimpa(grupoAlvo) + '/pontos/' + idPonto).remove();
-      } catch (e) {}
-    }
-
-    renderizarPontos();
-    mostrarAviso('Ponto removido.');
-  } catch (e) {}
-}
-
-function renderizarPontos() {
-  try {
-    var perfil = getPerfil();
-    var grupoAlvo = (perfil && perfil.grupo) ? perfil.grupo : (grupoDaUrl || 'Família');
-
-    var locaisGrupo = getPontosLocais().filter(function(pt) {
-      return chaveLimpa(pt.grupo) === chaveLimpa(grupoAlvo);
-    });
-    var unicos = {};
-    (firebaseAtivo ? pontosNuvem.concat(locaisGrupo) : locaisGrupo).forEach(function(pt) {
-      if (pt && pt.id) unicos[pt.id] = pt;
-    });
-    var base = Object.keys(unicos).map(function(k) { return unicos[k]; });
-
-    var qtdEl = document.getElementById('qtd-pontos');
-    if (qtdEl) qtdEl.textContent = base.length;
-
-    var lista = document.getElementById('lista-pontos');
-    if (lista) {
-      lista.innerHTML = '';
-      if (base.length === 0) {
-        lista.innerHTML = '<div style="color:#4A607A;">Nenhum ponto salvo ainda.</div>';
-      } else {
-        base.forEach(function(pt) {
-          var item = document.createElement('div');
-          item.className = 'card-pessoa';
-          item.innerHTML =
-            '<div style="flex:1;">' +
-              '<div style="font-weight:bold;color:#000000;font-size:17px;">' + pt.nome + '</div>' +
-            '</div>' +
-            '<button type="button" class="btn-remover" onclick="removerPonto(\'' + pt.id + '\')">Excluir</button>';
-          lista.appendChild(item);
-        });
-      }
-    }
-
-    if (camadaPontos) {
-      camadaPontos.clearLayers();
-      base.forEach(function(pt) {
-        if (pt.lat && pt.lng) {
-          var etiqueta = L.divIcon({
-            className: '',
-            html: '<div class="pino-local-nome">' + (pt.nome || 'Local') + '</div>',
-            iconSize: [0, 0],
-            iconAnchor: [0, 0]
-          });
-          L.marker([pt.lat, pt.lng], { icon: etiqueta }).addTo(camadaPontos);
-        }
-      });
-    }
-  } catch (e) {}
-}
-
-function criarIconePessoa(p) {
-  var curto = rotuloCurto(p) || 'Membro';
-  var miolo = p.foto
-    ? '<img src="' + p.foto + '" alt="' + curto + '" class="pino-foto">'
-    : '<div class="pino-foto">' + iniciaisCurto(curto) + '</div>';
-
-  return L.divIcon({
-    className: '',
-    html: '<div class="pino-pessoa-wrap">' + miolo + '<div class="pino-apelido">' + curto + '</div></div>',
-    iconSize: [0, 0],
-    iconAnchor: [0, 0]
+function gravarPessoa(p, lat, lng, localAtual) {
+  var lista = getPessoasLocais();
+  var uKey = chaveUnicaMembro(p);
+  var idx = lista.findIndex(function(item) {
+    return chaveUnicaMembro(item) === uKey && chaveLimpa(item.grupo) === chaveLimpa(p.grupo);
   });
-}
-
-function renderizarPessoas() {
-  try {
-    var perfil = getPerfil();
-    var grupoAlvo = (perfil && perfil.grupo) ? perfil.grupo : (grupoDaUrl || 'Família');
-    var minhaChave = perfil ? chaveUnicaMembro(perfil) : '';
-
-    var base = firebaseAtivo
-      ? membrosNuvem
-      : getPessoasLocais().filter(function(p) { return chaveLimpa(p.grupo) === chaveLimpa(grupoAlvo); });
-    var todas = deduplicarPessoas(base);
-
-    var qtdEl = document.getElementById('qtd-pessoas');
-    if (qtdEl) qtdEl.textContent = todas.length;
-
-    var lista = document.getElementById('lista-pessoas');
-    if (!lista) return;
-    lista.innerHTML = '';
-    if (camadaMarcadores) camadaMarcadores.clearLayers();
-
-    todas.forEach(function(p) {
-      var curto = rotuloCurto(p) || 'Membro';
-      var ehEu = minhaChave && chaveUnicaMembro(p) === minhaChave;
-      var ruaExibida = textoRuaSeguro(p.endereco || p.ruaAtual || p.localAtual, '');
-      var detalheHtml = ehEu
-        ? '<div style="font-size:15px;color:#000000;margin-top:2px;">' + ruaExibida + '</div>'
-        : '';
-
-      var item = document.createElement('div');
-      item.className = 'card-pessoa';
-      item.innerHTML =
-        renderAvatarHtml(p.foto, curto) +
-        '<div style="flex:1;">' +
-          '<div style="font-weight:bold;color:#0A2342;font-size:17px;">' + curto + ' • ' + (p.grupo || grupoAlvo) + '</div>' +
-          detalheHtml +
-          montarBotoesContato(p) +
-        '</div>';
-      lista.appendChild(item);
-
-      if (p.lat && p.lng && camadaMarcadores) {
-        L.marker([p.lat, p.lng], { icon: criarIconePessoa(p) }).addTo(camadaMarcadores);
-      }
-    });
-  } catch (e) {}
-}
-
-function atualizarPosicaoNaTela(perfil, lat, lng, nomeRua) {
-  try {
-    var localFinal = textoRuaSeguro(nomeRua, perfil.endereco || '');
-    var apEl = document.getElementById('dado-apelido');
-    var locEl = document.getElementById('dado-local');
-    var horEl = document.getElementById('dado-hora');
-    if (apEl) apEl.textContent = rotuloCurto(perfil) + ' (' + perfil.grupo + ')';
-    if (locEl) locEl.textContent = localFinal;
-    if (horEl) horEl.textContent = new Date().toLocaleTimeString('pt-BR');
-
-    gravarPessoa(perfil, lat, lng, localFinal);
-    if (!firebaseAtivo) renderizarPessoas();
-    if (mapa && !usuarioMexeuNoMapa && !centralizouInicial) {
-      mapa.setView([lat, lng], 16);
-      centralizouInicial = true;
-    }
-  } catch (e) {}
-}
-
-function processarCoordenadaGPS(pos) {
-  try {
-    var pAtual = getPerfil();
-    if (!pAtual || !monitorando) return;
-    var lat = pos.coords.latitude;
-    var lng = pos.coords.longitude;
-    var fallback = textoRuaSeguro(pAtual.endereco, '');
-
-    atualizarPosicaoNaTela(pAtual, lat, lng, fallback);
-    buscarNomeRua(lat, lng, fallback, function(nomeRua) {
-      var pRecente = getPerfil();
-      if (!pRecente || !monitorando) return;
-      atualizarPosicaoNaTela(pRecente, lat, lng, nomeRua);
-    });
-  } catch (e) {}
-}
-
-function iniciarProtecaoAutomatica() {
-  try {
-    var perfil = getPerfil();
-    if (!perfil || !navigator.geolocation) return;
-    if (monitorando && watchId !== null) return;
-
-    monitorando = true;
-    atualizarEstadoProtecaoNaTela();
-
-    navigator.geolocation.getCurrentPosition(function(pos) {
-      processarCoordenadaGPS(pos);
-    }, function() {}, { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 });
-
-    watchId = navigator.geolocation.watchPosition(function(pos) {
-      processarCoordenadaGPS(pos);
-    }, function() {}, { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 });
-  } catch (e) {}
+  var ruaSalva = textoRuaSeguro(localAtual || p.endereco || (idx >= 0 ? (lista[idx].ruaAtual || lista[idx].localAtual) : ''), '');
+  var obj = {
+    apelido: rotuloCurto(p),
+    nome: p.nome,
+    endereco: p.endereco,
+    telefone: p.telefone || (idx >= 0 ? lista[idx].telefone : '') || '',
+    whatsapp: p.whatsapp || (idx >= 0 ? lista[idx].whatsapp : '') || '',
+    email: p.email,
+    grupo: p.grupo,
+    foto: p.foto || '',
+    ruaAtual: ruaSalva,
+    localAtual: ruaSalva,
+    lat: typeof lat === 'number' ? lat : (idx >= 0 ? lista[idx].lat : -32.1833),
+    lng: typeof lng === 'number' ? lng : (idx >= 0 ? lista[idx].lng : -52.1667)
+  };
+  if (idx >= 0) lista[idx] = obj;
+  else lista.push(obj);
+  salvarPessoasLocais(lista);
+  if (firebaseAtivo && db) {
+    try { db.ref('grupos/' + chaveLimpa(p.grupo) + '/membros/' + uKey).set(obj); } catch (e) {}
+  }
 }
 
 function atualizarTela() {
-  try {
-    var p = getPerfil();
-    if (!p) return;
-    var curto = rotuloCurto(p);
-    fotoEdicaoTemp = p.foto || '';
+  var p = getPerfil();
+  if (!p) return;
+  var curto = rotuloCurto(p);
+  fotoEdicaoTemp = p.foto || '';
+  var topGrupo = document.getElementById('nome-grupo-topo');
+  var cmpGrupo = document.getElementById('campo-grupo');
+  if (topGrupo) topGrupo.textContent = p.grupo;
+  if (cmpGrupo) cmpGrupo.value = p.grupo;
 
-    var topGrupo = document.getElementById('nome-grupo-topo');
-    var dadoAp = document.getElementById('dado-apelido');
-    var dadoLoc = document.getElementById('dado-local');
-    var cmpGrupo = document.getElementById('campo-grupo');
-    if (topGrupo) topGrupo.textContent = p.grupo;
-    if (dadoAp) dadoAp.textContent = curto + ' (' + p.grupo + ')';
-    if (dadoLoc && dadoLoc.textContent === 'Buscando rua...' && p.endereco) dadoLoc.textContent = textoRuaSeguro(p.endereco, '');
-    if (cmpGrupo) cmpGrupo.value = p.grupo;
+  var edAp = document.getElementById('ed-apelido');
+  var edNo = document.getElementById('ed-nome');
+  var edEn = document.getElementById('ed-endereco');
+  var edTe = document.getElementById('ed-telefone');
+  var edWa = document.getElementById('ed-whatsapp');
+  var edEm = document.getElementById('ed-email');
+  if (edAp) edAp.value = p.apelido || curto;
+  if (edNo) edNo.value = p.nome || '';
+  if (edEn) edEn.value = p.endereco || '';
+  if (edTe) edTe.value = p.telefone || '';
+  if (edWa) edWa.value = p.whatsapp || '';
+  if (edEm) edEm.value = p.email || '';
 
-    var edAp = document.getElementById('ed-apelido');
-    var edNo = document.getElementById('ed-nome');
-    var edEn = document.getElementById('ed-endereco');
-    var edTe = document.getElementById('ed-telefone');
-    var edWa = document.getElementById('ed-whatsapp');
-    var edEm = document.getElementById('ed-email');
-    if (edAp) edAp.value = p.apelido || curto;
-    if (edNo) edNo.value = p.nome || '';
-    if (edEn) edEn.value = p.endereco || '';
-    if (edTe) edTe.value = p.telefone || '';
-    if (edWa) edWa.value = p.whatsapp || '';
-    if (edEm) edEm.value = p.email || '';
-
-    atualizarPreviaFoto('ed', p.foto || '', curto);
-    atualizarEstadoProtecaoNaTela();
-    conectarListenersGrupo(p.grupo);
-    renderizarPessoas();
-    renderizarPontos();
-    renderizarAlertaSOSNaFrente();
-  } catch (e) {}
-}
-
-function gravarPessoa(p, lat, lng, localAtual) {
-  try {
-    var lista = getPessoasLocais();
-    var uKey = chaveUnicaMembro(p);
-    var idx = lista.findIndex(function(item) {
-      return chaveUnicaMembro(item) === uKey && chaveLimpa(item.grupo) === chaveLimpa(p.grupo);
-    });
-
-    var ruaSalva = textoRuaSeguro(p.endereco || localAtual || (idx >= 0 ? (lista[idx].ruaAtual || lista[idx].localAtual) : ''), '');
-
-    var obj = {
-      apelido: rotuloCurto(p),
-      nome: p.nome,
-      endereco: p.endereco,
-      telefone: p.telefone || (idx >= 0 ? lista[idx].telefone : '') || '',
-      whatsapp: p.whatsapp || (idx >= 0 ? lista[idx].whatsapp : '') || '',
-      email: p.email,
-      grupo: p.grupo,
-      foto: p.foto || '',
-      ruaAtual: ruaSalva,
-      localAtual: ruaSalva,
-      lat: lat || (idx >= 0 ? lista[idx].lat : -32.1833),
-      lng: lng || (idx >= 0 ? lista[idx].lng : -52.1667)
-    };
-
-    if (idx >= 0) lista[idx] = obj;
-    else lista.push(obj);
-
-    salvarPessoasLocais(lista);
-
-    if (firebaseAtivo && db) {
-      try { db.ref('grupos/' + chaveLimpa(p.grupo) + '/membros/' + uKey).set(obj); } catch (e) {}
-    }
-  } catch (e) {}
-}
-
-function abrirAba(idAba) {
-  fecharMenu();
-  var abas = document.querySelectorAll('.aba');
-  for (var i = 0; i < abas.length; i++) {
-    abas[i].classList.remove('ativa');
-    abas[i].style.display = 'none';
-  }
-
-  var alvo = document.getElementById(idAba);
-  if (alvo) {
-    alvo.classList.add('ativa');
-    alvo.style.display = 'block';
-  }
-
-  try { window.scrollTo(0, 0); } catch (eScroll) {}
-
-  if (idAba === 'aba-mapa') {
-    iniciarMapa();
-  } else if (idAba === 'aba-ponto') {
-    renderizarPontos();
-  } else if (idAba === 'aba-grupos') {
-    atualizarEstadoProtecaoNaTela();
-  }
-}
-
-function irParaMapa() {
-  abrirAba('aba-mapa');
+  atualizarPreviaFoto('ed', p.foto || '', curto);
+  atualizarEstadoProtecaoNaTela();
+  conectarListenersGrupo(p.grupo);
+  renderizarPessoas();
+  renderizarPontos();
+  renderizarAlertaSOSNaFrente();
 }
 
 function concluirCadastro() {
+  var apelido = (document.getElementById('cad-apelido').value || '').trim();
+  var nome = (document.getElementById('cad-nome').value || '').trim();
+  var endereco = (document.getElementById('cad-endereco').value || '').trim();
+  var telefone = (document.getElementById('cad-telefone').value || '').trim();
+  var whatsapp = (document.getElementById('cad-whatsapp').value || '').trim();
+  var email = (document.getElementById('cad-email').value || '').trim();
+  var grupo = (document.getElementById('cad-grupo').value || '').trim() || 'Família';
+  var apelidoFinal = apelido || (nome ? nome.split(/\s+/)[0] : 'Membro');
+
   var perfil = {
-    apelido: 'Membro',
-    nome: 'Membro',
-    endereco: 'Não informado',
-    telefone: '',
-    whatsapp: '',
-    email: '',
-    grupo: 'Meu Grupo',
+    apelido: apelidoFinal,
+    nome: nome || apelidoFinal,
+    endereco: endereco || 'Não informado',
+    telefone: telefone,
+    whatsapp: whatsapp,
+    email: email,
+    grupo: grupo,
     foto: fotoCadastroTemp || ''
   };
 
-  try {
-    var elAp = document.getElementById('cad-apelido');
-    var elNo = document.getElementById('cad-nome');
-    var elEn = document.getElementById('cad-endereco');
-    var elTe = document.getElementById('cad-telefone');
-    var elWa = document.getElementById('cad-whatsapp');
-    var elEm = document.getElementById('cad-email');
-    var elGr = document.getElementById('cad-grupo');
-
-    var apelido = (elAp && elAp.value ? elAp.value : '').trim();
-    var nome = (elNo && elNo.value ? elNo.value : '').trim();
-    var endereco = (elEn && elEn.value ? elEn.value : '').trim();
-    var telefone = (elTe && elTe.value ? elTe.value : '').trim();
-    var whatsapp = (elWa && elWa.value ? elWa.value : '').trim();
-    var email = (elEm && elEm.value ? elEm.value : '').trim();
-    var grupo = (elGr && elGr.value ? elGr.value : '').trim() || 'Meu Grupo';
-
-    var apelidoFinal = apelido || (nome ? nome.split(/\s+/)[0] : 'Membro');
-    var nomeFinal = nome || apelidoFinal;
-
-    perfil = {
-      apelido: apelidoFinal,
-      nome: nomeFinal,
-      endereco: endereco || 'Não informado',
-      telefone: telefone,
-      whatsapp: whatsapp,
-      email: email,
-      grupo: grupo,
-      foto: fotoCadastroTemp || ''
-    };
-  } catch (e0) {}
-
   salvarPerfilLocal(perfil);
-  irParaMapa();
+  fecharTelasInternas();
+  iniciarMapa();
+  gravarPessoa(perfil);
+  atualizarTela();
+  iniciarProtecaoAutomatica();
   mostrarAviso('Cadastro salvo!');
-  try { gravarPessoa(perfil); } catch (e1) {}
-  try { atualizarTela(); } catch (e2) {}
-  try { iniciarProtecaoAutomatica(); } catch (e3) {}
 }
 
 function salvarEdicaoCadastro() {
-  var atual = getPerfil() || { grupo: 'Meu Grupo', foto: '' };
-  var novo = Object.assign({}, atual, { foto: fotoEdicaoTemp || atual.foto || '' });
+  var atual = getPerfil() || { grupo: 'Família', foto: '' };
+  var apelido = (document.getElementById('ed-apelido').value || '').trim();
+  var nome = (document.getElementById('ed-nome').value || '').trim();
+  var endereco = (document.getElementById('ed-endereco').value || '').trim();
+  var telefone = (document.getElementById('ed-telefone').value || '').trim();
+  var whatsapp = (document.getElementById('ed-whatsapp').value || '').trim();
+  var email = (document.getElementById('ed-email').value || '').trim();
+  var apelidoFinal = apelido || (nome ? nome.split(/\s+/)[0] : (atual.apelido || 'Membro'));
 
-  try {
-    var elAp = document.getElementById('ed-apelido');
-    var elNo = document.getElementById('ed-nome');
-    var elEn = document.getElementById('ed-endereco');
-    var elTe = document.getElementById('ed-telefone');
-    var elWa = document.getElementById('ed-whatsapp');
-    var elEm = document.getElementById('ed-email');
-
-    var apelido = (elAp && elAp.value ? elAp.value : '').trim();
-    var nome = (elNo && elNo.value ? elNo.value : '').trim();
-    var endereco = (elEn && elEn.value ? elEn.value : '').trim();
-    var telefone = (elTe && elTe.value ? elTe.value : '').trim();
-    var whatsapp = (elWa && elWa.value ? elWa.value : '').trim();
-    var email = (elEm && elEm.value ? elEm.value : '').trim();
-
-    var apelidoFinal = apelido || (nome ? nome.split(/\s+/)[0] : (atual.apelido || 'Membro'));
-    novo = {
-      apelido: apelidoFinal,
-      nome: nome || atual.nome || apelidoFinal,
-      endereco: endereco || atual.endereco || 'Não informado',
-      telefone: telefone,
-      whatsapp: whatsapp,
-      email: email || atual.email || '',
-      grupo: atual.grupo,
-      foto: fotoEdicaoTemp || atual.foto || ''
-    };
-  } catch (e0) {}
+  var novo = {
+    apelido: apelidoFinal,
+    nome: nome || atual.nome || apelidoFinal,
+    endereco: endereco || atual.endereco || 'Não informado',
+    telefone: telefone,
+    whatsapp: whatsapp,
+    email: email || atual.email || '',
+    grupo: atual.grupo,
+    foto: fotoEdicaoTemp || atual.foto || ''
+  };
 
   salvarPerfilLocal(novo);
-  irParaMapa();
-  mostrarAviso('Cadastro salvo!');
-  try { gravarPessoa(novo); } catch (e1) {}
-  try { atualizarTela(); } catch (e2) {}
+  fecharTelasInternas();
+  gravarPessoa(novo);
+  atualizarTela();
+  mostrarAviso('Cadastro atualizado!');
 }
 
 function setGrupoRapido(nomeG) {
@@ -1530,30 +1376,34 @@ function setGrupoRapido(nomeG) {
 
 function salvarGrupo() {
   var p = getPerfil();
-  if (!p) {
-    abrirAba('aba-cadastro');
-    return;
-  }
+  if (!p) { abrirTela('tela-cadastro'); return; }
   var g = (document.getElementById('campo-grupo').value || '').trim();
-  if (!g) {
-    mostrarAviso('Digite o nome do grupo.');
-    return;
-  }
-  alertaSOSAtual = null;
-  salvarAlertaSOSLocal(null);
+  if (!g) { mostrarAviso('Digite o nome do grupo.'); return; }
   p.grupo = g;
   salvarPerfilLocal(p);
-  irParaMapa();
+  fecharTelasInternas();
+  gravarPessoa(p);
+  atualizarTela();
   mostrarAviso('Grupo "' + g + '" salvo!');
-  try { gravarPessoa(p); } catch (e1) {}
-  try { atualizarTela(); } catch (e2) {}
+}
+
+function toggleProtecao() {
+  var perfil = getPerfil();
+  if (!perfil) return;
+  if (monitorando) {
+    monitorando = false;
+    if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+    mostrarAviso('Proteção pausada.');
+  } else {
+    iniciarProtecaoAutomatica();
+    mostrarAviso('Proteção retomada!');
+  }
+  atualizarEstadoProtecaoNaTela();
 }
 
 function copiarTextoSeguro(url, msgSucesso) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(url)
-      .then(function() { mostrarAviso(msgSucesso); })
-      .catch(function() { mostrarAviso(url); });
+    navigator.clipboard.writeText(url).then(function() { mostrarAviso(msgSucesso); }).catch(function() { mostrarAviso(url); });
   } else {
     mostrarAviso(url);
   }
@@ -1561,86 +1411,35 @@ function copiarTextoSeguro(url, msgSucesso) {
 
 function copiarLinkApp() {
   fecharMenu();
-  try {
-    var urlApp = window.location.origin + window.location.pathname;
-    copiarTextoSeguro(urlApp, 'Link do aplicativo copiado!');
-  } catch (e) {}
+  copiarTextoSeguro(window.location.origin + window.location.pathname, 'Link do aplicativo copiado!');
 }
 
 function copiarLink() {
   fecharMenu();
-  try {
-    var p = getPerfil();
-    var g = p ? p.grupo : (grupoDaUrl || 'Família');
-    var url = window.location.origin + window.location.pathname + '?grupo=' + encodeURIComponent(g);
-    copiarTextoSeguro(url, 'Link do grupo "' + g + '" copiado!');
-  } catch (e) {}
-}
-
-function toggleProtecao() {
-  try {
-    var perfil = getPerfil();
-    if (!perfil) {
-      abrirAba('aba-cadastro');
-      return;
-    }
-    if (monitorando) {
-      monitorando = false;
-      if (watchId !== null) {
-        navigator.geolocation.clearWatch(watchId);
-        watchId = null;
-      }
-      atualizarEstadoProtecaoNaTela();
-      mostrarAviso('Proteção pausada.');
-    } else {
-      iniciarProtecaoAutomatica();
-      mostrarAviso('Proteção retomada!');
-    }
-  } catch (e) {}
-}
-
-function enviarSOS() {
-  try {
-    var p = getPerfil();
-    if (!p) return;
-    var quem = rotuloCurto(p) || 'Membro';
-    var alerta = {
-      quem: quem,
-      grupo: p.grupo,
-      hora: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-    };
-    alertaSOSAtual = alerta;
-    salvarAlertaSOSLocal(alerta);
-    renderizarAlertaSOSNaFrente();
-
-    if (firebaseAtivo && db) {
-      try { db.ref('grupos/' + chaveLimpa(p.grupo) + '/sosAtivo').set(alerta); } catch (e) {}
-    }
-    mostrarAviso('SOS: ' + quem + ' solicitou');
-  } catch (e) {}
+  var p = getPerfil();
+  var g = p ? p.grupo : (grupoDaUrl || 'Família');
+  copiarTextoSeguro(window.location.origin + window.location.pathname + '?grupo=' + encodeURIComponent(g), 'Link do grupo "' + g + '" copiado!');
 }
 
 function iniciarApp() {
-  var perfil = null;
-  try { perfil = getPerfil(); } catch (e) {}
+  var perfil = getPerfil();
   var conviteTexto = document.getElementById('texto-convite');
 
   if (ehConviteLimpo && (!perfil || chaveLimpa(perfil.grupo) !== chaveLimpa(grupoDaUrl))) {
-    try { limparFormularioCadastro(grupoDaUrl); } catch (e1) {}
-    if (conviteTexto) {
-      conviteTexto.textContent = 'Convite para o grupo "' + grupoDaUrl + '". Preencha seus dados e escolha sua foto da galeria.';
-    }
-    abrirAba('aba-cadastro');
-    setTimeout(function() { try { iniciarFirebaseSeguro(grupoDaUrl); } catch (e2) {} }, 250);
+    limparFormularioCadastro(grupoDaUrl);
+    if (conviteTexto) conviteTexto.textContent = 'Convite para o grupo "' + grupoDaUrl + '". Preencha seus dados e foto.';
+    abrirTela('tela-cadastro');
+    setTimeout(function() { iniciarFirebaseSeguro(grupoDaUrl); }, 250);
   } else if (!perfil) {
-    try { limparFormularioCadastro(''); } catch (e3) {}
-    abrirAba('aba-cadastro');
-    setTimeout(function() { try { iniciarFirebaseSeguro('Família'); } catch (e4) {} }, 250);
+    limparFormularioCadastro('');
+    abrirTela('tela-cadastro');
+    setTimeout(function() { iniciarFirebaseSeguro('Família'); }, 250);
   } else {
-    abrirAba('aba-mapa');
-    try { atualizarTela(); } catch (e5) {}
-    try { iniciarProtecaoAutomatica(); } catch (e6) {}
-    setTimeout(function() { try { iniciarFirebaseSeguro(perfil.grupo); } catch (e7) {} }, 250);
+    fecharTelasInternas();
+    iniciarMapa();
+    atualizarTela();
+    iniciarProtecaoAutomatica();
+    setTimeout(function() { iniciarFirebaseSeguro(perfil.grupo); }, 250);
   }
 }
 
