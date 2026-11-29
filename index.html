@@ -690,7 +690,11 @@ function conectarListenersGrupo(nomeGrupo) {
 
 function iniciarMapa() {
   var boxMapa = document.getElementById('mapa');
-  if (!boxMapa || typeof L === 'undefined') return;
+  if (!boxMapa) return;
+  if (typeof L === 'undefined') {
+    boxMapa.innerHTML = '<div style="padding:20px;color:#0A2342;">Mapa em modo local. Toque em Iniciar Proteção para registrar sua posição.</div>';
+    return;
+  }
   try {
     if (!mapa) {
       mapa = L.map('mapa').setView([-32.1833, -52.1667], 15);
@@ -710,10 +714,12 @@ function iniciarMapa() {
       });
     }
     setTimeout(function() {
-      if (mapa) mapa.invalidateSize();
-      renderizarPessoas();
-      buscarPosicaoAtual(false);
-    }, 180);
+      try {
+        if (mapa) mapa.invalidateSize();
+        renderizarPessoas();
+        buscarPosicaoAtual(false);
+      } catch (err) {}
+    }, 200);
   } catch (e) {}
 }
 
@@ -811,4 +817,324 @@ function atualizarResumoSaidaChegada(perfil, localTexto, tipoEvento) {
         refBase.push({ tipo: 'SOS', apelido: curto, grupo: perfil.grupo, foto: perfil.foto || '', saidaLocal: localTexto, saidaHora: hora, chegadaLocal: localTexto, chegadaHora: hora });
         return;
       }
-      if (!idTrajetoAtivo
+      if (!idTrajetoAtivoNuvem || tipoEvento === 'INICIO') {
+        var novoRef = refBase.push();
+        idTrajetoAtivoNuvem = novoRef.key;
+        novoRef.set({ tipo: 'PERCURSO', apelido: curto, grupo: perfil.grupo, foto: perfil.foto || '', saidaLocal: localTexto, saidaHora: hora, chegadaLocal: localTexto, chegadaHora: hora });
+      } else {
+        refBase.child(idTrajetoAtivoNuvem).update({ apelido: curto, foto: perfil.foto || '', chegadaLocal: localTexto, chegadaHora: hora });
+      }
+      return;
+    } catch (e) {}
+  }
+
+  var trajetos = getTrajetosLocais();
+  if (tipoEvento === 'SOS') {
+    trajetos.push({ tipo: 'SOS', apelido: curto, grupo: perfil.grupo, foto: perfil.foto || '', saidaLocal: localTexto, saidaHora: hora, chegadaLocal: localTexto, chegadaHora: hora, ativo: false });
+    try { localStorage.setItem('g32_trajetos', JSON.stringify(trajetos)); } catch (e) {}
+    renderizarTrajetos();
+    return;
+  }
+
+  var idxAtivo = -1;
+  for (var i = trajetos.length - 1; i >= 0; i--) {
+    if (trajetos[i].ativo && chaveLimpa(trajetos[i].grupo) === chaveLimpa(perfil.grupo)) {
+      idxAtivo = i;
+      break;
+    }
+  }
+  if (idxAtivo === -1 || tipoEvento === 'INICIO') {
+    if (idxAtivo !== -1) trajetos[idxAtivo].ativo = false;
+    trajetos.push({ tipo: 'PERCURSO', apelido: curto, grupo: perfil.grupo, foto: perfil.foto || '', saidaLocal: localTexto, saidaHora: hora, chegadaLocal: localTexto, chegadaHora: hora, ativo: true });
+  } else {
+    trajetos[idxAtivo].apelido = curto;
+    trajetos[idxAtivo].foto = perfil.foto || trajetos[idxAtivo].foto || '';
+    trajetos[idxAtivo].chegadaLocal = localTexto;
+    trajetos[idxAtivo].chegadaHora = hora;
+  }
+  try { localStorage.setItem('g32_trajetos', JSON.stringify(trajetos)); } catch (e) {}
+  renderizarTrajetos();
+}
+
+function atualizarPosicaoNaTela(perfil, lat, lng, coordsStr, localTexto, tipoEvento) {
+  var apEl = document.getElementById('dado-apelido');
+  var locEl = document.getElementById('dado-local');
+  var cooEl = document.getElementById('dado-coords');
+  var horEl = document.getElementById('dado-hora');
+  if (apEl) apEl.textContent = rotuloCurto(perfil) + ' (' + perfil.grupo + ')';
+  if (locEl) locEl.textContent = localTexto;
+  if (cooEl) cooEl.textContent = coordsStr;
+  if (horEl) horEl.textContent = new Date().toLocaleTimeString('pt-BR');
+
+  gravarPessoa(perfil, lat, lng, localTexto);
+  if (!firebaseAtivo) renderizarPessoas();
+  if (mapa) mapa.setView([lat, lng], 16);
+  if (tipoEvento) atualizarResumoSaidaChegada(perfil, localTexto, tipoEvento);
+}
+
+function buscarPosicaoAtual(registrarTrajeto) {
+  var perfil = getPerfil();
+  if (!perfil || !navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(function(pos) {
+    var lat = pos.coords.latitude;
+    var lng = pos.coords.longitude;
+    var coordsStr = lat.toFixed(5) + ', ' + lng.toFixed(5);
+    atualizarPosicaoNaTela(perfil, lat, lng, coordsStr, coordsStr, registrarTrajeto ? 'MOVIMENTO' : null);
+  }, function() {
+    if (registrarTrajeto) mostrarAviso('Permita o GPS no Chrome.');
+  }, { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 });
+}
+
+function atualizarTela() {
+  var p = getPerfil();
+  if (!p) return;
+  var curto = rotuloCurto(p);
+  fotoEdicaoTemp = p.foto || '';
+
+  var topGrupo = document.getElementById('nome-grupo-topo');
+  var dadoAp = document.getElementById('dado-apelido');
+  var cmpGrupo = document.getElementById('campo-grupo');
+  if (topGrupo) topGrupo.textContent = p.grupo;
+  if (dadoAp) dadoAp.textContent = curto + ' (' + p.grupo + ')';
+  if (cmpGrupo) cmpGrupo.value = p.grupo;
+
+  var edAp = document.getElementById('ed-apelido');
+  var edNo = document.getElementById('ed-nome');
+  var edEn = document.getElementById('ed-endereco');
+  var edEm = document.getElementById('ed-email');
+  if (edAp) edAp.value = p.apelido || curto;
+  if (edNo) edNo.value = p.nome || '';
+  if (edEn) edEn.value = p.endereco || '';
+  if (edEm) edEm.value = p.email || '';
+
+  atualizarPreviaFoto('ed', p.foto || '', curto);
+  conectarListenersGrupo(p.grupo);
+  renderizarPessoas();
+  renderizarTrajetos();
+}
+
+function gravarPessoa(p, lat, lng, localAtual) {
+  var lista = getPessoasLocais();
+  var uKey = chaveUnicaMembro(p);
+  var idx = lista.findIndex(function(item) {
+    return chaveUnicaMembro(item) === uKey && chaveLimpa(item.grupo) === chaveLimpa(p.grupo);
+  });
+
+  var obj = {
+    apelido: rotuloCurto(p),
+    nome: p.nome,
+    endereco: p.endereco,
+    email: p.email,
+    grupo: p.grupo,
+    foto: p.foto || (idx >= 0 ? lista[idx].foto : ''),
+    localAtual: localAtual || (idx >= 0 ? lista[idx].localAtual : p.endereco),
+    lat: lat || (idx >= 0 ? lista[idx].lat : -32.1833),
+    lng: lng || (idx >= 0 ? lista[idx].lng : -52.1667)
+  };
+
+  if (idx >= 0) lista[idx] = obj;
+  else lista.push(obj);
+
+  lista = deduplicarPessoas(lista);
+  try { localStorage.setItem('g32_pessoas', JSON.stringify(lista)); } catch (e) {}
+
+  if (firebaseAtivo && db) {
+    try { db.ref('grupos/' + chaveLimpa(p.grupo) + '/membros/' + uKey).set(obj); } catch (e) {}
+  }
+}
+
+function abrirAba(idAba, btn) {
+  document.querySelectorAll('.aba').forEach(function(a) {
+    a.classList.remove('ativa');
+    a.style.display = 'none';
+  });
+  document.querySelectorAll('.btn-nav').forEach(function(b) {
+    b.classList.remove('ativa');
+  });
+
+  var alvo = document.getElementById(idAba);
+  if (alvo) {
+    alvo.classList.add('ativa');
+    alvo.style.display = 'block';
+  }
+  if (btn) btn.classList.add('ativa');
+
+  window.scrollTo(0, 0);
+
+  if (idAba === 'aba-mapa') {
+    iniciarMapa();
+  } else if (idAba === 'aba-historico') {
+    renderizarTrajetos();
+  }
+}
+
+function irParaMapa() {
+  abrirAba('aba-mapa', document.getElementById('nav-mapa'));
+}
+
+function concluirCadastro() {
+  try {
+    var apelido = (document.getElementById('cad-apelido').value || '').trim();
+    var nome = (document.getElementById('cad-nome').value || '').trim();
+    var endereco = (document.getElementById('cad-endereco').value || '').trim();
+    var email = (document.getElementById('cad-email').value || '').trim();
+    var grupo = (document.getElementById('cad-grupo').value || '').trim() || 'Família';
+
+    if (!nome || !endereco || !email) {
+      mostrarAviso('Preencha Nome, Endereço e E-mail.');
+      return;
+    }
+
+    var apelidoFinal = apelido || nome.split(/\s+/)[0] || 'JR';
+    var perfil = { apelido: apelidoFinal, nome: nome, endereco: endereco, email: email, grupo: grupo, foto: fotoCadastroTemp };
+    salvarPerfilLocal(perfil);
+    gravarPessoa(perfil);
+    atualizarTela();
+    mostrarAviso('Salvo como "' + apelidoFinal + '"!');
+  } catch (e) {}
+  irParaMapa();
+}
+
+function salvarEdicaoCadastro() {
+  try {
+    var atual = getPerfil() || { grupo: 'Família', foto: '' };
+    var apelido = (document.getElementById('ed-apelido').value || '').trim();
+    var nome = (document.getElementById('ed-nome').value || '').trim();
+    var endereco = (document.getElementById('ed-endereco').value || '').trim();
+    var email = (document.getElementById('ed-email').value || '').trim();
+
+    if (!nome || !endereco || !email) {
+      mostrarAviso('Preencha todos os campos.');
+      return;
+    }
+
+    var apelidoFinal = apelido || nome.split(/\s+/)[0] || 'JR';
+    var novo = { apelido: apelidoFinal, nome: nome, endereco: endereco, email: email, grupo: atual.grupo, foto: fotoEdicaoTemp || atual.foto || '' };
+    salvarPerfilLocal(novo);
+    gravarPessoa(novo);
+    atualizarTela();
+    mostrarAviso('Cadastro salvo!');
+  } catch (e) {}
+  irParaMapa();
+}
+
+function setGrupoRapido(nomeG) {
+  var cmp = document.getElementById('campo-grupo');
+  if (cmp) cmp.value = nomeG;
+}
+
+function salvarGrupo() {
+  try {
+    var p = getPerfil();
+    if (!p) {
+      abrirAba('aba-cadastro', document.getElementById('nav-grupos'));
+      return;
+    }
+    var g = (document.getElementById('campo-grupo').value || '').trim();
+    if (!g) {
+      mostrarAviso('Digite o nome do grupo.');
+      return;
+    }
+    idTrajetoAtivoNuvem = null;
+    p.grupo = g;
+    salvarPerfilLocal(p);
+    gravarPessoa(p);
+    atualizarTela();
+    mostrarAviso('Grupo "' + g + '" salvo!');
+  } catch (e) {}
+  irParaMapa();
+}
+
+function copiarLink() {
+  var p = getPerfil();
+  var g = p ? p.grupo : 'Família';
+  var url = window.location.origin + window.location.pathname + '?grupo=' + encodeURIComponent(g);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(function() { mostrarAviso('Link copiado!'); }).catch(function() { mostrarAviso(url); });
+  } else {
+    mostrarAviso(url);
+  }
+}
+
+function toggleProtecao() {
+  var btn = document.getElementById('btn-protecao');
+  var perfil = getPerfil();
+  if (!perfil) {
+    abrirAba('aba-cadastro', document.getElementById('nav-grupos'));
+    return;
+  }
+  if (!monitorando) {
+    if (!navigator.geolocation) {
+      mostrarAviso('GPS indisponível.');
+      return;
+    }
+    monitorando = true;
+    if (btn) btn.textContent = 'Pausar Proteção';
+
+    navigator.geolocation.getCurrentPosition(function(pos) {
+      var lat = pos.coords.latitude;
+      var lng = pos.coords.longitude;
+      var coordsStr = lat.toFixed(5) + ', ' + lng.toFixed(5);
+      atualizarPosicaoNaTela(perfil, lat, lng, coordsStr, coordsStr, 'INICIO');
+    }, function() {
+      mostrarAviso('Permita o GPS no Chrome.');
+    }, { enableHighAccuracy: true, maximumAge: 0 });
+
+    watchId = navigator.geolocation.watchPosition(function(pos) {
+      var lat = pos.coords.latitude;
+      var lng = pos.coords.longitude;
+      var coordsStr = lat.toFixed(5) + ', ' + lng.toFixed(5);
+      var pAtual = getPerfil();
+      if (pAtual) atualizarPosicaoNaTela(pAtual, lat, lng, coordsStr, coordsStr, 'MOVIMENTO');
+    }, function() {}, { enableHighAccuracy: true, maximumAge: 0 });
+  } else {
+    monitorando = false;
+    if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+    if (btn) btn.textContent = 'Iniciar Proteção';
+    mostrarAviso('Proteção pausada.');
+  }
+}
+
+function enviarSOS() {
+  var p = getPerfil();
+  if (!p) return;
+  var localEl = document.getElementById('dado-local');
+  var localAtual = localEl ? localEl.textContent : '';
+  var localFinal = (localAtual && localAtual !== 'Toque em Iniciar Proteção ou no mapa') ? localAtual : p.endereco;
+  atualizarResumoSaidaChegada(p, localFinal, 'SOS');
+  mostrarAviso('SOS enviado para o grupo ' + p.grupo + '!');
+}
+
+(function iniciarApp() {
+  try {
+    var perfil = getPerfil();
+    if (!perfil) {
+      if (grupoDaUrl) {
+        var cg = document.getElementById('cad-grupo');
+        if (cg) cg.value = grupoDaUrl;
+      }
+      abrirAba('aba-cadastro', document.getElementById('nav-grupos'));
+      setTimeout(function() { iniciarFirebaseSeguro(grupoDaUrl || 'Família'); }, 150);
+    } else {
+      if (grupoDaUrl && perfil.grupo !== grupoDaUrl) {
+        perfil.grupo = grupoDaUrl;
+        salvarPerfilLocal(perfil);
+        gravarPessoa(perfil);
+      }
+      abrirAba('aba-mapa', document.getElementById('nav-mapa'));
+      atualizarTela();
+      setTimeout(function() { iniciarFirebaseSeguro(perfil.grupo); }, 150);
+    }
+  } catch (e) {
+    abrirAba('aba-cadastro', document.getElementById('nav-grupos'));
+  }
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('./sw.js').catch(function() {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
