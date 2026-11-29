@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 * { box-sizing: border-box; }
 html, body {
@@ -37,7 +37,7 @@ html, body {
   width: 100%;
   height: 100%;
   z-index: 1;
-  background: #262C36;
+  background: #2A313C;
 }
 
 #mapa.mapa-diurno .leaflet-tile-pane {
@@ -483,7 +483,7 @@ input[type="tel"] {
   </div>
 
   <div id="barra-local-mapa" class="barra-local-mapa">
-    <span id="dado-local">Buscando rua...</span> • <span id="dado-hora">--:--</span>
+    <span id="dado-local">A aguardar GPS...</span> • <span id="dado-hora">--:--</span>
   </div>
 
   <div class="painel-inferior">
@@ -596,5 +596,935 @@ input[type="tel"] {
 
 <div id="aviso"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+var firebaseConfig = {
+  apiKey: "AIzaSyA6NCeVvgFD6_fJnkL4I25e-75agxHhi08",
+  authDomain: "guardiao-8abba.firebaseapp.com",
+  databaseURL: "https://guardiao-8abba-default-rtdb.firebaseio.com",
+  projectId: "guardiao-8abba",
+  storageBucket: "guardiao-8abba.firebasestorage.app",
+  messagingSenderId: "764807636362",
+  appId: "1:764807636362:web:4988b18e396e502cd51473",
+  measurementId: "G-PWSTYYG4M1"
+};
+
+var db = null;
+var firebaseAtivo = false;
+var refGrupoMembros = null;
+var refGrupoPontos = null;
+var refGrupoSOS = null;
+var membrosNuvem = [];
+var pontosNuvem = [];
+var alertaSOSAtual = null;
+
+var mapa = null;
+var camadaTiles = null;
+var modoNoturnoAtivo = false;
+var modoManualMapa = false;
+var camadaMarcadores = null;
+var camadaPontos = null;
+var watchId = null;
+var monitorando = false;
+var usuarioMexeuNoMapa = false;
+var centralizouInicial = false;
+var ultimaLatLng = null;
+var erroGpsTentativas = 0;
+
+var perfilMemoria = null;
+var pessoasMemoria = [];
+var pontosMemoria = [];
+
+var fotoCadastroTemp = '';
+var fotoEdicaoTemp = '';
+var pontoSelecionado = null;
+var cacheRuas = {};
+var ultimaConsultaRua = 0;
+
+var params = new URLSearchParams(window.location.search);
+var grupoDaUrl = params.get('grupo');
+var ehConviteLimpo = !!(grupoDaUrl && grupoDaUrl.trim());
+
+function mostrarAviso(msg) {
+  try {
+    var el = document.getElementById('aviso');
+    if (!el) return;
+    el.textContent = msg;
+    el.style.display = 'block';
+    setTimeout(function() { el.style.display = 'none'; }, 2600);
+  } catch (e) {}
+}
+
+function registrarStatusGps(texto) {
+  var el = document.getElementById('barra-nuvem');
+  if (!el) return;
+  var base = firebaseAtivo ? 'Online' : 'Modo local';
+  el.textContent = texto ? (base + ' • ' + texto) : base;
+}
+
+function alternarMenu() {
+  var menu = document.getElementById('menu-suspenso');
+  if (menu) menu.classList.toggle('aberto');
+}
+
+function fecharMenu() {
+  var menu = document.getElementById('menu-suspenso');
+  if (menu) menu.classList.remove('aberto');
+}
+
+function abrirTela(idTela) {
+  fecharMenu();
+  var telas = document.querySelectorAll('.tela-interna');
+  for (var i = 0; i < telas.length; i++) {
+    telas[i].classList.remove('ativa');
+  }
+  if (idTela) {
+    var alvo = document.getElementById(idTela);
+    if (alvo) alvo.classList.add('ativa');
+  }
+  if (idTela === 'tela-pontos') renderizarPontos();
+  if (!idTela && mapa) {
+    setTimeout(function() { mapa.invalidateSize(); }, 100);
+  }
+}
+
+function fecharTelasInternas() {
+  abrirTela(null);
+}
+
+function chaveLimpa(texto) {
+  return (texto || 'geral').toLowerCase().trim().replace(/[^a-z0-9]/g, '_');
+}
+
+function chaveUnicaMembro(p) {
+  if (!p) return 'membro_padrao';
+  var base = (p.email && p.email.trim()) ? p.email.trim().toLowerCase() : (p.nome || p.apelido || 'membro');
+  return chaveLimpa(base);
+}
+
+function rotuloCurto(perfil) {
+  if (!perfil) return '';
+  if (perfil.apelido && perfil.apelido.trim()) return perfil.apelido.trim();
+  if (perfil.nome && perfil.nome.trim()) return perfil.nome.trim().split(/\s+/)[0];
+  return '';
+}
+
+function iniciaisCurto(texto) {
+  if (!texto) return '+';
+  var limpo = texto.trim();
+  if (limpo.length <= 2) return limpo.toUpperCase();
+  var partes = limpo.split(/\s+/);
+  if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
+  return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
+}
+
+function digitosTelefone(tel) {
+  return String(tel || '').replace(/\D/g, '');
+}
+
+function parecerCoordenadas(texto) {
+  if (!texto) return false;
+  return /^-?\d{1,3}\.\d+\s*,\s*-?\d{1,3}\.\d+$/.test(String(texto).trim());
+}
+
+function textoRuaSeguro(texto, fallbackEndereco) {
+  var limpo = (texto || '').trim();
+  if (limpo && !parecerCoordenadas(limpo)) return limpo;
+  var endLimpo = (fallbackEndereco || '').trim();
+  if (endLimpo && !parecerCoordenadas(endLimpo)) return endLimpo;
+  return 'Rua não informada';
+}
+
+function renderAvatarHtml(foto, rotulo, classeExtra) {
+  var cls = classeExtra || 'avatar-membro';
+  if (foto) {
+    return '<img src="' + foto + '" alt="' + (rotulo || 'Foto') + '" class="' + cls + '">';
+  }
+  return '<div class="' + cls + '">' + iniciaisCurto(rotulo) + '</div>';
+}
+
+function atualizarPreviaFoto(alvo, foto, rotulo) {
+  try {
+    var box = document.getElementById(alvo + '-foto-preview');
+    if (!box) return;
+    if (foto) {
+      box.outerHTML = '<img id="' + alvo + '-foto-preview" src="' + foto + '" alt="' + (rotulo || 'Foto') + '" class="avatar-membro">';
+    } else {
+      box.outerHTML = '<div id="' + alvo + '-foto-preview" class="avatar-membro">' + iniciaisCurto(rotulo) + '</div>';
+    }
+  } catch (e) {}
+}
+
+function aplicarFotoEscolhida(alvo, dataUrl) {
+  if (alvo === 'cad') fotoCadastroTemp = dataUrl;
+  else fotoEdicaoTemp = dataUrl;
+  atualizarPreviaFoto(alvo, dataUrl, '');
+  mostrarAviso('Foto carregada!');
+}
+
+function processarFoto(inputEl, alvo) {
+  try {
+    var arquivo = inputEl && inputEl.files && inputEl.files[0];
+    if (!arquivo) return;
+    var leitor = new FileReader();
+    leitor.onload = function(evento) {
+      var bruto = evento && evento.target ? evento.target.result : '';
+      if (!bruto) return;
+      aplicarFotoEscolhida(alvo, bruto);
+      try {
+        var img = new Image();
+        img.onload = function() {
+          try {
+            var tamanho = 110;
+            var canvas = document.createElement('canvas');
+            canvas.width = tamanho;
+            canvas.height = tamanho;
+            var ctx = canvas.getContext('2d');
+            var menor = Math.min(img.width, img.height);
+            var sx = (img.width - menor) / 2;
+            var sy = (img.height - menor) / 2;
+            ctx.drawImage(img, sx, sy, menor, menor, 0, 0, tamanho, tamanho);
+            var reduzida = canvas.toDataURL('image/jpeg', 0.72);
+            if (reduzida && reduzida.length > 50) {
+              if (alvo === 'cad') fotoCadastroTemp = reduzida;
+              else fotoEdicaoTemp = reduzida;
+              atualizarPreviaFoto(alvo, reduzida, '');
+            }
+          } catch (eC) {}
+        };
+        img.src = bruto;
+      } catch (eI) {}
+    };
+    leitor.readAsDataURL(arquivo);
+  } catch (e) {}
+}
+
+function limparFormularioCadastro(grupoNome) {
+  fotoCadastroTemp = '';
+  ['cad-apelido', 'cad-nome', 'cad-endereco', 'cad-telefone', 'cad-whatsapp', 'cad-email'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  var gr = document.getElementById('cad-grupo');
+  if (gr) gr.value = grupoNome || '';
+  atualizarPreviaFoto('cad', '', '');
+}
+
+function getPerfil() {
+  if (perfilMemoria) return perfilMemoria;
+  try {
+    var d = localStorage.getItem('g32_perfil');
+    if (d) {
+      perfilMemoria = JSON.parse(d);
+      return perfilMemoria;
+    }
+  } catch (e) {}
+  return null;
+}
+
+function salvarPerfilLocal(perfil) {
+  perfilMemoria = perfil;
+  try { localStorage.setItem('g32_perfil', JSON.stringify(perfil)); } catch (e) {}
+}
+
+function deduplicarPessoas(lista) {
+  var unicos = {};
+  (lista || []).forEach(function(p) {
+    if (p) unicos[chaveUnicaMembro(p)] = p;
+  });
+  return Object.keys(unicos).map(function(k) { return unicos[k]; });
+}
+
+function getPessoasLocais() {
+  try {
+    var d = localStorage.getItem('g32_pessoas');
+    if (d) pessoasMemoria = deduplicarPessoas(JSON.parse(d));
+  } catch (e) {}
+  return deduplicarPessoas(pessoasMemoria);
+}
+
+function salvarPessoasLocais(lista) {
+  pessoasMemoria = deduplicarPessoas(lista);
+  try { localStorage.setItem('g32_pessoas', JSON.stringify(pessoasMemoria)); } catch (e) {}
+}
+
+function getPontosLocais() {
+  try {
+    var d = localStorage.getItem('g32_pontos');
+    if (d) pontosMemoria = JSON.parse(d);
+  } catch (e) {}
+  return pontosMemoria;
+}
+
+function salvarPontosLocais(lista) {
+  pontosMemoria = lista;
+  try { localStorage.setItem('g32_pontos', JSON.stringify(lista)); } catch (e) {}
+}
+
+function getAlertaSOSLocal() {
+  try {
+    var d = localStorage.getItem('g32_sos_ativo');
+    if (d) return JSON.parse(d);
+  } catch (e) {}
+  return null;
+}
+
+function salvarAlertaSOSLocal(alerta) {
+  try {
+    if (alerta) localStorage.setItem('g32_sos_ativo', JSON.stringify(alerta));
+    else localStorage.removeItem('g32_sos_ativo');
+  } catch (e) {}
+}
+
+function renderizarAlertaSOSNaFrente() {
+  var box = document.getElementById('alerta-sos-frente');
+  var quemEl = document.getElementById('sos-quem');
+  var alerta = alertaSOSAtual || getAlertaSOSLocal();
+  if (!alerta || !alerta.quem) {
+    if (box) box.classList.remove('ativo');
+    return;
+  }
+  if (quemEl) quemEl.textContent = alerta.quem;
+  if (box) box.classList.add('ativo');
+}
+
+function limparAlertaSOS() {
+  alertaSOSAtual = null;
+  salvarAlertaSOSLocal(null);
+  var box = document.getElementById('alerta-sos-frente');
+  if (box) box.classList.remove('ativo');
+  var perfil = getPerfil();
+  var grupoAlvo = (perfil && perfil.grupo) ? perfil.grupo : (grupoDaUrl || 'Família');
+  if (firebaseAtivo && db) {
+    try { db.ref('grupos/' + chaveLimpa(grupoAlvo) + '/sosAtivo').remove(); } catch (e) {}
+  }
+  mostrarAviso('SOS fechado.');
+}
+
+function enviarSOS() {
+  var p = getPerfil();
+  if (!p) return;
+  var quem = rotuloCurto(p) || 'Membro';
+  var alerta = { quem: quem, grupo: p.grupo, hora: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) };
+  alertaSOSAtual = alerta;
+  salvarAlertaSOSLocal(alerta);
+  renderizarAlertaSOSNaFrente();
+  if (firebaseAtivo && db) {
+    try { db.ref('grupos/' + chaveLimpa(p.grupo) + '/sosAtivo').set(alerta); } catch (e) {}
+  }
+  mostrarAviso('SOS: ' + quem + ' solicitou');
+}
+
+function deveSerNoturnoPelaHora() {
+  var hora = new Date().getHours();
+  return (hora >= 18 || hora < 6);
+}
+
+function aplicarClasseDiaNoite() {
+  var boxMapa = document.getElementById('mapa');
+  if (!boxMapa) return;
+  boxMapa.classList.remove('mapa-diurno', 'mapa-noturno');
+  boxMapa.classList.add(modoNoturnoAtivo ? 'mapa-noturno' : 'mapa-diurno');
+}
+
+function sincronizarDiaNoiteAutomatico(avisarMudanca) {
+  if (modoManualMapa) return;
+  var novoNoturno = deveSerNoturnoPelaHora();
+  var mudou = (novoNoturno !== modoNoturnoAtivo);
+  modoNoturnoAtivo = novoNoturno;
+  aplicarClasseDiaNoite();
+  if (mudou && avisarMudanca) {
+    mostrarAviso(modoNoturnoAtivo ? 'Modo noturno automático ativo' : 'Modo diurno automático ativo');
+  }
+}
+
+function alternarEstiloMapa() {
+  modoManualMapa = true;
+  modoNoturnoAtivo = !modoNoturnoAtivo;
+  aplicarClasseDiaNoite();
+  mostrarAviso(modoNoturnoAtivo ? 'Mapa noturno ativo' : 'Mapa diurno ativo');
+}
+
+function aoReceberErroGPS(err) {
+  erroGpsTentativas++;
+  var pAtual = getPerfil();
+  var horEl = document.getElementById('dado-hora');
+  if (horEl) horEl.textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+  if (err && err.code === 1) {
+    registrarStatusGps('GPS bloqueado');
+    var locBloq = document.getElementById('dado-local');
+    if (locBloq) locBloq.textContent = 'Permissão de localização negada';
+    mostrarAviso('Permita a localização nas definições do navegador/telemóvel.');
+  } else if (err && err.code === 3) {
+    registrarStatusGps('A aguardar sinal...');
+    if (erroGpsTentativas <= 2 && pAtual && navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(processarCoordenadaGPS, function() {}, {
+        enableHighAccuracy: false,
+        maximumAge: 0,
+        timeout: 12000
+      });
+    }
+  } else {
+    registrarStatusGps('Sem sinal GPS');
+  }
+}
+
+function forcarAtualizacaoGPSAgora() {
+  var p = getPerfil();
+  if (!p || !navigator.geolocation) {
+    mostrarAviso('GPS indisponível.');
+    return;
+  }
+  erroGpsTentativas = 0;
+  centralizouInicial = false;
+  usuarioMexeuNoMapa = false;
+  registrarStatusGps('A procurar GPS...');
+  mostrarAviso('A procurar a sua localização atual...');
+
+  navigator.geolocation.getCurrentPosition(
+    function(pos) {
+      erroGpsTentativas = 0;
+      registrarStatusGps('GPS atualizado');
+      processarCoordenadaGPS(pos);
+      if (mapa) {
+        mapa.setView([pos.coords.latitude, pos.coords.longitude], 17);
+      }
+    },
+    aoReceberErroGPS,
+    { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
+  );
+}
+
+function centralizarEmMim() {
+  forcarAtualizacaoGPSAgora();
+}
+
+function adicionarCamadaRuas() {
+  if (!mapa) return;
+  if (camadaTiles) mapa.removeLayer(camadaTiles);
+  camadaTiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '© OpenStreetMap'
+  });
+  camadaTiles.on('tileerror', function() {
+    if (!camadaTiles || camadaTiles._usouFallback) return;
+    mapa.removeLayer(camadaTiles);
+    camadaTiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap'
+    });
+    camadaTiles._usouFallback = true;
+    camadaTiles.addTo(mapa);
+  });
+  camadaTiles.addTo(mapa);
+}
+
+function iniciarMapa() {
+  var boxMapa = document.getElementById('mapa');
+  if (!boxMapa || typeof L === 'undefined') return;
+  sincronizarDiaNoiteAutomatico(false);
+  if (!mapa) {
+    mapa = L.map('mapa', { zoomControl: false }).setView([-32.1833, -52.1667], 15);
+    adicionarCamadaRuas();
+    camadaMarcadores = L.layerGroup().addTo(mapa);
+    camadaPontos = L.layerGroup().addTo(mapa);
+
+    setInterval(function() {
+      sincronizarDiaNoiteAutomatico(true);
+    }, 60000);
+
+    mapa.on('dragstart zoomstart', function() { usuarioMexeuNoMapa = true; });
+    mapa.on('click', function(e) {
+      usuarioMexeuNoMapa = true;
+      pontoSelecionado = { lat: e.latlng.lat, lng: e.latlng.lng, rua: '' };
+      var txtPonto = document.getElementById('ponto-escolhido-texto');
+      if (txtPonto) txtPonto.textContent = 'A procurar rua...';
+      mostrarAviso('Ponto escolhido! Toque no ★ para guardar.');
+      buscarNomeRua(e.latlng.lat, e.latlng.lng, 'Local no mapa', function(nomeRua) {
+        pontoSelecionado = { lat: e.latlng.lat, lng: e.latlng.lng, rua: nomeRua };
+        if (txtPonto) txtPonto.textContent = nomeRua;
+      });
+    });
+  }
+  setTimeout(function() {
+    if (mapa) mapa.invalidateSize();
+    renderizarPessoas();
+    renderizarPontos();
+  }, 150);
+}
+
+function formatarNomeRua(data, fallbackTexto) {
+  var addr = data && data.address ? data.address : {};
+  var rua = addr.road || addr.pedestrian || addr.residential || '';
+  var numero = addr.house_number ? ', ' + addr.house_number : '';
+  var bairro = addr.suburb || addr.neighbourhood || '';
+  if (rua) return bairro && bairro !== rua ? rua + numero + ' - ' + bairro : rua + numero;
+  if (bairro) return bairro;
+  return textoRuaSeguro(fallbackTexto, '');
+}
+
+function buscarNomeRua(lat, lng, fallbackTexto, callback) {
+  var chaveCoord = lat.toFixed(4) + ',' + lng.toFixed(4);
+  if (cacheRuas[chaveCoord]) { callback(cacheRuas[chaveCoord]); return; }
+  var agora = Date.now();
+  if ((agora - ultimaConsultaRua) < 1200) { callback(textoRuaSeguro(fallbackTexto, '')); return; }
+  ultimaConsultaRua = agora;
+  var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng);
+  fetch(url, { headers: { 'Accept': 'application/json' } })
+    .then(function(res) { return res && res.ok ? res.json() : null; })
+    .then(function(data) {
+      var nomeRua = formatarNomeRua(data, fallbackTexto);
+      if (!parecerCoordenadas(nomeRua)) cacheRuas[chaveCoord] = nomeRua;
+      callback(nomeRua);
+    })
+    .catch(function() { callback(textoRuaSeguro(fallbackTexto, '')); });
+}
+
+function salvarPontoNoMapa() {
+  var nomeInput = document.getElementById('nome-novo-ponto');
+  var nomePonto = nomeInput ? nomeInput.value.trim() : '';
+  if (!nomePonto) { mostrarAviso('Digite o nome do local.'); return; }
+  if (!pontoSelecionado) { mostrarAviso('Volte ao mapa e toque no local.'); return; }
+  var perfil = getPerfil();
+  var grupoAlvo = (perfil && perfil.grupo) ? perfil.grupo : (grupoDaUrl || 'Família');
+  var idPonto = 'p_' + Date.now();
+  var novoPonto = {
+    id: idPonto,
+    nome: nomePonto,
+    rua: textoRuaSeguro(pontoSelecionado.rua, ''),
+    lat: pontoSelecionado.lat,
+    lng: pontoSelecionado.lng,
+    grupo: grupoAlvo
+  };
+  var locais = getPontosLocais().filter(function(pt) { return pt.id !== idPonto; });
+  locais.push(novoPonto);
+  salvarPontosLocais(locais);
+  if (firebaseAtivo && db) {
+    try { db.ref('grupos/' + chaveLimpa(grupoAlvo) + '/pontos/' + idPonto).set(novoPonto); } catch (e) {}
+  }
+  if (nomeInput) nomeInput.value = '';
+  pontoSelecionado = null;
+  var txtPonto = document.getElementById('ponto-escolhido-texto');
+  if (txtPonto) txtPonto.textContent = 'Toque no mapa para escolher';
+  renderizarPontos();
+  mostrarAviso('Ponto "' + nomePonto + '" adicionado!');
+}
+
+function removerPonto(idPonto) {
+  var perfil = getPerfil();
+  var grupoAlvo = (perfil && perfil.grupo) ? perfil.grupo : (grupoDaUrl || 'Família');
+  var locais = getPontosLocais().filter(function(pt) { return pt.id !== idPonto; });
+  salvarPontosLocais(locais);
+  pontosNuvem = pontosNuvem.filter(function(pt) { return pt.id !== idPonto; });
+  if (firebaseAtivo && db) {
+    try { db.ref('grupos/' + chaveLimpa(grupoAlvo) + '/pontos/' + idPonto).remove(); } catch (e) {}
+  }
+  renderizarPontos();
+  mostrarAviso('Ponto removido.');
+}
+
+function renderizarPontos() {
+  var perfil = getPerfil();
+  var grupoAlvo = (perfil && perfil.grupo) ? perfil.grupo : (grupoDaUrl || 'Família');
+  var locaisGrupo = getPontosLocais().filter(function(pt) { return chaveLimpa(pt.grupo) === chaveLimpa(grupoAlvo); });
+  var unicos = {};
+  (firebaseAtivo ? pontosNuvem.concat(locaisGrupo) : locaisGrupo).forEach(function(pt) { if (pt && pt.id) unicos[pt.id] = pt; });
+  var base = Object.keys(unicos).map(function(k) { return unicos[k]; });
+
+  var qtdEl = document.getElementById('qtd-pontos');
+  if (qtdEl) qtdEl.textContent = base.length;
+  var lista = document.getElementById('lista-pontos');
+  if (lista) {
+    lista.innerHTML = base.length === 0 ? '<div style="color:#4B5563;">Nenhum ponto guardado ainda.</div>' : '';
+    base.forEach(function(pt) {
+      var item = document.createElement('div');
+      item.className = 'linha-membro';
+      item.innerHTML = '<div><div class="nome-membro">' + pt.nome + '</div><div class="meta-membro">' + (pt.rua || '') + '</div></div>' +
+        '<button type="button" class="btn-excluir" onclick="removerPonto(\'' + pt.id + '\')">Excluir</button>';
+      lista.appendChild(item);
+    });
+  }
+
+  if (camadaPontos) {
+    camadaPontos.clearLayers();
+    base.forEach(function(pt) {
+      if (pt.lat && pt.lng) {
+        var etiqueta = L.divIcon({
+          className: '',
+          html: '<div class="pino-local-nome">' + (pt.nome || 'Local') + '</div>',
+          iconSize: [0, 0],
+          iconAnchor: [0, 0]
+        });
+        L.marker([pt.lat, pt.lng], { icon: etiqueta }).addTo(camadaPontos);
+      }
+    });
+  }
+}
+
+function criarClusterAvatares(grupoMembros) {
+  var htmlFotos = grupoMembros.slice(0, 3).map(function(p) {
+    var curto = rotuloCurto(p) || 'Membro';
+    return renderAvatarHtml(p.foto, curto, 'cluster-foto');
+  }).join('');
+
+  return L.divIcon({
+    className: '',
+    html: '<div class="cluster-avatares">' + htmlFotos + '</div>',
+    iconSize: [0, 0],
+    iconAnchor: [0, 0]
+  });
+}
+
+function renderizarPessoas() {
+  var perfil = getPerfil();
+  var grupoAlvo = (perfil && perfil.grupo) ? perfil.grupo : (grupoDaUrl || 'Família');
+  var base = firebaseAtivo
+    ? membrosNuvem
+    : getPessoasLocais().filter(function(p) { return chaveLimpa(p.grupo) === chaveLimpa(grupoAlvo); });
+  var todas = deduplicarPessoas(base);
+
+  var lista = document.getElementById('lista-pessoas');
+  if (lista) {
+    lista.innerHTML = '';
+    todas.forEach(function(p) {
+      var curto = rotuloCurto(p) || 'Membro';
+      var telDig = digitosTelefone(p.telefone);
+      var zapDig = digitosTelefone(p.whatsapp || p.telefone);
+      var acoesHtml = '';
+      if (telDig) acoesHtml += '<a class="btn-acao-mini" href="tel:' + telDig + '">Ligar</a>';
+      if (zapDig) {
+        var numZap = zapDig.indexOf('55') === 0 ? zapDig : '55' + zapDig;
+        acoesHtml += '<a class="btn-acao-mini" target="_blank" rel="noopener" href="https://wa.me/' + numZap + '">Zap</a>';
+      }
+      var item = document.createElement('div');
+      item.className = 'linha-membro';
+      item.innerHTML =
+        '<div class="linha-membro-esq">' +
+          renderAvatarHtml(p.foto, curto, 'avatar-membro') +
+          '<div style="min-width:0;"><div class="nome-membro">' + curto + '</div><div class="meta-membro">' + textoRuaSeguro(p.ruaAtual || p.localAtual, p.endereco) + '</div></div>' +
+        '</div>' +
+        '<div class="acoes-membro">' + acoesHtml + '</div>';
+      lista.appendChild(item);
+    });
+  }
+
+  if (camadaMarcadores) {
+    camadaMarcadores.clearLayers();
+    var comPos = todas.filter(function(p) { return typeof p.lat === 'number' && typeof p.lng === 'number'; });
+    if (comPos.length > 0) {
+      var latMedia = comPos.reduce(function(acc, item) { return acc + item.lat; }, 0) / comPos.length;
+      var lngMedia = comPos.reduce(function(acc, item) { return acc + item.lng; }, 0) / comPos.length;
+      L.marker([latMedia, lngMedia], { icon: criarClusterAvatares(comPos) }).addTo(camadaMarcadores);
+    }
+  }
+}
+
+function atualizarPosicaoNaTela(perfil, lat, lng, nomeRua) {
+  ultimaLatLng = [lat, lng];
+  var localFinal = textoRuaSeguro(nomeRua, perfil.endereco || '');
+  var locEl = document.getElementById('dado-local');
+  var horEl = document.getElementById('dado-hora');
+  if (locEl) locEl.textContent = localFinal;
+  if (horEl) horEl.textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+  gravarPessoa(perfil, lat, lng, localFinal);
+  if (!firebaseAtivo) renderizarPessoas();
+  if (mapa && !usuarioMexeuNoMapa && !centralizouInicial) {
+    mapa.setView([lat, lng], 16);
+    centralizouInicial = true;
+  }
+}
+
+function processarCoordenadaGPS(pos) {
+  var pAtual = getPerfil();
+  if (!pAtual || !monitorando) return;
+  erroGpsTentativas = 0;
+  registrarStatusGps('GPS atualizado');
+  var lat = pos.coords.latitude;
+  var lng = pos.coords.longitude;
+  var fallback = textoRuaSeguro(pAtual.endereco, '');
+  atualizarPosicaoNaTela(pAtual, lat, lng, fallback);
+  buscarNomeRua(lat, lng, fallback, function(nomeRua) {
+    var pRecente = getPerfil();
+    if (!pRecente || !monitorando) return;
+    atualizarPosicaoNaTela(pRecente, lat, lng, nomeRua);
+  });
+}
+
+function iniciarProtecaoAutomatica() {
+  var perfil = getPerfil();
+  if (!perfil || !navigator.geolocation) return;
+  if (monitorando && watchId !== null) return;
+  monitorando = true;
+  registrarStatusGps('A procurar GPS...');
+  atualizarEstadoProtecaoNaTela();
+
+  navigator.geolocation.getCurrentPosition(processarCoordenadaGPS, aoReceberErroGPS, { enableHighAccuracy: true, maximumAge: 0, timeout: 12000 });
+  watchId = navigator.geolocation.watchPosition(processarCoordenadaGPS, aoReceberErroGPS, { enableHighAccuracy: true, maximumAge: 0, timeout: 12000 });
+}
+
+function atualizarEstadoProtecaoNaTela() {
+  var btn = document.getElementById('btn-protecao-cadastro');
+  if (btn) btn.textContent = monitorando ? 'Pausar Proteção' : 'Retomar Proteção';
+}
+
+function iniciarFirebaseSeguro(grupoAtual) {
+  var barra = document.getElementById('barra-nuvem');
+  try {
+    if (typeof firebase === 'undefined' || !firebase.initializeApp) return;
+    if (!firebase.apps || firebase.apps.length === 0) firebase.initializeApp(firebaseConfig);
+    db = firebase.database();
+    firebaseAtivo = true;
+    if (barra) barra.textContent = 'Online';
+    if (grupoAtual) conectarListenersGrupo(grupoAtual);
+  } catch (e) {
+    firebaseAtivo = false;
+  }
+}
+
+function conectarListenersGrupo(nomeGrupo) {
+  if (!firebaseAtivo || !db) return;
+  try {
+    if (refGrupoMembros) refGrupoMembros.off();
+    if (refGrupoPontos) refGrupoPontos.off();
+    if (refGrupoSOS) refGrupoSOS.off();
+    var gKey = chaveLimpa(nomeGrupo);
+    refGrupoMembros = db.ref('grupos/' + gKey + '/membros');
+    refGrupoPontos = db.ref('grupos/' + gKey + '/pontos');
+    refGrupoSOS = db.ref('grupos/' + gKey + '/sosAtivo');
+
+    refGrupoMembros.on('value', function(snap) {
+      var val = snap.val() || {};
+      membrosNuvem = deduplicarPessoas(Object.keys(val).map(function(k) { return val[k]; }));
+      renderizarPessoas();
+    });
+
+    refGrupoPontos.on('value', function(snap) {
+      var val = snap.val() || {};
+      pontosNuvem = Object.keys(val).map(function(k) {
+        var item = val[k];
+        if (!item.id) item.id = k;
+        return item;
+      });
+      renderizarPontos();
+    });
+
+    refGrupoSOS.on('value', function(snap) {
+      var val = snap.val();
+      if (val && val.quem) {
+        alertaSOSAtual = val;
+        salvarAlertaSOSLocal(val);
+      } else {
+        alertaSOSAtual = null;
+        salvarAlertaSOSLocal(null);
+      }
+      renderizarAlertaSOSNaFrente();
+    });
+  } catch (e) {}
+}
+
+function gravarPessoa(p, lat, lng, localAtual) {
+  var lista = getPessoasLocais();
+  var uKey = chaveUnicaMembro(p);
+  var idx = lista.findIndex(function(item) {
+    return chaveUnicaMembro(item) === uKey && chaveLimpa(item.grupo) === chaveLimpa(p.grupo);
+  });
+  var ruaSalva = textoRuaSeguro(localAtual || p.endereco || (idx >= 0 ? (lista[idx].ruaAtual || lista[idx].localAtual) : ''), '');
+  var obj = {
+    apelido: rotuloCurto(p),
+    nome: p.nome,
+    endereco: p.endereco,
+    telefone: p.telefone || (idx >= 0 ? lista[idx].telefone : '') || '',
+    whatsapp: p.whatsapp || (idx >= 0 ? lista[idx].whatsapp : '') || '',
+    email: p.email,
+    grupo: p.grupo,
+    foto: p.foto || '',
+    ruaAtual: ruaSalva,
+    localAtual: ruaSalva,
+    lat: typeof lat === 'number' ? lat : (idx >= 0 ? lista[idx].lat : -32.1833),
+    lng: typeof lng === 'number' ? lng : (idx >= 0 ? lista[idx].lng : -52.1667)
+  };
+  if (idx >= 0) lista[idx] = obj;
+  else lista.push(obj);
+  salvarPessoasLocais(lista);
+  if (firebaseAtivo && db) {
+    try { db.ref('grupos/' + chaveLimpa(p.grupo) + '/membros/' + uKey).set(obj); } catch (e) {}
+  }
+}
+
+function atualizarTela() {
+  var p = getPerfil();
+  if (!p) return;
+  var curto = rotuloCurto(p);
+  fotoEdicaoTemp = p.foto || '';
+  var topGrupo = document.getElementById('nome-grupo-topo');
+  var cmpGrupo = document.getElementById('campo-grupo');
+  if (topGrupo) topGrupo.textContent = p.grupo;
+  if (cmpGrupo) cmpGrupo.value = p.grupo;
+
+  var edAp = document.getElementById('ed-apelido');
+  var edNo = document.getElementById('ed-nome');
+  var edEn = document.getElementById('ed-endereco');
+  var edTe = document.getElementById('ed-telefone');
+  var edWa = document.getElementById('ed-whatsapp');
+  var edEm = document.getElementById('ed-email');
+  if (edAp) edAp.value = p.apelido || curto;
+  if (edNo) edNo.value = p.nome || '';
+  if (edEn) edEn.value = p.endereco || '';
+  if (edTe) edTe.value = p.telefone || '';
+  if (edWa) edWa.value = p.whatsapp || '';
+  if (edEm) edEm.value = p.email || '';
+
+  atualizarPreviaFoto('ed', p.foto || '', curto);
+  atualizarEstadoProtecaoNaTela();
+  conectarListenersGrupo(p.grupo);
+  renderizarPessoas();
+  renderizarPontos();
+  renderizarAlertaSOSNaFrente();
+}
+
+function concluirCadastro() {
+  var apelido = (document.getElementById('cad-apelido').value || '').trim();
+  var nome = (document.getElementById('cad-nome').value || '').trim();
+  var endereco = (document.getElementById('cad-endereco').value || '').trim();
+  var telefone = (document.getElementById('cad-telefone').value || '').trim();
+  var whatsapp = (document.getElementById('cad-whatsapp').value || '').trim();
+  var email = (document.getElementById('cad-email').value || '').trim();
+  var grupo = (document.getElementById('cad-grupo').value || '').trim() || 'Família';
+  var apelidoFinal = apelido || (nome ? nome.split(/\s+/)[0] : 'Membro');
+
+  var perfil = {
+    apelido: apelidoFinal,
+    nome: nome || apelidoFinal,
+    endereco: endereco || 'Não informado',
+    telefone: telefone,
+    whatsapp: whatsapp,
+    email: email,
+    grupo: grupo,
+    foto: fotoCadastroTemp || ''
+  };
+
+  salvarPerfilLocal(perfil);
+  fecharTelasInternas();
+  iniciarMapa();
+  gravarPessoa(perfil);
+  atualizarTela();
+  iniciarProtecaoAutomatica();
+  mostrarAviso('Cadastro guardado!');
+}
+
+function salvarEdicaoCadastro() {
+  var atual = getPerfil() || { grupo: 'Família', foto: '' };
+  var apelido = (document.getElementById('ed-apelido').value || '').trim();
+  var nome = (document.getElementById('ed-nome').value || '').trim();
+  var endereco = (document.getElementById('ed-endereco').value || '').trim();
+  var telefone = (document.getElementById('ed-telefone').value || '').trim();
+  var whatsapp = (document.getElementById('ed-whatsapp').value || '').trim();
+  var email = (document.getElementById('ed-email').value || '').trim();
+  var apelidoFinal = apelido || (nome ? nome.split(/\s+/)[0] : (atual.apelido || 'Membro'));
+
+  var novo = {
+    apelido: apelidoFinal,
+    nome: nome || atual.nome || apelidoFinal,
+    endereco: endereco || atual.endereco || 'Não informado',
+    telefone: telefone,
+    whatsapp: whatsapp,
+    email: email || atual.email || '',
+    grupo: atual.grupo,
+    foto: fotoEdicaoTemp || atual.foto || ''
+  };
+
+  salvarPerfilLocal(novo);
+  fecharTelasInternas();
+  gravarPessoa(novo);
+  atualizarTela();
+  mostrarAviso('Cadastro atualizado!');
+}
+
+function setGrupoRapido(nomeG) {
+  var cmp = document.getElementById('campo-grupo');
+  if (cmp) cmp.value = nomeG;
+}
+
+function salvarGrupo() {
+  var p = getPerfil();
+  if (!p) { abrirTela('tela-cadastro'); return; }
+  var g = (document.getElementById('campo-grupo').value || '').trim();
+  if (!g) { mostrarAviso('Digite o nome do grupo.'); return; }
+  p.grupo = g;
+  salvarPerfilLocal(p);
+  fecharTelasInternas();
+  gravarPessoa(p);
+  atualizarTela();
+  mostrarAviso('Grupo "' + g + '" guardado!');
+}
+
+function toggleProtecao() {
+  var perfil = getPerfil();
+  if (!perfil) return;
+  if (monitorando) {
+    monitorando = false;
+    if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+    registrarStatusGps('Pausado');
+    mostrarAviso('Proteção pausada.');
+  } else {
+    iniciarProtecaoAutomatica();
+    mostrarAviso('Proteção retomada!');
+  }
+  atualizarEstadoProtecaoNaTela();
+}
+
+function copiarTextoSeguro(url, msgSucesso) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(function() { mostrarAviso(msgSucesso); }).catch(function() { mostrarAviso(url); });
+  } else {
+    mostrarAviso(url);
+  }
+}
+
+function copiarLinkApp() {
+  fecharMenu();
+  copiarTextoSeguro(window.location.origin + window.location.pathname, 'Link da aplicação copiado!');
+}
+
+function copiarLink() {
+  fecharMenu();
+  var p = getPerfil();
+  var g = p ? p.grupo : (grupoDaUrl || 'Família');
+  copiarTextoSeguro(window.location.origin + window.location.pathname + '?grupo=' + encodeURIComponent(g), 'Link do grupo "' + g + '" copiado!');
+}
+
+function iniciarApp() {
+  sincronizarDiaNoiteAutomatico(false);
+  var perfil = getPerfil();
+  var conviteTexto = document.getElementById('texto-convite');
+
+  if (ehConviteLimpo && (!perfil || chaveLimpa(perfil.grupo) !== chaveLimpa(grupoDaUrl))) {
+    limparFormularioCadastro(grupoDaUrl);
+    if (conviteTexto) conviteTexto.textContent = 'Convite para o grupo "' + grupoDaUrl + '". Preencha os seus dados e foto.';
+    abrirTela('tela-cadastro');
+    setTimeout(function() { iniciarFirebaseSeguro(grupoDaUrl); }, 250);
+  } else if (!perfil) {
+    limparFormularioCadastro('');
+    abrirTela('tela-cadastro');
+    setTimeout(function() { iniciarFirebaseSeguro('Família'); }, 250);
+  } else {
+    fecharTelasInternas();
+    iniciarMapa();
+    atualizarTela();
+    iniciarProtecaoAutomatica();
+    setTimeout(function() { iniciarFirebaseSeguro(perfil.grupo); }, 250);
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', iniciarApp);
+} else {
+  iniciarApp();
+}
+</script>
+</body>
+</html>
