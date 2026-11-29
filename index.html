@@ -235,8 +235,8 @@ html, body {
   font-weight: 700;
   padding: 3px 8px;
   border-radius: 999px;
-  background: #E2E8F0;
-  color: #1E293B;
+  background: #FEF3C7;
+  color: #78350F;
   white-space: nowrap;
 }
 .grade-info {
@@ -389,6 +389,18 @@ input[type="tel"] {
   font-weight: 700;
   cursor: pointer;
 }
+.btn-amarelo {
+  width: 100%;
+  margin-top: 12px;
+  padding: 13px;
+  background: #E5A900;
+  color: #111827;
+  border: 2px solid #111827;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
 .btn-verde {
   width: 100%;
   margin-top: 10px;
@@ -477,8 +489,8 @@ input[type="tel"] {
   <div class="barra-acoes-rapidas">
     <button type="button" class="btn-rapido" onclick="abrirTela('tela-grupos')">Cadastro &amp; Grupo</button>
     <button type="button" class="btn-rapido" onclick="abrirTela('tela-pontos')">Pontos (<span id="qtd-pontos-rapido">0</span>)</button>
+    <button type="button" class="btn-rapido" onclick="copiarLinkPedido()">Link Pedido</button>
     <button type="button" class="btn-rapido" onclick="copiarLink()">Link Grupo</button>
-    <button type="button" class="btn-rapido" onclick="copiarLinkApp()">Link App</button>
   </div>
 
   <div class="card-painel">
@@ -488,28 +500,55 @@ input[type="tel"] {
     </div>
     <div id="dado-local" class="texto-destaque">Toque em Atualizar GPS ou Cadastro &amp; Grupo</div>
     <div id="dado-destino-topo" class="texto-suave">Onde vai: Não informado</div>
-    <div id="dado-companhia-topo" class="texto-suave">Com quem está: --</div>
+    <div id="dado-companhia-topo" class="texto-suave">Operação: 32 Entregas</div>
     <a id="btn-comecar-trajeto" class="btn-trajeto-principal" target="_blank" rel="noopener" href="https://www.google.com/maps">Começar trajeto (abrir mapa)</a>
   </div>
 
   <div class="card-painel">
     <div class="card-titulo">
-      <span>Pessoas do Grupo</span>
+      <span>Clientes / Pedidos</span>
       <span id="qtd-pessoas-topo" style="font-size:13px;color:#374151;">0</span>
     </div>
     <div id="lista-pessoas"></div>
   </div>
 </div>
 
+<!-- Tela Pedido Rápido do Cliente -->
+<div id="tela-pedido-cliente" class="tela-interna">
+  <div class="topo-interna">
+    <h2>32 Entregas — Fazer Pedido</h2>
+    <button type="button" class="btn-voltar" onclick="abrirPainelEntregador()">Ver Painel</button>
+  </div>
+  <div class="caixa-form" style="border-top:5px solid #E5A900;">
+    <div style="font-size:14px;font-weight:700;color:#111827;margin-bottom:4px;">
+      Entregar sua mercadoria com segurança
+    </div>
+    <div id="texto-pedido-cliente" style="font-size:13px;color:#4B5563;margin-bottom:8px;">
+      Preencha os dados da entrega para enviar o pedido.
+    </div>
+    <label for="ped-nome">Seu Nome / Apelido</label>
+    <input type="text" id="ped-nome" placeholder="Ex: Maria / Loja">
+    <label for="ped-whatsapp">Seu WhatsApp / Telefone</label>
+    <input type="tel" id="ped-whatsapp" placeholder="(53) 99999-9999">
+    <label for="ped-retirada">Onde retira a mercadoria</label>
+    <input type="text" id="ped-retirada" placeholder="Rua, número e bairro de coleta">
+    <label for="ped-entrega">Onde entrega (Destino)</label>
+    <input type="text" id="ped-entrega" placeholder="Rua, número e bairro de entrega">
+    <label for="ped-item">O que vai ser entregue (opcional)</label>
+    <input type="text" id="ped-item" placeholder="Ex: Encomenda, caixa, documento...">
+    <button type="button" class="btn-amarelo" onclick="enviarPedidoCliente()">Solicitar entrega</button>
+  </div>
+</div>
+
 <!-- Tela Cadastro -->
 <div id="tela-cadastro" class="tela-interna">
   <div class="topo-interna">
-    <h2>Cadastro na Rede 32 Entregas</h2>
+    <h2>Cadastro — 32 Entregas</h2>
     <button type="button" class="btn-voltar" onclick="fecharTelasInternas()">Fechar</button>
   </div>
   <div class="caixa-form">
     <p id="texto-convite" style="margin:0 0 8px 0;color:#4B5563;font-size:14px;">
-      Preencha seus dados, apelido e foto para entrar no grupo.
+      Preencha seus dados, apelido e foto para entrar.
     </p>
     <label for="cad-foto">Foto da Galeria</label>
     <div class="foto-linha">
@@ -523,7 +562,7 @@ input[type="tel"] {
     <label for="cad-endereco">Endereço de Referência (Ex: Rua Ijuí)</label>
     <input type="text" id="cad-endereco" placeholder="Rua, número e bairro">
     <label for="cad-destino">Onde vai / Destino atual</label>
-    <input type="text" id="cad-destino" placeholder="Ex: Casa, Casa da mãe, Centro...">
+    <input type="text" id="cad-destino" placeholder="Ex: Casa, Centro...">
     <label for="cad-telefone">Telefone</label>
     <input type="tel" id="cad-telefone" placeholder="(53) 99999-9999">
     <label for="cad-whatsapp">WhatsApp</label>
@@ -552,6 +591,6 @@ input[type="tel"] {
       Guarda um ponto ou endereço lembrado. Isso não altera onde você está agora; serve para marcar destino ou começar trajeto.
     </div>
     <label for="nome-novo-ponto">Nome do Ponto / Local</label>
-    <input type="text" id="nome-novo-ponto" placeholder="Ex: Casa, Casa da mãe, Esquina...">
+    <input type="text" id="nome-novo-ponto" placeholder="Ex: Casa, Cliente, Esquina...">
     <label for="endereco-novo-ponto">Endereço lembrado (opcional)</label>
-    <input type="text"
+    <input type="text" id="endereco-novo-ponto" placeholder="Ex: Rua
