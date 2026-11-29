@@ -24,7 +24,6 @@ html, body {
   letter-spacing: -0.01em;
 }
 
-/* Tela principal em camadas estilo mapa + painel inferior */
 #tela-mapa-principal {
   position: relative;
   width: 100%;
@@ -38,20 +37,17 @@ html, body {
   width: 100%;
   height: 100%;
   z-index: 1;
-  background: #1B2028;
+  background: #262C36;
 }
 
-/* Modo diurno: ruas nítidas e leves */
 #mapa.mapa-diurno .leaflet-tile-pane {
-  filter: brightness(0.98) contrast(1.04);
+  filter: none;
 }
 
-/* Modo noturno automático/ativo: ruas visíveis, fundo escuro e relevo suave */
 #mapa.mapa-noturno .leaflet-tile-pane {
   filter: invert(0.92) hue-rotate(180deg) brightness(0.84) contrast(1.16) saturate(0.85);
 }
 
-/* Alerta SOS visível na frente quando acionado */
 #alerta-sos-frente {
   display: none;
   position: fixed;
@@ -71,13 +67,8 @@ html, body {
   justify-content: space-between;
   gap: 10px;
 }
-#alerta-sos-frente.ativo {
-  display: flex;
-}
-.sos-banner-texto {
-  font-size: 15px;
-  font-weight: 700;
-}
+#alerta-sos-frente.ativo { display: flex; }
+.sos-banner-texto { font-size: 15px; font-weight: 700; }
 .btn-fechar-sos {
   background: #FFFFFF;
   color: #C62828;
@@ -91,7 +82,6 @@ html, body {
   flex-shrink: 0;
 }
 
-/* Botões flutuantes sobre o mapa */
 .btn-circulo {
   position: fixed;
   width: 46px;
@@ -110,9 +100,7 @@ html, body {
   cursor: pointer;
   z-index: 1200;
 }
-.btn-circulo:active {
-  transform: scale(0.95);
-}
+.btn-circulo:active { transform: scale(0.95); }
 
 .btn-menu-flutuante { top: 14px; left: 14px; }
 .btn-link-grupo-flutuante { top: 72px; left: 14px; }
@@ -125,21 +113,16 @@ html, body {
   font-weight: 700;
   letter-spacing: 0.02em;
 }
-
 .btn-topo-centro {
   top: 14px;
   left: 50%;
   transform: translateX(-50%);
 }
-.btn-topo-centro:active {
-  transform: translateX(-50%) scale(0.95);
-}
-
+.btn-topo-centro:active { transform: translateX(-50%) scale(0.95); }
 .btn-link-app-flutuante { top: 14px; right: 14px; }
 .btn-ponto-flutuante { top: 72px; right: 14px; }
 .btn-camadas-flutuante { bottom: 356px; right: 14px; }
 
-/* Menu suspenso lateral */
 .menu-suspenso {
   display: none;
   position: fixed;
@@ -153,9 +136,7 @@ html, body {
   width: 230px;
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
 }
-.menu-suspenso.aberto {
-  display: block;
-}
+.menu-suspenso.aberto { display: block; }
 .item-menu {
   width: 100%;
   text-align: left;
@@ -169,17 +150,14 @@ html, body {
   cursor: pointer;
   margin-bottom: 6px;
 }
-.item-menu:last-child {
-  margin-bottom: 0;
-}
+.item-menu:last-child { margin-bottom: 0; }
 
-/* Barra de local / ponto logo acima do painel inferior */
 .barra-local-mapa {
   position: fixed;
   left: 14px;
   right: 14px;
   bottom: 294px;
-  background: rgba(236, 239, 242, 0.95);
+  background: rgba(236, 239, 242, 0.96);
   color: #111827;
   border-radius: 10px;
   padding: 9px 14px;
@@ -193,7 +171,6 @@ html, body {
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
 }
 
-/* Painel inferior claro estilo bottom sheet */
 .painel-inferior {
   position: fixed;
   left: 0;
@@ -245,7 +222,7 @@ html, body {
   padding-right: 2px;
 }
 .linha-membro {
-  background: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.82);
   border-radius: 12px;
   padding: 9px 11px;
   margin-bottom: 8px;
@@ -305,7 +282,6 @@ html, body {
   text-decoration: none;
 }
 
-/* Marcadores agrupados e pontos no mapa */
 .cluster-avatares {
   display: flex;
   align-items: center;
@@ -330,9 +306,7 @@ html, body {
   font-weight: 700;
   margin-left: -6px;
 }
-.cluster-foto:first-child {
-  margin-left: 0;
-}
+.cluster-foto:first-child { margin-left: 0; }
 .pino-local-nome {
   background: #FFFFFF;
   color: #000000;
@@ -346,7 +320,6 @@ html, body {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
 }
 
-/* Telas internas (Cadastro, Pontos, Grupos/Perfil) */
 .tela-interna {
   display: none;
   position: fixed;
@@ -356,9 +329,7 @@ html, body {
   overflow-y: auto;
   padding: 16px;
 }
-.tela-interna.ativa {
-  display: block;
-}
+.tela-interna.ativa { display: block; }
 .topo-interna {
   display: flex;
   align-items: center;
@@ -486,7 +457,7 @@ input[type="tel"] {
 <body>
 
 <div id="tela-mapa-principal">
-  <div id="mapa" class="mapa-noturno"></div>
+  <div id="mapa" class="mapa-diurno"></div>
 
   <button type="button" class="btn-circulo btn-menu-flutuante" aria-label="Menu" onclick="alternarMenu()">☰</button>
   <button type="button" class="btn-circulo btn-link-grupo-flutuante" aria-label="Link do Grupo" title="Link do Grupo" onclick="copiarLink()">🔗</button>
@@ -626,359 +597,4 @@ input[type="tel"] {
 <div id="aviso"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script>
-var firebaseConfig = {
-  apiKey: "AIzaSyA6NCeVvgFD6_fJnkL4I25e-75agxHhi08",
-  authDomain: "guardiao-8abba.firebaseapp.com",
-  databaseURL: "https://guardiao-8abba-default-rtdb.firebaseio.com",
-  projectId: "guardiao-8abba",
-  storageBucket: "guardiao-8abba.firebasestorage.app",
-  messagingSenderId: "764807636362",
-  appId: "1:764807636362:web:4988b18e396e502cd51473",
-  measurementId: "G-PWSTYYG4M1"
-};
-
-var db = null;
-var firebaseAtivo = false;
-var refGrupoMembros = null;
-var refGrupoPontos = null;
-var refGrupoSOS = null;
-var membrosNuvem = [];
-var pontosNuvem = [];
-var alertaSOSAtual = null;
-
-var mapa = null;
-var camadaTiles = null;
-var modoNoturnoAtivo = true;
-var modoManualMapa = false;
-var camadaMarcadores = null;
-var camadaPontos = null;
-var watchId = null;
-var monitorando = false;
-var usuarioMexeuNoMapa = false;
-var centralizouInicial = false;
-var ultimaLatLng = null;
-var erroGpsTentativas = 0;
-
-var perfilMemoria = null;
-var pessoasMemoria = [];
-var pontosMemoria = [];
-
-var fotoCadastroTemp = '';
-var fotoEdicaoTemp = '';
-var pontoSelecionado = null;
-var cacheRuas = {};
-var ultimaConsultaRua = 0;
-
-var params = new URLSearchParams(window.location.search);
-var grupoDaUrl = params.get('grupo');
-var ehConviteLimpo = !!(grupoDaUrl && grupoDaUrl.trim());
-
-function mostrarAviso(msg) {
-  try {
-    var el = document.getElementById('aviso');
-    if (!el) return;
-    el.textContent = msg;
-    el.style.display = 'block';
-    setTimeout(function() { el.style.display = 'none'; }, 2600);
-  } catch (e) {}
-}
-
-function registrarStatusGps(texto) {
-  var el = document.getElementById('barra-nuvem');
-  if (!el) return;
-  var base = firebaseAtivo ? 'Online' : 'Modo local';
-  el.textContent = texto ? (base + ' • ' + texto) : base;
-}
-
-function alternarMenu() {
-  var menu = document.getElementById('menu-suspenso');
-  if (menu) menu.classList.toggle('aberto');
-}
-
-function fecharMenu() {
-  var menu = document.getElementById('menu-suspenso');
-  if (menu) menu.classList.remove('aberto');
-}
-
-function abrirTela(idTela) {
-  fecharMenu();
-  var telas = document.querySelectorAll('.tela-interna');
-  for (var i = 0; i < telas.length; i++) {
-    telas[i].classList.remove('ativa');
-  }
-  if (idTela) {
-    var alvo = document.getElementById(idTela);
-    if (alvo) alvo.classList.add('ativa');
-  }
-  if (idTela === 'tela-pontos') renderizarPontos();
-  if (!idTela && mapa) {
-    setTimeout(function() { mapa.invalidateSize(); }, 100);
-  }
-}
-
-function fecharTelasInternas() {
-  abrirTela(null);
-}
-
-function chaveLimpa(texto) {
-  return (texto || 'geral').toLowerCase().trim().replace(/[^a-z0-9]/g, '_');
-}
-
-function chaveUnicaMembro(p) {
-  if (!p) return 'membro_padrao';
-  var base = (p.email && p.email.trim()) ? p.email.trim().toLowerCase() : (p.nome || p.apelido || 'membro');
-  return chaveLimpa(base);
-}
-
-function rotuloCurto(perfil) {
-  if (!perfil) return '';
-  if (perfil.apelido && perfil.apelido.trim()) return perfil.apelido.trim();
-  if (perfil.nome && perfil.nome.trim()) return perfil.nome.trim().split(/\s+/)[0];
-  return '';
-}
-
-function iniciaisCurto(texto) {
-  if (!texto) return '+';
-  var limpo = texto.trim();
-  if (limpo.length <= 2) return limpo.toUpperCase();
-  var partes = limpo.split(/\s+/);
-  if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
-  return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
-}
-
-function digitosTelefone(tel) {
-  return String(tel || '').replace(/\D/g, '');
-}
-
-function parecerCoordenadas(texto) {
-  if (!texto) return false;
-  return /^-?\d{1,3}\.\d+\s*,\s*-?\d{1,3}\.\d+$/.test(String(texto).trim());
-}
-
-function textoRuaSeguro(texto, fallbackEndereco) {
-  var limpo = (texto || '').trim();
-  if (limpo && !parecerCoordenadas(limpo)) return limpo;
-  var endLimpo = (fallbackEndereco || '').trim();
-  if (endLimpo && !parecerCoordenadas(endLimpo)) return endLimpo;
-  return 'Rua não informada';
-}
-
-function renderAvatarHtml(foto, rotulo, classeExtra) {
-  var cls = classeExtra || 'avatar-membro';
-  if (foto) {
-    return '<img src="' + foto + '" alt="' + (rotulo || 'Foto') + '" class="' + cls + '">';
-  }
-  return '<div class="' + cls + '">' + iniciaisCurto(rotulo) + '</div>';
-}
-
-function atualizarPreviaFoto(alvo, foto, rotulo) {
-  try {
-    var box = document.getElementById(alvo + '-foto-preview');
-    if (!box) return;
-    if (foto) {
-      box.outerHTML = '<img id="' + alvo + '-foto-preview" src="' + foto + '" alt="' + (rotulo || 'Foto') + '" class="avatar-membro">';
-    } else {
-      box.outerHTML = '<div id="' + alvo + '-foto-preview" class="avatar-membro">' + iniciaisCurto(rotulo) + '</div>';
-    }
-  } catch (e) {}
-}
-
-function aplicarFotoEscolhida(alvo, dataUrl) {
-  if (alvo === 'cad') fotoCadastroTemp = dataUrl;
-  else fotoEdicaoTemp = dataUrl;
-  atualizarPreviaFoto(alvo, dataUrl, '');
-  mostrarAviso('Foto carregada!');
-}
-
-function processarFoto(inputEl, alvo) {
-  try {
-    var arquivo = inputEl && inputEl.files && inputEl.files[0];
-    if (!arquivo) return;
-    var leitor = new FileReader();
-    leitor.onload = function(evento) {
-      var bruto = evento && evento.target ? evento.target.result : '';
-      if (!bruto) return;
-      aplicarFotoEscolhida(alvo, bruto);
-      try {
-        var img = new Image();
-        img.onload = function() {
-          try {
-            var tamanho = 110;
-            var canvas = document.createElement('canvas');
-            canvas.width = tamanho;
-            canvas.height = tamanho;
-            var ctx = canvas.getContext('2d');
-            var menor = Math.min(img.width, img.height);
-            var sx = (img.width - menor) / 2;
-            var sy = (img.height - menor) / 2;
-            ctx.drawImage(img, sx, sy, menor, menor, 0, 0, tamanho, tamanho);
-            var reduzida = canvas.toDataURL('image/jpeg', 0.72);
-            if (reduzida && reduzida.length > 50) {
-              if (alvo === 'cad') fotoCadastroTemp = reduzida;
-              else fotoEdicaoTemp = reduzida;
-              atualizarPreviaFoto(alvo, reduzida, '');
-            }
-          } catch (eC) {}
-        };
-        img.src = bruto;
-      } catch (eI) {}
-    };
-    leitor.readAsDataURL(arquivo);
-  } catch (e) {}
-}
-
-function limparFormularioCadastro(grupoNome) {
-  fotoCadastroTemp = '';
-  ['cad-apelido', 'cad-nome', 'cad-endereco', 'cad-telefone', 'cad-whatsapp', 'cad-email'].forEach(function(id) {
-    var el = document.getElementById(id);
-    if (el) el.value = '';
-  });
-  var gr = document.getElementById('cad-grupo');
-  if (gr) gr.value = grupoNome || '';
-  atualizarPreviaFoto('cad', '', '');
-}
-
-function getPerfil() {
-  if (perfilMemoria) return perfilMemoria;
-  try {
-    var d = localStorage.getItem('g32_perfil');
-    if (d) {
-      perfilMemoria = JSON.parse(d);
-      return perfilMemoria;
-    }
-  } catch (e) {}
-  return null;
-}
-
-function salvarPerfilLocal(perfil) {
-  perfilMemoria = perfil;
-  try { localStorage.setItem('g32_perfil', JSON.stringify(perfil)); } catch (e) {}
-}
-
-function deduplicarPessoas(lista) {
-  var unicos = {};
-  (lista || []).forEach(function(p) {
-    if (p) unicos[chaveUnicaMembro(p)] = p;
-  });
-  return Object.keys(unicos).map(function(k) { return unicos[k]; });
-}
-
-function getPessoasLocais() {
-  try {
-    var d = localStorage.getItem('g32_pessoas');
-    if (d) pessoasMemoria = deduplicarPessoas(JSON.parse(d));
-  } catch (e) {}
-  return deduplicarPessoas(pessoasMemoria);
-}
-
-function salvarPessoasLocais(lista) {
-  pessoasMemoria = deduplicarPessoas(lista);
-  try { localStorage.setItem('g32_pessoas', JSON.stringify(pessoasMemoria)); } catch (e) {}
-}
-
-function getPontosLocais() {
-  try {
-    var d = localStorage.getItem('g32_pontos');
-    if (d) pontosMemoria = JSON.parse(d);
-  } catch (e) {}
-  return pontosMemoria;
-}
-
-function salvarPontosLocais(lista) {
-  pontosMemoria = lista;
-  try { localStorage.setItem('g32_pontos', JSON.stringify(lista)); } catch (e) {}
-}
-
-function getAlertaSOSLocal() {
-  try {
-    var d = localStorage.getItem('g32_sos_ativo');
-    if (d) return JSON.parse(d);
-  } catch (e) {}
-  return null;
-}
-
-function salvarAlertaSOSLocal(alerta) {
-  try {
-    if (alerta) localStorage.setItem('g32_sos_ativo', JSON.stringify(alerta));
-    else localStorage.removeItem('g32_sos_ativo');
-  } catch (e) {}
-}
-
-function renderizarAlertaSOSNaFrente() {
-  var box = document.getElementById('alerta-sos-frente');
-  var quemEl = document.getElementById('sos-quem');
-  var alerta = alertaSOSAtual || getAlertaSOSLocal();
-  if (!alerta || !alerta.quem) {
-    if (box) box.classList.remove('ativo');
-    return;
-  }
-  if (quemEl) quemEl.textContent = alerta.quem;
-  if (box) box.classList.add('ativo');
-}
-
-function limparAlertaSOS() {
-  alertaSOSAtual = null;
-  salvarAlertaSOSLocal(null);
-  var box = document.getElementById('alerta-sos-frente');
-  if (box) box.classList.remove('ativo');
-  var perfil = getPerfil();
-  var grupoAlvo = (perfil && perfil.grupo) ? perfil.grupo : (grupoDaUrl || 'Família');
-  if (firebaseAtivo && db) {
-    try { db.ref('grupos/' + chaveLimpa(grupoAlvo) + '/sosAtivo').remove(); } catch (e) {}
-  }
-  mostrarAviso('SOS fechado.');
-}
-
-function enviarSOS() {
-  var p = getPerfil();
-  if (!p) return;
-  var quem = rotuloCurto(p) || 'Membro';
-  var alerta = { quem: quem, grupo: p.grupo, hora: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) };
-  alertaSOSAtual = alerta;
-  salvarAlertaSOSLocal(alerta);
-  renderizarAlertaSOSNaFrente();
-  if (firebaseAtivo && db) {
-    try { db.ref('grupos/' + chaveLimpa(p.grupo) + '/sosAtivo').set(alerta); } catch (e) {}
-  }
-  mostrarAviso('SOS: ' + quem + ' solicitou');
-}
-
-function deveSerNoturnoPelaHora() {
-  var hora = new Date().getHours();
-  return (hora >= 18 || hora < 6);
-}
-
-function aplicarClasseDiaNoite() {
-  var boxMapa = document.getElementById('mapa');
-  if (!boxMapa) return;
-  boxMapa.classList.remove('mapa-diurno', 'mapa-noturno');
-  boxMapa.classList.add(modoNoturnoAtivo ? 'mapa-noturno' : 'mapa-diurno');
-}
-
-function sincronizarDiaNoiteAutomatico(avisarMudanca) {
-  if (modoManualMapa) return;
-  var novoNoturno = deveSerNoturnoPelaHora();
-  var mudou = (novoNoturno !== modoNoturnoAtivo);
-  modoNoturnoAtivo = novoNoturno;
-  aplicarClasseDiaNoite();
-  if (mudou && avisarMudanca) {
-    mostrarAviso(modoNoturnoAtivo ? 'Modo noturno automático ativo' : 'Modo diurno automático ativo');
-  }
-}
-
-function alternarEstiloMapa() {
-  modoManualMapa = true;
-  modoNoturnoAtivo = !modoNoturnoAtivo;
-  aplicarClasseDiaNoite();
-  mostrarAviso(modoNoturnoAtivo ? 'Mapa noturno ativo' : 'Mapa diurno ativo');
-}
-
-function aoReceberErroGPS(err) {
-  erroGpsTentativas++;
-  var pAtual = getPerfil();
-  if (err && err.code === 1) {
-    registrarStatusGps('GPS bloqueado');
-    mostrarAviso('Permita a localização nas configurações do
+<script
