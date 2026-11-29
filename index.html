@@ -71,9 +71,9 @@ header {
 .status-nuvem {
   font-size: 14px;
   font-weight: bold;
-  padding: 6px 12px;
+  padding: 8px 12px;
   border-radius: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
   background: #E8F5E9;
   color: #137A48;
   border: 1px solid #B7DFC1;
@@ -362,10 +362,10 @@ nav {
 </header>
 
 <div class="container">
-  <div id="barra-nuvem" class="status-nuvem offline">Conectando à nuvem...</div>
+  <div id="barra-nuvem" class="status-nuvem offline">Modo local ativo</div>
 
   <!-- CADASTRO INICIAL -->
-  <div id="aba-cadastro" class="aba">
+  <div id="aba-cadastro" class="aba ativa">
     <div class="caixa" style="border: 2px solid #0A2342;">
       <h2>Cadastro na Rede 32 Guardião</h2>
       <p id="texto-convite" style="margin:0 0 10px 0;color:#4A607A;font-size:16px;">
@@ -450,3 +450,60 @@ nav {
 
   <!-- GRUPOS & EDITAR CADASTRO -->
   <div id="aba-grupos" class="aba">
+    <div class="caixa">
+      <h2>Criar ou Mudar Grupo</h2>
+      <div class="chips">
+        <button type="button" class="chip" onclick="setGrupoRapido('Família')">Família</button>
+        <button type="button" class="chip" onclick="setGrupoRapido('Amigos')">Amigos</button>
+        <button type="button" class="chip" onclick="setGrupoRapido('Escola')">Escola</button>
+        <button type="button" class="chip" onclick="setGrupoRapido('Proteção')">Proteção</button>
+      </div>
+      <label for="campo-grupo">Nome do Grupo</label>
+      <input type="text" id="campo-grupo" placeholder="Ex: Família">
+      <button type="button" class="btn-azul" onclick="salvarGrupo()">Salvar Grupo e Copiar Link</button>
+    </div>
+
+    <div class="caixa">
+      <h2>Meu Cadastro, Apelido e Foto</h2>
+
+      <label>Foto da Galeria</label>
+      <div class="foto-seletor-linha">
+        <div id="ed-foto-preview" class="avatar-lista">JR</div>
+        <button type="button" class="btn-galeria" onclick="abrirGaleria('ed-foto')">Escolher da Galeria</button>
+        <input type="file" id="ed-foto" class="input-arquivo-oculto" accept="image/*" onchange="processarFoto(this, 'ed')">
+      </div>
+
+      <label for="ed-apelido">Apelido no Mapa / Histórico (ex: Júnior ou JR)</label>
+      <input type="text" id="ed-apelido">
+
+      <label for="ed-nome">Nome Completo</label>
+      <input type="text" id="ed-nome">
+
+      <label for="ed-endereco">Endereço</label>
+      <input type="text" id="ed-endereco">
+
+      <label for="ed-email">E-mail</label>
+      <input type="email" id="ed-email">
+
+      <button type="button" class="btn-azul" onclick="salvarEdicaoCadastro()">Salvar Cadastro</button>
+    </div>
+  </div>
+</div>
+
+<div id="aviso"></div>
+
+<nav>
+  <button type="button" id="nav-mapa" class="btn-nav" onclick="abrirAba('aba-mapa', this)">Mapa & SOS</button>
+  <button type="button" id="nav-hist" class="btn-nav" onclick="abrirAba('aba-historico', this)">Histórico</button>
+  <button type="button" id="nav-grupos" class="btn-nav ativa" onclick="abrirAba('aba-grupos', this)">Cadastro & Grupos</button>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+var firebaseConfig = {
+  apiKey: "AIzaSyA6NCeVvgFD6_fJnkL4I25e-75agxHhi08",
+  authDomain: "guardiao-8abba.firebaseapp.com",
+  databaseURL: "https://guardiao-8abba-default-rtdb.firebaseio.com",
+  
