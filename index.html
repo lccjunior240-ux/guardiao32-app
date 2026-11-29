@@ -2,338 +2,43 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>32 Guardião</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0A2342">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>32 Guardião - Teste</title>
 <style>
 body {
   margin: 0;
-  padding: 0 0 90px 0;
+  padding: 0 0 80px 0;
+  font-family: Arial, Helvetica, sans-serif;
   background: #FFFFFF;
   color: #0F1E30;
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 18px;
+  font-size: 17px;
 }
-
 header {
   background: #0A2342;
   color: #FFFFFF;
   padding: 12px 14px;
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  position: sticky;
-  top: 0;
-  z-index: 999;
-}
-
-.topo-esq {
-  display: flex;
   align-items: center;
-  gap: 10px;
 }
-
-.titulo-app {
-  font-size: 21px;
-  font-weight: bold;
-}
-
-.btn-copiar-topo {
-  background: #173D6B;
-  color: #FFFFFF;
-  border: 1px solid #6D9AC9;
-  border-radius: 8px;
-  padding: 8px 12px;
-  font-size: 15px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
 .container {
   padding: 14px;
   max-width: 680px;
   margin: 0 auto;
 }
-
-.status-nuvem {
-  font-size: 14px;
-  font-weight: bold;
-  padding: 8px 12px;
-  border-radius: 8px;
-  margin-bottom: 12px;
-  background: #FFF8E1;
-  color: #8D6E00;
-  border: 1px solid #FFE082;
-}
-
-.status-nuvem.online {
-  background: #E8F5E9;
-  color: #137A48;
-  border-color: #B7DFC1;
-}
-
-.faixa-grupo {
-  background: #F2F6FA;
-  border: 1px solid #C9D6E3;
-  border-radius: 10px;
-  padding: 12px;
-  margin-bottom: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-#mapa {
-  width: 100%;
-  height: 310px;
-  border: 2px solid #0A2342;
-  border-radius: 12px;
-  margin-bottom: 12px;
-  background: #E5ECF2;
-  z-index: 1;
-}
-
-.pino-pessoa-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transform: translate(-50%, -85%);
-}
-
-.pino-foto {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  border: 3px solid #0A2342;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-  object-fit: cover;
-  background: #0A2342;
-  color: #FFFFFF;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-  font-weight: bold;
-}
-
-.pino-apelido {
-  margin-top: 2px;
-  background: #0A2342;
-  color: #FFFFFF;
-  border: 1.5px solid #FFFFFF;
-  border-radius: 6px;
-  padding: 2px 8px;
-  font-size: 14px;
-  font-weight: bold;
-  white-space: nowrap;
-}
-
-.pino-local-tag {
-  background: #137A48;
-  color: #FFFFFF;
-  border: 1.5px solid #FFFFFF;
-  border-radius: 6px;
-  padding: 3px 8px;
-  font-size: 13px;
-  font-weight: bold;
-  white-space: nowrap;
-  transform: translate(-50%, -100%);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
-}
-
-.botoes-acao {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 14px;
-}
-
-.btn-verde {
-  width: 100%;
-  background: #137A48;
-  color: #FFFFFF;
-  border: none;
-  border-radius: 10px;
-  padding: 14px;
-  font-size: 17px;
-  font-weight: bold;
-  cursor: pointer;
-  margin-top: 10px;
-}
-
-.btn-vermelho {
-  width: 100%;
-  background: #C62828;
-  color: #FFFFFF;
-  border: none;
-  border-radius: 10px;
-  padding: 16px 12px;
-  font-size: 18px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.btn-pequeno {
-  background: #0A2342;
-  color: #FFFFFF;
-  border: none;
-  border-radius: 8px;
-  padding: 10px 14px;
-  font-size: 15px;
-  font-weight: bold;
-  cursor: pointer;
-  margin-top: 8px;
-}
-
-.btn-remover {
-  background: #FFFFFF;
-  color: #C62828;
-  border: 1.5px solid #C62828;
-  border-radius: 8px;
-  padding: 6px 10px;
-  font-size: 14px;
-  font-weight: bold;
-  cursor: pointer;
-  margin-left: auto;
-}
-
 .caixa {
   background: #F7F9FC;
   border: 1px solid #D0DCE8;
-  border-radius: 12px;
+  border-radius: 10px;
   padding: 14px;
   margin-bottom: 14px;
 }
-
-.caixa h2 {
-  margin: 0 0 10px 0;
-  color: #0A2342;
-  font-size: 20px;
-}
-
-.linha-dado {
-  padding: 7px 0;
-  border-bottom: 1px solid #E1E8F0;
-  font-size: 17px;
-}
-
-.linha-dado:last-child {
-  border-bottom: none;
-}
-
-.card-pessoa {
-  background: #FFFFFF;
-  border: 1px solid #C9D6E3;
-  border-radius: 10px;
-  padding: 11px;
-  margin-bottom: 10px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.avatar-lista {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  border: 2px solid #0A2342;
-  object-fit: cover;
-  background: #0A2342;
-  color: #FFFFFF;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-  font-weight: bold;
-  flex-shrink: 0;
-}
-
-.foto-seletor-linha {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 8px;
-  flex-wrap: wrap;
-}
-
-.btn-galeria {
-  background: #FFFFFF;
-  color: #0A2342;
-  border: 2px solid #0A2342;
-  border-radius: 10px;
-  padding: 10px 14px;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.input-arquivo-oculto {
-  display: none;
-}
-
-label {
-  display: block;
-  margin-top: 10px;
-  margin-bottom: 4px;
-  font-weight: bold;
-  color: #0A2342;
-  font-size: 17px;
-}
-
-input[type="text"],
-input[type="email"] {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 12px;
-  font-size: 18px;
-  border: 1px solid #9FB3C8;
-  border-radius: 8px;
-  background: #FFFFFF;
-  color: #0F1E30;
-}
-
-.btn-azul {
-  width: 100%;
-  margin-top: 14px;
-  padding: 15px;
-  background: #0A2342;
-  color: #FFFFFF;
-  border: none;
-  border-radius: 10px;
-  font-size: 18px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.chip {
-  background: #FFFFFF;
-  color: #0A2342;
-  border: 1.5px solid #0A2342;
-  border-radius: 18px;
-  padding: 6px 12px;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
 .aba {
   display: none;
 }
-
 .aba.ativa {
   display: block;
 }
-
 nav.barra-inferior {
   position: fixed;
   bottom: 0;
@@ -344,48 +49,63 @@ nav.barra-inferior {
   display: flex;
   justify-content: space-around;
   padding: 12px 4px;
-  z-index: 2000;
 }
-
-.btn-nav {
-  background: none;
-  border: none;
-  font-size: 16px;
-  font-weight: bold;
-  color: #4A607A;
+button {
   cursor: pointer;
-  padding: 4px 8px;
-}
-
-.btn-nav.ativa {
-  color: #0A2342;
-  text-decoration: underline;
-}
-
-#aviso {
-  display: none;
-  position: fixed;
-  bottom: 76px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #0A2342;
-  color: #FFFFFF;
-  padding: 11px 16px;
-  border-radius: 10px;
-  font-size: 16px;
-  font-weight: bold;
-  z-index: 3000;
-  width: 88%;
-  max-width: 400px;
-  text-align: center;
 }
 </style>
 </head>
 <body>
-
 <header>
-  <div class="topo-esq">
-    <svg viewBox="0 0 44 44" width="40" height="40" aria-hidden="true">
-      <path d="M22 3 L38 9 V22 C38 32 29 38 22 41 C15 38 6 32 6 22 V9 Z" fill="#07172C" stroke="#6D9AC9" stroke-width="2.2"/>
-      <text x="22" y="25" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="13" font-weight="bold">32</text>
-    </
+  <strong>32 Guardião</strong>
+  <button type="button" onclick="mostrarMensagem('Link copiado')">Copiar Link</button>
+</header>
+
+<div class="container">
+  <div id="aba-mapa" class="aba ativa">
+    <div class="caixa">
+      <h2>Mapa e Resumo</h2>
+      <p>Tela principal ativa. Posição atual e pessoas do grupo aparecem aqui.</p>
+    </div>
+  </div>
+
+  <div id="aba-historico" class="aba">
+    <div class="caixa">
+      <h2>Histórico e Pontos</h2>
+      <p>Pontos marcados e histórico de deslocamento ficam nesta aba.</p>
+    </div>
+  </div>
+
+  <div id="aba-grupos" class="aba">
+    <div class="caixa">
+      <h2>Cadastro e Grupos</h2>
+      <p>Configurações de grupo e cadastro ficam nesta aba.</p>
+    </div>
+  </div>
+
+  <p id="mensagem" style="font-weight:bold;color:#0A2342;"></p>
+</div>
+
+<nav class="barra-inferior">
+  <button type="button" onclick="abrirAba('aba-mapa')">Mapa</button>
+  <button type="button" onclick="abrirAba('aba-historico')">Histórico</button>
+  <button type="button" onclick="abrirAba('aba-grupos')">Grupos</button>
+</nav>
+
+<script>
+function abrirAba(id) {
+  var abas = document.querySelectorAll('.aba');
+  for (var i = 0; i < abas.length; i++) {
+    abas[i].classList.remove('ativa');
+  }
+  var alvo = document.getElementById(id);
+  if (alvo) alvo.classList.add('ativa');
+}
+
+function mostrarMensagem(texto) {
+  var el = document.getElementById('mensagem');
+  if (el) el.textContent = texto;
+}
+</script>
+</body>
+</html>
