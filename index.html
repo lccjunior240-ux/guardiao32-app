@@ -135,23 +135,23 @@ header {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 6px;
 }
 .alerta-sos-titulo {
   font-size: 17px;
   font-weight: bold;
   color: #B71C1C;
 }
-.btn-dispensar-sos {
+.btn-fechar-sos {
   background: #FFFFFF;
   color: #B71C1C;
   border: 1.5px solid #B71C1C;
   border-radius: 8px;
-  padding: 5px 10px;
-  font-size: 13px;
+  padding: 4px 10px;
+  font-size: 15px;
   font-weight: bold;
   cursor: pointer;
   flex-shrink: 0;
+  line-height: 1.2;
 }
 .faixa-grupo {
   background: #F2F6FA;
@@ -298,20 +298,10 @@ header {
   padding: 14px;
   margin-bottom: 12px;
 }
-.caixa-topo-linha {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
-}
 .caixa h2 {
-  margin: 0;
+  margin: 0 0 10px 0;
   color: #0A2342;
   font-size: 19px;
-}
-.caixa > h2 {
-  margin-bottom: 10px;
 }
 .linha-dado {
   padding: 7px 0;
@@ -444,7 +434,6 @@ input[type="tel"] {
 <div id="menu-suspenso" class="menu-suspenso">
   <button type="button" class="item-menu" onclick="irParaMapa()">Mapa</button>
   <button type="button" class="item-menu" onclick="abrirAba('aba-ponto')">Adicionar Ponto</button>
-  <button type="button" class="item-menu" onclick="abrirAba('aba-historico')">Histórico</button>
   <button type="button" class="item-menu" onclick="abrirAba('aba-grupos')">Cadastro &amp; Grupos</button>
   <button type="button" class="item-menu" onclick="copiarLinkApp()">Copiar Link do App</button>
   <button type="button" class="item-menu" onclick="copiarLink()">Copiar Link do Grupo</button>
@@ -455,11 +444,9 @@ input[type="tel"] {
 
   <div id="alerta-sos-frente" class="alerta-sos-frente" role="alert">
     <div class="alerta-sos-topo">
-      <span class="alerta-sos-titulo">SOS ATIVO — <span id="sos-quem">--</span></span>
-      <button type="button" class="btn-dispensar-sos" onclick="dispensarAlertaSOS()">Ciente</button>
+      <span class="alerta-sos-titulo">SOS: <span id="sos-quem">--</span> solicitou</span>
+      <button type="button" class="btn-fechar-sos" aria-label="Fechar e limpar SOS" onclick="limparAlertaSOS()">✕</button>
     </div>
-    <div style="font-size:15px;"><strong>Local:</strong> <span id="sos-local">--</span></div>
-    <div style="font-size:14px;margin-top:2px;"><strong>Horário:</strong> <span id="sos-hora">--</span></div>
   </div>
 
   <div id="aba-cadastro" class="aba ativa">
@@ -520,11 +507,11 @@ input[type="tel"] {
 
     <div id="mapa"></div>
 
-    <button type="button" class="btn-vermelho" onclick="enviarSOS()">BOTÃO SOS</button>
+    <button type="button" class="btn-vermelho" onclick="enviarSOS()">SOS</button>
 
     <div class="caixa">
       <h2>Resumo Atual</h2>
-      <div class="linha-dado"><strong>SOS no Grupo:</strong> <span id="dado-sos-status">Nenhum alerta ativo</span></div>
+      <div class="linha-dado"><strong>SOS:</strong> <span id="dado-sos-status">Nenhum</span></div>
       <div class="linha-dado"><strong>Quem:</strong> <span id="dado-apelido">--</span></div>
       <div class="linha-dado"><strong>Proteção:</strong> <span id="dado-protecao">Ativa automaticamente</span></div>
       <div class="linha-dado"><strong>Rua / Local:</strong> <span id="dado-local">Buscando rua...</span></div>
@@ -552,16 +539,6 @@ input[type="tel"] {
     <div class="caixa">
       <h2>Pontos Salvos (<span id="qtd-pontos">0</span>)</h2>
       <div id="lista-pontos"></div>
-    </div>
-  </div>
-
-  <div id="aba-historico" class="aba">
-    <div class="caixa">
-      <div class="caixa-topo-linha">
-        <h2>Histórico de Deslocamentos</h2>
-        <button type="button" class="btn-remover" style="margin-left:0;" onclick="limparHistorico()">Limpar Histórico</button>
-      </div>
-      <div id="lista-historico-aba"></div>
     </div>
   </div>
 
@@ -632,14 +609,11 @@ var firebaseConfig = {
 var db = null;
 var firebaseAtivo = false;
 var refGrupoMembros = null;
-var refGrupoTrajetos = null;
 var refGrupoPontos = null;
 var refGrupoSOS = null;
 var membrosNuvem = [];
-var trajetosNuvem = [];
 var pontosNuvem = [];
 var alertaSOSAtual = null;
-var sosDispensadoChave = '';
 
 var mapa = null;
 var camadaMarcadores = null;
@@ -651,16 +625,13 @@ var centralizouInicial = false;
 
 var perfilMemoria = null;
 var pessoasMemoria = [];
-var trajetosMemoria = [];
 var pontosMemoria = [];
 
 var fotoCadastroTemp = '';
 var fotoEdicaoTemp = '';
-var idTrajetoAtivoNuvem = null;
 var pontoSelecionado = null;
 var cacheRuas = {};
 var ultimaConsultaRua = 0;
-var ultimoPontoRegistrado = null;
 
 var params = new URLSearchParams(window.location.search);
 var grupoDaUrl = params.get('grupo');
@@ -748,20 +719,6 @@ function textoRuaSeguro(texto, fallbackEndereco) {
   var endLimpo = (fallbackEndereco || '').trim();
   if (endLimpo && !parecerCoordenadas(endLimpo)) return endLimpo;
   return 'Rua não informada';
-}
-
-function distanciaMetros(lat1, lng1, lat2, lng2) {
-  if (typeof lat1 !== 'number' || typeof lng1 !== 'number' || typeof lat2 !== 'number' || typeof lng2 !== 'number') {
-    return 999999;
-  }
-  var R = 6371000;
-  var dLat = (lat2 - lat1) * Math.PI / 180;
-  var dLng = (lng2 - lng1) * Math.PI / 180;
-  var a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-    Math.sin(dLng / 2) * Math.sin(dLng / 2);
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
 function renderAvatarHtml(foto, rotulo) {
@@ -911,21 +868,6 @@ function salvarPessoasLocais(lista) {
   }
 }
 
-function getTrajetosLocais() {
-  try {
-    var d = localStorage.getItem('g32_trajetos');
-    if (d) trajetosMemoria = JSON.parse(d);
-  } catch (e) {}
-  return trajetosMemoria;
-}
-
-function salvarTrajetosLocais(lista) {
-  trajetosMemoria = lista;
-  try {
-    localStorage.setItem('g32_trajetos', JSON.stringify(trajetosMemoria));
-  } catch (e) {}
-}
-
 function getPontosLocais() {
   try {
     var d = localStorage.getItem('g32_pontos');
@@ -939,79 +881,55 @@ function salvarPontosLocais(lista) {
   try { localStorage.setItem('g32_pontos', JSON.stringify(lista)); } catch (e) {}
 }
 
-function chaveAlertaSOS(alerta) {
-  if (!alerta) return '';
-  return (alerta.quem || '') + '|' + (alerta.hora || '') + '|' + (alerta.local || '');
+function getAlertaSOSLocal() {
+  try {
+    var d = localStorage.getItem('g32_sos_ativo');
+    if (d) return JSON.parse(d);
+  } catch (e) {}
+  return null;
+}
+
+function salvarAlertaSOSLocal(alerta) {
+  try {
+    if (alerta) localStorage.setItem('g32_sos_ativo', JSON.stringify(alerta));
+    else localStorage.removeItem('g32_sos_ativo');
+  } catch (e) {}
 }
 
 function renderizarAlertaSOSNaFrente() {
   try {
     var box = document.getElementById('alerta-sos-frente');
     var quemEl = document.getElementById('sos-quem');
-    var localEl = document.getElementById('sos-local');
-    var horaEl = document.getElementById('sos-hora');
     var resumoEl = document.getElementById('dado-sos-status');
 
-    var alerta = alertaSOSAtual;
-    if (!alerta) {
-      var lista = firebaseAtivo ? trajetosNuvem : getTrajetosLocais();
-      for (var i = (lista || []).length - 1; i >= 0; i--) {
-        if (lista[i] && lista[i].tipo === 'SOS') {
-          alerta = {
-            quem: lista[i].apelido || 'Membro',
-            local: textoRuaSeguro(lista[i].saidaLocal || lista[i].chegadaLocal, ''),
-            hora: lista[i].saidaHora || lista[i].chegadaHora || ''
-          };
-          break;
-        }
-      }
-    }
-
-    if (!alerta) {
+    var alerta = alertaSOSAtual || getAlertaSOSLocal();
+    if (!alerta || !alerta.quem) {
       if (box) box.classList.remove('ativo');
-      if (resumoEl) resumoEl.textContent = 'Nenhum alerta ativo';
+      if (resumoEl) resumoEl.textContent = 'Nenhum';
       return;
     }
 
-    var resumoTexto = alerta.quem + ' em ' + alerta.local + (alerta.hora ? ' (' + alerta.hora + ')' : '');
-    if (resumoEl) resumoEl.textContent = resumoTexto;
-
-    var chaveAtual = chaveAlertaSOS(alerta);
-    if (!box) return;
-
-    if (sosDispensadoChave && sosDispensadoChave === chaveAtual) {
-      box.classList.remove('ativo');
-      return;
-    }
-
-    if (quemEl) quemEl.textContent = alerta.quem || 'Membro';
-    if (localEl) localEl.textContent = alerta.local || 'Rua não informada';
-    if (horaEl) horaEl.textContent = alerta.hora || '--';
-    box.classList.add('ativo');
+    if (quemEl) quemEl.textContent = alerta.quem;
+    if (resumoEl) resumoEl.textContent = alerta.quem + ' solicitou';
+    if (box) box.classList.add('ativo');
   } catch (e) {}
 }
 
-function dispensarAlertaSOS() {
+function limparAlertaSOS() {
   try {
-    var alerta = alertaSOSAtual;
-    if (!alerta) {
-      var lista = firebaseAtivo ? trajetosNuvem : getTrajetosLocais();
-      for (var i = (lista || []).length - 1; i >= 0; i--) {
-        if (lista[i] && lista[i].tipo === 'SOS') {
-          alerta = {
-            quem: lista[i].apelido || 'Membro',
-            local: textoRuaSeguro(lista[i].saidaLocal || lista[i].chegadaLocal, ''),
-            hora: lista[i].saidaHora || lista[i].chegadaHora || ''
-          };
-          break;
-        }
-      }
-    }
-    if (alerta) {
-      sosDispensadoChave = chaveAlertaSOS(alerta);
-    }
+    alertaSOSAtual = null;
+    salvarAlertaSOSLocal(null);
     var box = document.getElementById('alerta-sos-frente');
     if (box) box.classList.remove('ativo');
+    var resumoEl = document.getElementById('dado-sos-status');
+    if (resumoEl) resumoEl.textContent = 'Nenhum';
+
+    var perfil = getPerfil();
+    var grupoAlvo = (perfil && perfil.grupo) ? perfil.grupo : (grupoDaUrl || 'Família');
+    if (firebaseAtivo && db) {
+      try { db.ref('grupos/' + chaveLimpa(grupoAlvo) + '/sosAtivo').remove(); } catch (e) {}
+    }
+    mostrarAviso('SOS fechado.');
   } catch (e) {}
 }
 
@@ -1098,31 +1016,18 @@ function conectarListenersGrupo(nomeGrupo) {
   if (!firebaseAtivo || !db) return;
   try {
     if (refGrupoMembros) refGrupoMembros.off();
-    if (refGrupoTrajetos) refGrupoTrajetos.off();
     if (refGrupoPontos) refGrupoPontos.off();
     if (refGrupoSOS) refGrupoSOS.off();
 
     var gKey = chaveLimpa(nomeGrupo);
     refGrupoMembros = db.ref('grupos/' + gKey + '/membros');
-    refGrupoTrajetos = db.ref('grupos/' + gKey + '/trajetos');
     refGrupoPontos = db.ref('grupos/' + gKey + '/pontos');
-    refGrupoSOS = db.ref('grupos/' + gKey + '/sosUltimo');
+    refGrupoSOS = db.ref('grupos/' + gKey + '/sosAtivo');
 
     refGrupoMembros.on('value', function(snap) {
       var val = snap.val() || {};
       membrosNuvem = deduplicarPessoas(Object.keys(val).map(function(k) { return val[k]; }));
       renderizarPessoas();
-    });
-
-    refGrupoTrajetos.limitToLast(25).on('value', function(snap) {
-      var val = snap.val() || {};
-      trajetosNuvem = Object.keys(val).map(function(k) {
-        var item = val[k];
-        item._id = k;
-        return item;
-      });
-      renderizarTrajetos();
-      renderizarAlertaSOSNaFrente();
     });
 
     refGrupoPontos.on('value', function(snap) {
@@ -1139,8 +1044,10 @@ function conectarListenersGrupo(nomeGrupo) {
       var val = snap.val();
       if (val && val.quem) {
         alertaSOSAtual = val;
+        salvarAlertaSOSLocal(val);
       } else {
         alertaSOSAtual = null;
+        salvarAlertaSOSLocal(null);
       }
       renderizarAlertaSOSNaFrente();
     });
@@ -1367,147 +1274,7 @@ function renderizarPessoas() {
   } catch (e) {}
 }
 
-function montarCardTrajeto(t) {
-  var cor = t.tipo === 'SOS' ? '#C62828' : '#0A2342';
-  var titulo = t.tipo === 'SOS' ? 'SOS — ' + t.apelido : t.apelido + ' • ' + t.grupo;
-  var saidaLimpa = textoRuaSeguro(t.saidaLocal, '');
-  var chegadaLimpa = textoRuaSeguro(t.chegadaLocal, saidaLimpa);
-  return '<div class="card-pessoa">' +
-    renderAvatarHtml(t.foto, t.apelido) +
-    '<div style="flex:1;">' +
-      '<div style="font-weight:bold;color:' + cor + ';font-size:17px;">' + titulo + '</div>' +
-      '<div style="font-size:15px;margin-top:4px;"><strong>Saída:</strong> ' + saidaLimpa + ' (' + t.saidaHora + ')</div>' +
-      '<div style="font-size:15px;margin-top:2px;"><strong>Atual:</strong> ' + chegadaLimpa + ' (' + t.chegadaHora + ')</div>' +
-    '</div>' +
-  '</div>';
-}
-
-function renderizarTrajetos() {
-  try {
-    var trajetos = firebaseAtivo ? trajetosNuvem : getTrajetosLocais();
-    var elAba = document.getElementById('lista-historico-aba');
-    if (!elAba) return;
-    if (!trajetos || trajetos.length === 0) {
-      elAba.innerHTML = '<div style="color:#4A607A;">Nenhum deslocamento registrado ainda.</div>';
-    } else {
-      elAba.innerHTML = trajetos.slice().reverse().map(montarCardTrajeto).join('');
-    }
-  } catch (e) {}
-}
-
-function limparHistorico() {
-  try {
-    var perfil = getPerfil();
-    var grupoAlvo = (perfil && perfil.grupo) ? perfil.grupo : (grupoDaUrl || 'Família');
-    idTrajetoAtivoNuvem = null;
-    ultimoPontoRegistrado = null;
-    alertaSOSAtual = null;
-    sosDispensadoChave = '';
-    trajetosNuvem = [];
-    salvarTrajetosLocais([]);
-
-    if (firebaseAtivo && db) {
-      try { db.ref('grupos/' + chaveLimpa(grupoAlvo) + '/trajetos').remove(); } catch (e) {}
-      try { db.ref('grupos/' + chaveLimpa(grupoAlvo) + '/sosUltimo').remove(); } catch (e2) {}
-    }
-
-    renderizarTrajetos();
-    renderizarAlertaSOSNaFrente();
-    mostrarAviso('Histórico limpo!');
-  } catch (e) {}
-}
-
-function registrarAlertaSOS(perfil, ruaSegura, hora) {
-  var curto = rotuloCurto(perfil) || 'Membro';
-  var alerta = {
-    quem: curto,
-    grupo: perfil.grupo,
-    local: ruaSegura,
-    hora: hora
-  };
-  alertaSOSAtual = alerta;
-  sosDispensadoChave = '';
-  renderizarAlertaSOSNaFrente();
-
-  if (firebaseAtivo && db) {
-    try {
-      db.ref('grupos/' + chaveLimpa(perfil.grupo) + '/sosUltimo').set(alerta);
-    } catch (e) {}
-  }
-}
-
-function atualizarResumoSaidaChegada(perfil, localTexto, tipoEvento, lat, lng) {
-  if (!perfil) return;
-  try {
-    var curto = rotuloCurto(perfil) || 'Membro';
-    var hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    var ruaSegura = textoRuaSeguro(localTexto, perfil.endereco || '');
-
-    if (tipoEvento !== 'SOS') {
-      if (typeof lat === 'number' && typeof lng === 'number') {
-        if (!ultimoPontoRegistrado) {
-          ultimoPontoRegistrado = { lat: lat, lng: lng, rua: ruaSegura };
-        } else {
-          var dist = distanciaMetros(ultimoPontoRegistrado.lat, ultimoPontoRegistrado.lng, lat, lng);
-          var mesmaRua = ultimoPontoRegistrado.rua && ruaSegura && (ultimoPontoRegistrado.rua === ruaSegura);
-          if (dist < 25 && mesmaRua) {
-            return;
-          }
-          ultimoPontoRegistrado = { lat: lat, lng: lng, rua: ruaSegura };
-        }
-      }
-    }
-
-    if (firebaseAtivo && db) {
-      try {
-        var refBase = db.ref('grupos/' + chaveLimpa(perfil.grupo) + '/trajetos');
-        if (tipoEvento === 'SOS') {
-          refBase.push({ tipo: 'SOS', apelido: curto, grupo: perfil.grupo, foto: perfil.foto || '', saidaLocal: ruaSegura, saidaHora: hora, chegadaLocal: ruaSegura, chegadaHora: hora });
-          registrarAlertaSOS(perfil, ruaSegura, hora);
-          return;
-        }
-        if (!idTrajetoAtivoNuvem || tipoEvento === 'INICIO') {
-          var novoRef = refBase.push();
-          idTrajetoAtivoNuvem = novoRef.key;
-          novoRef.set({ tipo: 'PERCURSO', apelido: curto, grupo: perfil.grupo, foto: perfil.foto || '', saidaLocal: ruaSegura, saidaHora: hora, chegadaLocal: ruaSegura, chegadaHora: hora });
-        } else {
-          refBase.child(idTrajetoAtivoNuvem).update({ apelido: curto, foto: perfil.foto || '', chegadaLocal: ruaSegura, chegadaHora: hora });
-        }
-        return;
-      } catch (e) {}
-    }
-
-    var trajetos = getTrajetosLocais();
-    if (tipoEvento === 'SOS') {
-      trajetos.push({ tipo: 'SOS', apelido: curto, grupo: perfil.grupo, foto: perfil.foto || '', saidaLocal: ruaSegura, saidaHora: hora, chegadaLocal: ruaSegura, chegadaHora: hora, ativo: false });
-      salvarTrajetosLocais(trajetos);
-      renderizarTrajetos();
-      registrarAlertaSOS(perfil, ruaSegura, hora);
-      return;
-    }
-
-    var idxAtivo = -1;
-    for (var i = trajetos.length - 1; i >= 0; i--) {
-      if (trajetos[i].ativo && chaveLimpa(trajetos[i].grupo) === chaveLimpa(perfil.grupo)) {
-        idxAtivo = i;
-        break;
-      }
-    }
-    if (idxAtivo === -1 || tipoEvento === 'INICIO') {
-      if (idxAtivo !== -1) trajetos[idxAtivo].ativo = false;
-      trajetos.push({ tipo: 'PERCURSO', apelido: curto, grupo: perfil.grupo, foto: perfil.foto || '', saidaLocal: ruaSegura, saidaHora: hora, chegadaLocal: ruaSegura, chegadaHora: hora, ativo: true });
-    } else {
-      trajetos[idxAtivo].apelido = curto;
-      trajetos[idxAtivo].foto = perfil.foto || trajetos[idxAtivo].foto || '';
-      trajetos[idxAtivo].chegadaLocal = ruaSegura;
-      trajetos[idxAtivo].chegadaHora = hora;
-    }
-    salvarTrajetosLocais(trajetos);
-    renderizarTrajetos();
-  } catch (e) {}
-}
-
-function atualizarPosicaoNaTela(perfil, lat, lng, nomeRua, tipoEvento) {
+function atualizarPosicaoNaTela(perfil, lat, lng, nomeRua) {
   try {
     var localFinal = textoRuaSeguro(nomeRua, perfil.endereco || '');
     var apEl = document.getElementById('dado-apelido');
@@ -1523,11 +1290,10 @@ function atualizarPosicaoNaTela(perfil, lat, lng, nomeRua, tipoEvento) {
       mapa.setView([lat, lng], 16);
       centralizouInicial = true;
     }
-    if (tipoEvento) atualizarResumoSaidaChegada(perfil, localFinal, tipoEvento, lat, lng);
   } catch (e) {}
 }
 
-function processarCoordenadaGPS(pos, registrarTrajeto) {
+function processarCoordenadaGPS(pos) {
   try {
     var pAtual = getPerfil();
     if (!pAtual || !monitorando) return;
@@ -1535,11 +1301,11 @@ function processarCoordenadaGPS(pos, registrarTrajeto) {
     var lng = pos.coords.longitude;
     var fallback = textoRuaSeguro(pAtual.endereco, '');
 
-    atualizarPosicaoNaTela(pAtual, lat, lng, fallback, registrarTrajeto);
+    atualizarPosicaoNaTela(pAtual, lat, lng, fallback);
     buscarNomeRua(lat, lng, fallback, function(nomeRua) {
       var pRecente = getPerfil();
       if (!pRecente || !monitorando) return;
-      atualizarPosicaoNaTela(pRecente, lat, lng, nomeRua, null);
+      atualizarPosicaoNaTela(pRecente, lat, lng, nomeRua);
     });
   } catch (e) {}
 }
@@ -1554,11 +1320,11 @@ function iniciarProtecaoAutomatica() {
     atualizarEstadoProtecaoNaTela();
 
     navigator.geolocation.getCurrentPosition(function(pos) {
-      processarCoordenadaGPS(pos, 'INICIO');
+      processarCoordenadaGPS(pos);
     }, function() {}, { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 });
 
     watchId = navigator.geolocation.watchPosition(function(pos) {
-      processarCoordenadaGPS(pos, 'MOVIMENTO');
+      processarCoordenadaGPS(pos);
     }, function() {}, { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 });
   } catch (e) {}
 }
@@ -1597,7 +1363,6 @@ function atualizarTela() {
     conectarListenersGrupo(p.grupo);
     renderizarPessoas();
     renderizarPontos();
-    renderizarTrajetos();
     renderizarAlertaSOSNaFrente();
   } catch (e) {}
 }
@@ -1658,8 +1423,6 @@ function abrirAba(idAba) {
     iniciarMapa();
   } else if (idAba === 'aba-ponto') {
     renderizarPontos();
-  } else if (idAba === 'aba-historico') {
-    renderizarTrajetos();
   } else if (idAba === 'aba-grupos') {
     atualizarEstadoProtecaoNaTela();
   }
@@ -1776,10 +1539,8 @@ function salvarGrupo() {
     mostrarAviso('Digite o nome do grupo.');
     return;
   }
-  idTrajetoAtivoNuvem = null;
-  ultimoPontoRegistrado = null;
   alertaSOSAtual = null;
-  sosDispensadoChave = '';
+  salvarAlertaSOSLocal(null);
   p.grupo = g;
   salvarPerfilLocal(p);
   irParaMapa();
@@ -1842,11 +1603,20 @@ function enviarSOS() {
   try {
     var p = getPerfil();
     if (!p) return;
-    var localEl = document.getElementById('dado-local');
-    var localAtual = localEl ? localEl.textContent : '';
-    var localFinal = textoRuaSeguro(localAtual, p.endereco || '');
-    atualizarResumoSaidaChegada(p, localFinal, 'SOS', null, null);
-    mostrarAviso('SOS enviado para o grupo ' + p.grupo + '!');
+    var quem = rotuloCurto(p) || 'Membro';
+    var alerta = {
+      quem: quem,
+      grupo: p.grupo,
+      hora: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+    };
+    alertaSOSAtual = alerta;
+    salvarAlertaSOSLocal(alerta);
+    renderizarAlertaSOSNaFrente();
+
+    if (firebaseAtivo && db) {
+      try { db.ref('grupos/' + chaveLimpa(p.grupo) + '/sosAtivo').set(alerta); } catch (e) {}
+    }
+    mostrarAviso('SOS: ' + quem + ' solicitou');
   } catch (e) {}
 }
 
