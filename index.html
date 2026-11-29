@@ -230,14 +230,10 @@ header {
   font-size: 16px;
   font-weight: bold;
   cursor: pointer;
-  display: inline-block;
 }
 
-.input-arquivo-galeria {
-  position: fixed;
-  top: -100px;
-  left: -100px;
-  opacity: 0;
+.input-arquivo-oculto {
+  display: none;
 }
 
 label {
@@ -372,22 +368,22 @@ nav.barra-inferior {
 
       <label>Foto da Galeria</label>
       <div class="foto-seletor-linha">
-        <div id="cad-foto-preview" class="avatar-lista">JR</div>
-        <label for="cad-foto" class="btn-galeria" style="margin:0;">Escolher da Galeria</label>
-        <input type="file" id="cad-foto" class="input-arquivo-galeria" accept="image/*" onchange="processarFoto(this, 'cad')">
+        <div id="cad-foto-preview" class="avatar-lista">+</div>
+        <button type="button" class="btn-galeria" onclick="abrirGaleria('cad')">Escolher da Galeria</button>
+        <input type="file" id="cad-foto" class="input-arquivo-oculto" accept="image/*" onchange="processarFoto(this, 'cad')">
       </div>
 
       <label for="cad-apelido">Apelido no Mapa / Histórico</label>
-      <input type="text" id="cad-apelido" placeholder="Ex: Junior">
+      <input type="text" id="cad-apelido" value="" placeholder="Ex: Isabela">
 
       <label for="cad-nome">Nome Completo</label>
-      <input type="text" id="cad-nome" placeholder="Seu nome completo">
+      <input type="text" id="cad-nome" value="" placeholder="Seu nome completo">
 
       <label for="cad-endereco">Endereço</label>
-      <input type="text" id="cad-endereco" placeholder="Rua, número e bairro">
+      <input type="text" id="cad-endereco" value="" placeholder="Rua, número e bairro">
 
       <label for="cad-email">E-mail</label>
-      <input type="email" id="cad-email" placeholder="seu@email.com">
+      <input type="email" id="cad-email" value="" placeholder="seu@email.com">
 
       <label for="cad-grupo">Grupo</label>
       <div class="chips">
@@ -463,9 +459,9 @@ nav.barra-inferior {
 
       <label>Foto da Galeria</label>
       <div class="foto-seletor-linha">
-        <div id="ed-foto-preview" class="avatar-lista">JR</div>
-        <label for="ed-foto" class="btn-galeria" style="margin:0;">Escolher da Galeria</label>
-        <input type="file" id="ed-foto" class="input-arquivo-galeria" accept="image/*" onchange="processarFoto(this, 'ed')">
+        <div id="ed-foto-preview" class="avatar-lista">+</div>
+        <button type="button" class="btn-galeria" onclick="abrirGaleria('ed')">Escolher da Galeria</button>
+        <input type="file" id="ed-foto" class="input-arquivo-oculto" accept="image/*" onchange="processarFoto(this, 'ed')">
       </div>
 
       <label for="ed-apelido">Apelido no Mapa / Histórico</label>
@@ -526,6 +522,7 @@ var idTrajetoAtivoNuvem = null;
 
 var params = new URLSearchParams(window.location.search);
 var grupoDaUrl = params.get('grupo');
+var ehConviteLimpo = !!(grupoDaUrl && grupoDaUrl.trim());
 
 function mostrarAviso(msg) {
   var el = document.getElementById('aviso');
@@ -546,14 +543,14 @@ function chaveUnicaMembro(p) {
 }
 
 function rotuloCurto(perfil) {
-  if (!perfil) return 'JR';
+  if (!perfil) return '';
   if (perfil.apelido && perfil.apelido.trim()) return perfil.apelido.trim();
   if (perfil.nome && perfil.nome.trim()) return perfil.nome.trim().split(/\s+/)[0];
-  return 'JR';
+  return '';
 }
 
 function iniciaisCurto(texto) {
-  if (!texto) return 'JR';
+  if (!texto) return '+';
   var limpo = texto.trim();
   if (limpo.length <= 2) return limpo.toUpperCase();
   var partes = limpo.split(/\s+/);
@@ -578,6 +575,14 @@ function atualizarPreviaFoto(alvo, foto, rotulo) {
   }
 }
 
+function abrirGaleria(alvo) {
+  var inputId = alvo === 'cad' ? 'cad-foto' : 'ed-foto';
+  var inp = document.getElementById(inputId);
+  if (!inp) return;
+  inp.value = '';
+  inp.click();
+}
+
 function processarFoto(inputEl, alvo) {
   var arquivo = inputEl.files && inputEl.files[0];
   if (!arquivo) return;
@@ -597,16 +602,31 @@ function processarFoto(inputEl, alvo) {
       var fotoReduzida = canvas.toDataURL('image/jpeg', 0.72);
       if (alvo === 'cad') {
         fotoCadastroTemp = fotoReduzida;
-        atualizarPreviaFoto('cad', fotoReduzida, document.getElementById('cad-apelido').value || document.getElementById('cad-nome').value || 'JR');
+        atualizarPreviaFoto('cad', fotoReduzida, document.getElementById('cad-apelido').value || document.getElementById('cad-nome').value || '');
       } else {
         fotoEdicaoTemp = fotoReduzida;
-        atualizarPreviaFoto('ed', fotoReduzida, document.getElementById('ed-apelido').value || document.getElementById('ed-nome').value || 'JR');
+        atualizarPreviaFoto('ed', fotoReduzida, document.getElementById('ed-apelido').value || document.getElementById('ed-nome').value || '');
       }
-      mostrarAviso('Foto carregada!');
+      mostrarAviso('Foto da galeria selecionada!');
     };
     img.src = evento.target.result;
   };
   leitor.readAsDataURL(arquivo);
+}
+
+function limparFormularioCadastroEmBranco(grupoNome) {
+  fotoCadastroTemp = '';
+  var ap = document.getElementById('cad-apelido');
+  var no = document.getElementById('cad-nome');
+  var en = document.getElementById('cad-endereco');
+  var em = document.getElementById('cad-email');
+  var gr = document.getElementById('cad-grupo');
+  if (ap) ap.value = '';
+  if (no) no.value = '';
+  if (en) en.value = '';
+  if (em) em.value = '';
+  if (gr) gr.value = grupoNome || 'Família';
+  atualizarPreviaFoto('cad', '', '');
 }
 
 function getPerfil() {
@@ -690,11 +710,7 @@ function conectarListenersGrupo(nomeGrupo) {
 
 function iniciarMapa() {
   var boxMapa = document.getElementById('mapa');
-  if (!boxMapa) return;
-  if (typeof L === 'undefined') {
-    boxMapa.innerHTML = '<div style="padding:20px;color:#0A2342;">Mapa em modo local. Toque em Iniciar Proteção para registrar sua posição.</div>';
-    return;
-  }
+  if (!boxMapa || typeof L === 'undefined') return;
   try {
     if (!mapa) {
       mapa = L.map('mapa').setView([-32.1833, -52.1667], 15);
@@ -724,7 +740,7 @@ function iniciarMapa() {
 }
 
 function criarIconePessoa(p) {
-  var curto = rotuloCurto(p);
+  var curto = rotuloCurto(p) || 'Membro';
   var miolo = p.foto
     ? '<img src="' + p.foto + '" alt="' + curto + '" class="pino-foto">'
     : '<div class="pino-foto">' + iniciaisCurto(curto) + '</div>';
@@ -739,10 +755,11 @@ function criarIconePessoa(p) {
 
 function renderizarPessoas() {
   var perfil = getPerfil();
-  if (!perfil) return;
+  var grupoAlvo = (perfil && perfil.grupo) ? perfil.grupo : (grupoDaUrl || 'Família');
+
   var base = firebaseAtivo
     ? membrosNuvem
-    : getPessoasLocais().filter(function(p) { return chaveLimpa(p.grupo) === chaveLimpa(perfil.grupo); });
+    : getPessoasLocais().filter(function(p) { return chaveLimpa(p.grupo) === chaveLimpa(grupoAlvo); });
   var todas = deduplicarPessoas(base);
 
   var qtdEl = document.getElementById('qtd-pessoas');
@@ -754,15 +771,15 @@ function renderizarPessoas() {
   if (camadaMarcadores) camadaMarcadores.clearLayers();
 
   todas.forEach(function(p) {
-    var curto = rotuloCurto(p);
+    var curto = rotuloCurto(p) || 'Membro';
     var item = document.createElement('div');
     item.className = 'card-pessoa';
     item.innerHTML =
       renderAvatarHtml(p.foto, curto) +
       '<div>' +
-      '<div style="font-weight:bold;color:#0A2342;font-size:18px;">' + curto + ' • Grupo ' + (p.grupo || perfil.grupo) + '</div>' +
-      '<div style="font-size:15px;color:#4A607A;">Local: ' + (p.localAtual || p.endereco) + '</div>' +
-      '<div style="font-size:14px;color:#4A607A;">' + p.email + '</div>' +
+      '<div style="font-weight:bold;color:#0A2342;font-size:18px;">' + curto + ' • Grupo ' + (p.grupo || grupoAlvo) + '</div>' +
+      '<div style="font-size:15px;color:#4A607A;">Local: ' + (p.localAtual || p.endereco || '--') + '</div>' +
+      '<div style="font-size:14px;color:#4A607A;">' + (p.email || '') + '</div>' +
       '</div>';
     lista.appendChild(item);
 
@@ -807,7 +824,7 @@ function renderizarTrajetos() {
 
 function atualizarResumoSaidaChegada(perfil, localTexto, tipoEvento) {
   if (!perfil) return;
-  var curto = rotuloCurto(perfil);
+  var curto = rotuloCurto(perfil) || 'Membro';
   var hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
   if (firebaseAtivo && db) {
@@ -926,7 +943,7 @@ function gravarPessoa(p, lat, lng, localAtual) {
     endereco: p.endereco,
     email: p.email,
     grupo: p.grupo,
-    foto: p.foto || (idx >= 0 ? lista[idx].foto : ''),
+    foto: p.foto || '',
     localAtual: localAtual || (idx >= 0 ? lista[idx].localAtual : p.endereco),
     lat: lat || (idx >= 0 ? lista[idx].lat : -32.1833),
     lng: lng || (idx >= 0 ? lista[idx].lng : -52.1667)
@@ -985,12 +1002,12 @@ function concluirCadastro() {
       return;
     }
 
-    var apelidoFinal = apelido || nome.split(/\s+/)[0] || 'JR';
+    var apelidoFinal = apelido || nome.split(/\s+/)[0] || 'Membro';
     var perfil = { apelido: apelidoFinal, nome: nome, endereco: endereco, email: email, grupo: grupo, foto: fotoCadastroTemp };
     salvarPerfilLocal(perfil);
     gravarPessoa(perfil);
     atualizarTela();
-    mostrarAviso('Salvo como "' + apelidoFinal + '"!');
+    mostrarAviso('Salvo como "' + apelidoFinal + '" no grupo ' + grupo + '!');
   } catch (e) {}
   irParaMapa();
 }
@@ -1008,7 +1025,7 @@ function salvarEdicaoCadastro() {
       return;
     }
 
-    var apelidoFinal = apelido || nome.split(/\s+/)[0] || 'JR';
+    var apelidoFinal = apelido || nome.split(/\s+/)[0] || 'Membro';
     var novo = { apelido: apelidoFinal, nome: nome, endereco: endereco, email: email, grupo: atual.grupo, foto: fotoEdicaoTemp || atual.foto || '' };
     salvarPerfilLocal(novo);
     gravarPessoa(novo);
@@ -1047,10 +1064,10 @@ function salvarGrupo() {
 
 function copiarLink() {
   var p = getPerfil();
-  var g = p ? p.grupo : 'Família';
+  var g = p ? p.grupo : (grupoDaUrl || 'Família');
   var url = window.location.origin + window.location.pathname + '?grupo=' + encodeURIComponent(g);
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(url).then(function() { mostrarAviso('Link copiado!'); }).catch(function() { mostrarAviso(url); });
+    navigator.clipboard.writeText(url).then(function() { mostrarAviso('Link do grupo "' + g + '" copiado!'); }).catch(function() { mostrarAviso(url); });
   } else {
     mostrarAviso(url);
   }
@@ -1108,19 +1125,20 @@ function enviarSOS() {
 (function iniciarApp() {
   try {
     var perfil = getPerfil();
-    if (!perfil) {
-      if (grupoDaUrl) {
-        var cg = document.getElementById('cad-grupo');
-        if (cg) cg.value = grupoDaUrl;
+    var conviteTexto = document.getElementById('texto-convite');
+
+    if (ehConviteLimpo && (!perfil || chaveLimpa(perfil.grupo) !== chaveLimpa(grupoDaUrl))) {
+      limparFormularioCadastroEmBranco(grupoDaUrl);
+      if (conviteTexto) {
+        conviteTexto.textContent = 'Convite para o grupo "' + grupoDaUrl + '". Preencha seus dados e escolha sua foto da galeria.';
       }
       abrirAba('aba-cadastro', document.getElementById('nav-grupos'));
-      setTimeout(function() { iniciarFirebaseSeguro(grupoDaUrl || 'Família'); }, 150);
+      setTimeout(function() { iniciarFirebaseSeguro(grupoDaUrl); }, 150);
+    } else if (!perfil) {
+      limparFormularioCadastroEmBranco('Família');
+      abrirAba('aba-cadastro', document.getElementById('nav-grupos'));
+      setTimeout(function() { iniciarFirebaseSeguro('Família'); }, 150);
     } else {
-      if (grupoDaUrl && perfil.grupo !== grupoDaUrl) {
-        perfil.grupo = grupoDaUrl;
-        salvarPerfilLocal(perfil);
-        gravarPessoa(perfil);
-      }
       abrirAba('aba-mapa', document.getElementById('nav-mapa'));
       atualizarTela();
       setTimeout(function() { iniciarFirebaseSeguro(perfil.grupo); }, 150);
