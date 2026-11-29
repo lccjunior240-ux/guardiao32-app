@@ -8,67 +8,89 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 * { box-sizing: border-box; }
 html, body {
   margin: 0;
   padding: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: #181C24;
+  min-height: 100%;
+  background: #141820;
   color: #111827;
   font-family: 'Roboto', 'Inter', Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+.app-container {
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 14px 14px 36px 14px;
+}
+
+.topo-app {
+  background: #1E2430;
+  color: #F9FAFB;
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+.topo-linha-1 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.titulo-app {
+  font-size: 20px;
+  font-weight: 700;
   letter-spacing: -0.01em;
 }
-
-#tela-mapa-principal {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
+.sub-app {
+  font-size: 12px;
+  color: #CBD5E1;
+  margin-top: 2px;
 }
-
-#mapa {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 1;
-  background: #2A313C;
+.acoes-topo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
-
-#mapa.mapa-diurno .leaflet-tile-pane {
-  filter: none;
+.btn-topo {
+  background: #2D3648;
+  color: #FFFFFF;
+  border: 1px solid #475569;
+  border-radius: 10px;
+  padding: 8px 11px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
 }
-
-#mapa.mapa-noturno .leaflet-tile-pane {
-  filter: invert(0.92) hue-rotate(180deg) brightness(0.84) contrast(1.16) saturate(0.85);
+.btn-topo:active { transform: scale(0.97); }
+.btn-sos {
+  background: #E53935;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 13px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 #alerta-sos-frente {
   display: none;
-  position: fixed;
-  top: 74px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: calc(100% - 28px);
-  max-width: 440px;
   background: #C62828;
   color: #FFFFFF;
   border: 2px solid #FFFFFF;
   border-radius: 14px;
   padding: 10px 14px;
-  z-index: 2600;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  margin-bottom: 12px;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
 }
 #alerta-sos-frente.ativo { display: flex; }
-.sos-banner-texto { font-size: 15px; font-weight: 700; }
+.sos-banner-texto { font-size: 14px; font-weight: 700; }
 .btn-fechar-sos {
   background: #FFFFFF;
   color: #C62828;
@@ -76,509 +98,124 @@ html, body {
   border-radius: 8px;
   width: 28px;
   height: 28px;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   cursor: pointer;
   flex-shrink: 0;
 }
 
-.btn-circulo {
-  position: fixed;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
+.barra-acoes-rapidas {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.btn-rapido {
   background: #ECEFF2;
-  color: #1F2937;
+  color: #111827;
   border: none;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 19px;
-  font-weight: 700;
-  font-family: 'Roboto', 'Inter', Arial, sans-serif;
-  cursor: pointer;
-  z-index: 1200;
-}
-.btn-circulo:active { transform: scale(0.95); }
-
-.btn-menu-flutuante { top: 14px; left: 14px; }
-.btn-link-grupo-flutuante { top: 72px; left: 14px; }
-.btn-sos-flutuante {
-  top: 130px;
-  left: 14px;
-  background: #E53935;
-  color: #FFFFFF;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-.btn-topo-centro {
-  top: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-}
-.btn-topo-centro:active { transform: translateX(-50%) scale(0.95); }
-.btn-link-app-flutuante { top: 14px; right: 14px; }
-.btn-ponto-flutuante { top: 72px; right: 14px; }
-.btn-camadas-flutuante { bottom: 356px; right: 14px; }
-
-.menu-suspenso {
-  display: none;
-  position: fixed;
-  top: 68px;
-  left: 14px;
-  background: #FFFFFF;
-  border: 2px solid #1F2937;
-  border-radius: 14px;
-  padding: 8px;
-  z-index: 2500;
-  width: 230px;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
-}
-.menu-suspenso.aberto { display: block; }
-.item-menu {
-  width: 100%;
-  text-align: left;
-  background: #F3F4F6;
-  color: #111827;
-  border: 1px solid #D1D5DB;
-  border-radius: 10px;
-  padding: 10px 12px;
-  font-size: 15px;
-  font-weight: 500;
-  cursor: pointer;
-  margin-bottom: 6px;
-}
-.item-menu:last-child { margin-bottom: 0; }
-
-.barra-local-mapa {
-  position: fixed;
-  left: 14px;
-  right: 14px;
-  bottom: 294px;
-  background: rgba(236, 239, 242, 0.96);
-  color: #111827;
-  border-radius: 10px;
-  padding: 9px 14px;
-  font-size: 14px;
-  font-weight: 500;
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  z-index: 1200;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
-}
-
-.painel-inferior {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 282px;
-  background: #DCE2E8;
-  border-top-left-radius: 20px;
-  border-top-right-radius: 20px;
-  padding: 14px 16px 18px 16px;
-  z-index: 1300;
-  box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.35);
-  display: flex;
-  flex-direction: column;
-}
-.painel-topo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 10px;
-}
-.titulo-painel {
-  font-size: 19px;
-  font-weight: 700;
-  color: #111827;
-}
-.sub-painel {
-  font-size: 12px;
-  color: #374151;
-  font-weight: 500;
-}
-.btn-add-pessoa {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: #FFFFFF;
-  color: #111827;
-  border: 1px solid #CBD5E1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 17px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.lista-membros-scroll {
-  overflow-y: auto;
-  flex: 1;
-  padding-right: 2px;
-}
-.linha-membro {
-  background: rgba(255, 255, 255, 0.86);
   border-radius: 12px;
-  padding: 9px 11px;
+  padding: 10px 6px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+.btn-rapido:active { transform: scale(0.97); }
+
+.card-painel {
+  background: #E5E9EE;
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.28);
+}
+.card-titulo {
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
   margin-bottom: 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+.texto-destaque {
+  font-size: 15px;
+  font-weight: 700;
+  color: #111827;
+}
+.texto-suave {
+  font-size: 13px;
+  color: #374151;
+  margin-top: 3px;
+}
+
+.card-pessoa {
+  background: #FFFFFF;
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 10px;
+  border: 1px solid #CBD5E1;
+}
+.card-pessoa:last-child { margin-bottom: 0; }
+.pessoa-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 10px;
 }
-.linha-membro-esq {
+.pessoa-esq {
   display: flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
-  cursor: pointer;
-  flex: 1;
 }
 .avatar-membro {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  object-fit: cover;
-  background: #1F2937;
-  color: #FFFFFF;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: 700;
-  flex-shrink: 0;
-}
-.nome-membro {
-  font-size: 15px;
-  font-weight: 700;
-  color: #111827;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.meta-membro {
-  font-size: 12px;
-  font-weight: 400;
-  color: #374151;
-}
-.acoes-membro {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-.btn-acao-mini {
-  background: #FFFFFF;
-  color: #111827;
-  border: 1px solid #CBD5E1;
-  border-radius: 8px;
-  padding: 5px 8px;
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  text-decoration: none;
-}
-
-.cluster-avatares {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  transform: translate(-50%, -92%);
-}
-.cluster-linha-fotos {
-  display: flex;
-  align-items: center;
-  background: #FFFFFF;
-  padding: 4px 7px;
-  border-radius: 26px;
-  border: 2px solid #111827;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-}
-.cluster-foto {
   width: 44px;
   height: 44px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid #FFFFFF;
   background: #1F2937;
   color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
-  font-weight: 700;
-  margin-left: -6px;
-}
-.cluster-foto:first-child { margin-left: 0; }
-.cluster-etiqueta {
-  margin-top: 2px;
-  background: #111827;
-  color: #FFFFFF;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 8px;
-  white-space: nowrap;
-}
-.pino-local-nome {
-  background: #FFFFFF;
-  color: #000000;
-  border: 2px solid #000000;
-  border-radius: 6px;
-  padding: 3px 8px;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-  transform: translate(-50%, -100%);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
-}
-
-.tela-interna {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: #F3F4F6;
-  z-index: 2000;
-  overflow-y: auto;
-  padding: 16px;
-}
-.tela-interna.ativa { display: block; }
-.topo-interna {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 14px;
-}
-.topo-interna h2 {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 700;
-  color: #111827;
-}
-.btn-voltar {
-  background: #111827;
-  color: #FFFFFF;
-  border: none;
-  border-radius: 10px;
-  padding: 9px 14px;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.caixa-form {
-  background: #FFFFFF;
-  border: 1px solid #D1D5DB;
-  border-radius: 14px;
-  padding: 14px;
-  margin-bottom: 14px;
-}
-label {
-  display: block;
-  margin-top: 10px;
-  margin-bottom: 4px;
-  font-size: 14px;
-  font-weight: 500;
-  color: #111827;
-}
-input[type="text"],
-input[type="email"],
-input[type="tel"] {
-  width: 100%;
-  padding: 11px;
-  font-size: 16px;
-  font-family: 'Roboto', 'Inter', Arial, sans-serif;
-  border: 1px solid #9CA3AF;
-  border-radius: 8px;
-  background: #FFFFFF;
-  color: #111827;
-}
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
-}
-.chip {
-  background: #E5E7EB;
-  color: #111827;
-  border: none;
-  border-radius: 16px;
-  padding: 6px 12px;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-}
-.btn-primario {
-  width: 100%;
-  margin-top: 14px;
-  padding: 13px;
-  background: #111827;
-  color: #FFFFFF;
-  border: none;
-  border-radius: 10px;
-  font-size: 16px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.btn-verde {
-  width: 100%;
-  margin-top: 10px;
-  padding: 12px;
-  background: #137A48;
-  color: #FFFFFF;
-  border: none;
-  border-radius: 10px;
   font-size: 15px;
   font-weight: 700;
-  cursor: pointer;
+  flex-shrink: 0;
 }
-.btn-excluir {
-  background: #FFFFFF;
-  color: #C62828;
-  border: 1px solid #C62828;
-  border-radius: 8px;
-  padding: 6px 10px;
-  font-size: 13px;
+.nome-membro {
+  font-size: 16px;
   font-weight: 700;
-  cursor: pointer;
+  color: #111827;
 }
-.foto-linha {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 6px;
+.badge-status {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #E2E8F0;
+  color: #1E293B;
+  white-space: nowrap;
 }
-
-#aviso {
-  display: none;
-  position: fixed;
-  bottom: 300px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #111827;
-  color: #FFFFFF;
-  padding: 10px 16px;
+.grade-info {
+  margin-top: 10px;
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  color: #1F2937;
+}
+.linha-info {
+  background: #F8FAFC;
   border-radius: 10px;
-  font-size: 14px;
-  font-weight: 500;
-  z-index: 3000;
-  max-width: 88%;
-  text-align: center;
+  padding: 8px 10px;
 }
-</style>
-</head>
-<body>
-
-<div id="tela-mapa-principal">
-  <div id="mapa" class="mapa-diurno"></div>
-
-  <button type="button" class="btn-circulo btn-menu-flutuante" aria-label="Menu" onclick="alternarMenu()">☰</button>
-  <button type="button" class="btn-circulo btn-link-grupo-flutuante" aria-label="Link do Grupo" title="Link do Grupo" onclick="copiarLink()">🔗</button>
-  <button type="button" class="btn-circulo btn-sos-flutuante" aria-label="SOS" onclick="enviarSOS()">SOS</button>
-
-  <button type="button" class="btn-circulo btn-topo-centro" aria-label="Centralizar em mim" title="Centralizar" onclick="centralizarEmMim()">◎</button>
-
-  <button type="button" class="btn-circulo btn-link-app-flutuante" aria-label="Link do App" title="Link do App" onclick="copiarLinkApp()">⧉</button>
-  <button type="button" class="btn-circulo btn-ponto-flutuante" aria-label="Pontos Salvos" title="Pontos Salvos" onclick="abrirTela('tela-pontos')">★</button>
-  <button type="button" class="btn-circulo btn-camadas-flutuante" aria-label="Alternar dia/noite" title="Dia / Noite" onclick="alternarEstiloMapa()">❖</button>
-
-  <div id="menu-suspenso" class="menu-suspenso">
-    <button type="button" class="item-menu" onclick="fecharMenu()">Mapa</button>
-    <button type="button" class="item-menu" onclick="abrirTela('tela-pontos')">Pontos Salvos</button>
-    <button type="button" class="item-menu" onclick="abrirTela('tela-grupos')">Cadastro &amp; Grupos</button>
-    <button type="button" class="item-menu" onclick="copiarLinkApp()">Copiar Link do App</button>
-    <button type="button" class="item-menu" onclick="copiarLink()">Copiar Link do Grupo</button>
-  </div>
-
-  <div id="alerta-sos-frente" role="alert">
-    <span class="sos-banner-texto">SOS: <span id="sos-quem">--</span> solicitou</span>
-    <button type="button" class="btn-fechar-sos" aria-label="Fechar SOS" onclick="limparAlertaSOS()">✕</button>
-  </div>
-
-  <div id="barra-local-mapa" class="barra-local-mapa">
-    <span id="dado-local">Buscando GPS...</span> • <span id="dado-hora">--:--</span>
-  </div>
-
-  <div class="painel-inferior">
-    <div class="painel-topo">
-      <div>
-        <div class="titulo-painel">Todos amigos ▾</div>
-        <div class="sub-painel">Grupo: <span id="nome-grupo-topo">Família</span> • <span id="barra-nuvem">Modo local</span></div>
-      </div>
-      <button type="button" class="btn-add-pessoa" aria-label="Convidar ou cadastrar" onclick="abrirTela('tela-grupos')">+👤</button>
-    </div>
-    <div id="lista-pessoas" class="lista-membros-scroll"></div>
-  </div>
-</div>
-
-<!-- Tela Cadastro -->
-<div id="tela-cadastro" class="tela-interna">
-  <div class="topo-interna">
-    <h2>Cadastro na Rede 32 Guardião</h2>
-  </div>
-  <div class="caixa-form">
-    <p id="texto-convite" style="margin:0 0 8px 0;color:#4B5563;font-size:14px;">
-      Preencha seus dados, apelido e foto para entrar no mapa.
-    </p>
-    <label for="cad-foto">Foto da Galeria</label>
-    <div class="foto-linha">
-      <div id="cad-foto-preview" class="avatar-membro">+</div>
-      <input type="file" id="cad-foto" accept="image/*" onchange="processarFoto(this, 'cad')">
-    </div>
-    <label for="cad-apelido">Apelido no Mapa</label>
-    <input type="text" id="cad-apelido" placeholder="Ex: Junior">
-    <label for="cad-nome">Nome Completo</label>
-    <input type="text" id="cad-nome" placeholder="Seu nome completo">
-    <label for="cad-endereco">Endereço</label>
-    <input type="text" id="cad-endereco" placeholder="Rua, número e bairro">
-    <label for="cad-telefone">Telefone</label>
-    <input type="tel" id="cad-telefone" placeholder="(53) 99999-9999">
-    <label for="cad-whatsapp">WhatsApp</label>
-    <input type="tel" id="cad-whatsapp" placeholder="(53) 99999-9999">
-    <label for="cad-email">E-mail</label>
-    <input type="email" id="cad-email" placeholder="seu@email.com">
-    <label for="cad-grupo">Grupo</label>
-    <div class="chips">
-      <button type="button" class="chip" onclick="document.getElementById('cad-grupo').value='Família'">Família</button>
-      <button type="button" class="chip" onclick="document.getElementById('cad-grupo').value='Amigos'">Amigos</button>
-      <button type="button" class="chip" onclick="document.getElementById('cad-grupo').value='Proteção'">Proteção</button>
-    </div>
-    <input type="text" id="cad-grupo" placeholder="Nome do grupo" style="margin-top:8px;">
-    <button type="button" class="btn-primario" onclick="concluirCadastro()">Salvar e ir para o mapa</button>
-  </div>
-</div>
-
-<!-- Tela Pontos Salvos -->
-<div id="tela-pontos" class="tela-interna">
-  <div class="topo-interna">
-    <h2>Pontos Salvos (<span id="qtd-pontos">0</span>)</h2>
-    <button type="button" class="btn-voltar" onclick="fecharTelasInternas()">Mapa</button>
-  </div>
-  <div class="caixa-form">
-    <div style="font-size:13px;color:#4B5563;margin-bottom:6px;">
-      Local escolhido no mapa: <strong id="ponto-escolhido-texto">Toque no mapa para escolher</strong>
-    </div>
-    <label for="nome-novo-ponto">Nome do Local</label>
-    <input type="text" id="nome-novo-ponto" placeholder="Ex: Farmácias São João 13">
-    <button type="button" class="btn-primario" onclick="salvarPontoNoMapa()">Adicionar ponto</button>
-  </div>
-  <div id="lista-pontos"></div>
-</div>
-
-<!-- Tela Cadastro & Grupos -->
-<div id="tela-grupos" class="tela-interna">
-  <div class="topo-interna">
-    <h2>Cadastro &amp; Grupos</h2>
-    <button type="button" class="btn-voltar" onclick="fecharTelasInternas()">Mapa</button>
-  </div>
-  <div class="caixa-form">
-    <strong>Grupo Atual</strong>
-    <div class="chips">
-      <button type="button" class="chip" onclick="setGrupoRapido('Família')">Família</button>
-      <button type="button" class="chip" onclick="setGrupoRapido('Amigos')">Amigos</button>
-      <button type="button" class="chip" onclick="setGrupoRapido('Proteção')">Proteção</
+.rotulo-info {
+  font-weight: 700;
+  color: #0F172A;
+}
+.linha-destino-edit {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px
