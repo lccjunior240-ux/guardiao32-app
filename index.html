@@ -138,6 +138,19 @@ html, body {
   color: #374151;
   margin-top: 3px;
 }
+.resumo-caixa {
+  margin-top: 8px;
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0F172A;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
 
 .btn-waze-principal {
   width: 100%;
@@ -198,6 +211,13 @@ html, body {
   font-weight: 700;
   color: #111827;
 }
+.badges-dir {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
 .badge-status {
   font-size: 11px;
   font-weight: 700;
@@ -205,6 +225,19 @@ html, body {
   border-radius: 999px;
   background: #FEF3C7;
   color: #78350F;
+  white-space: nowrap;
+}
+.badge-passageiro {
+  background: #DBEAFE;
+  color: #1E40AF;
+}
+.badge-valor {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #111827;
+  color: #E5A900;
   white-space: nowrap;
 }
 .badge-entregue {
@@ -236,6 +269,16 @@ html, body {
   flex: 1;
   padding: 7px 9px;
   font-size: 13px;
+  border: 1px solid #94A3B8;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #111827;
+}
+.input-valor-mini {
+  width: 86px;
+  padding: 7px 8px;
+  font-size: 13px;
+  font-weight: 700;
   border: 1px solid #94A3B8;
   border-radius: 8px;
   background: #FFFFFF;
@@ -329,6 +372,8 @@ label {
 input[type="text"],
 input[type="email"],
 input[type="tel"],
+input[type="number"],
+select,
 textarea {
   width: 100%;
   padding: 11px;
@@ -342,6 +387,16 @@ textarea {
 textarea {
   min-height: 130px;
   resize: vertical;
+  line-height: 1.4;
+}
+.box-regra-tarifa {
+  margin-top: 10px;
+  background: #FEF3C7;
+  border: 1px solid #F59E0B;
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 13px;
+  color: #78350F;
   line-height: 1.4;
 }
 .btn-primario {
@@ -450,7 +505,7 @@ textarea {
         </div>
         <div>
           <div class="titulo-app">32 Entregas</div>
-          <div class="sub-app">Entregar sua mercadoria com segurança • <span id="nome-grupo-topo">Clientes</span> • <span id="barra-nuvem">Modo local</span></div>
+          <div class="sub-app">Entregas &amp; Passageiros • <span id="barra-nuvem">Modo local</span></div>
         </div>
       </div>
       <div class="acoes-topo">
@@ -473,65 +528,77 @@ textarea {
     </div>
     <div id="dado-local" class="texto-destaque">Toque em Atualizar GPS ou Cadastro</div>
     <div id="dado-destino-topo" class="texto-suave">Próxima parada / destino: Não informado</div>
-    <div id="dado-companhia-topo" class="texto-suave">Clientes / Entregas: 0</div>
+    <div id="dado-companhia-topo" class="texto-suave">Clientes / Atendimentos: 0</div>
+    <div class="resumo-caixa">
+      <span id="resumo-concluidos">Concluídos: 0</span>
+      <span id="resumo-valor-total">Total concluído: R$ 0,00</span>
+    </div>
     <a id="btn-comecar-trajeto" class="btn-waze-principal" target="_blank" rel="noopener" href="https://waze.com/ul">Começar trajeto no Waze</a>
   </div>
 
   <div class="card-painel">
     <div class="card-titulo">
-      <span>Clientes / Entregas</span>
-      <button type="button" class="btn-acao" onclick="ordenarPorProximidade()">Ordenar por perto de mim</button>
+      <span>Clientes / Rota</span>
+      <button type="button" class="btn-acao" onclick="ordenarPorProximidade()">Ordenar + Calcular km</button>
     </div>
     <div id="lista-pessoas"></div>
   </div>
 </div>
 
-<!-- Tela Planilha de Entregas em Lote -->
+<!-- Tela Planilha em Lote -->
 <div id="tela-planilha" class="tela-interna">
   <div class="topo-interna">
-    <h2>Planilha de Entregas</h2>
+    <h2>Planilha &amp; Calculadora</h2>
     <button type="button" class="btn-voltar" onclick="fecharTelasInternas()">Voltar</button>
   </div>
 
   <div class="caixa-form" style="border-top:5px solid #E5A900;">
-    <strong>Lançar várias entregas de uma vez</strong>
+    <strong>Lançar várias entregas ou corridas</strong>
     <div class="texto-suave" style="margin-bottom:8px;">
-      Digite ou cole 1 entrega por linha usando <b>|</b> (barra vertical):<br>
-      <b>Cliente | WhatsApp | Endereço de entrega | Mercadoria</b><br>
-      Exemplo: <code>Loja Sul | 53999990000 | Rua Ijuí 654 | 2 caixas</code>
+      1 por linha usando <b>|</b>:<br>
+      <b>Cliente | WhatsApp | Endereço | Obs | Tipo (Entrega ou Passageiro)</b><br>
+      Ex: <code>João | 53999990000 | Av. Rio Grande 450 | 2 pessoas | Passageiro</code>
     </div>
     <label for="texto-planilha">Linhas da Planilha</label>
-    <textarea id="texto-planilha" placeholder="Cliente 1 | 53999991111 | Rua do Comércio 120 | Encomenda&#10;Cliente 2 | 53999992222 | Av. Rio Grande 450 | Caixa pequena"></textarea>
-    <button type="button" class="btn-amarelo" onclick="importarPlanilhaEntregas()">Lançar entregas da planilha</button>
-    <button type="button" class="btn-azul" onclick="ordenarPorProximidade(true)">Distribuir / Ordenar pela minha localização</button>
+    <textarea id="texto-planilha" placeholder="Loja Sul | 53999991111 | Rua do Comércio 120 | Caixa | Entrega&#10;Ana | 53999992222 | Av. Atlântica 800 | Passageiro | Passageiro"></textarea>
+    <button type="button" class="btn-amarelo" onclick="importarPlanilhaEntregas()">Lançar da planilha</button>
+    <button type="button" class="btn-azul" onclick="ordenarPorProximidade(true)">Distribuir no mapa e calcular valores</button>
   </div>
 </div>
 
-<!-- Tela Pedido & Cadastro do Cliente -->
+<!-- Tela Solicitação do Cliente -->
 <div id="tela-pedido-cliente" class="tela-interna">
   <div class="topo-interna">
-    <h2>32 Entregas — Cliente</h2>
+    <h2>32 Entregas — Solicitar</h2>
     <button type="button" class="btn-voltar" onclick="abrirPainelEntregador()">Painel 32 Entregas</button>
   </div>
   <div class="caixa-form" style="border-top:5px solid #E5A900;">
     <div style="font-size:15px;font-weight:800;color:#111827;margin-bottom:4px;">
-      Cadastro e Solicitação de Entrega
+      Solicitar Entrega ou Transporte
     </div>
-    <div style="font-size:13px;color:#4B5563;margin-bottom:8px;">
-      Preencha seus dados e o endereço de entrega para registrar sua solicitação no 32 Entregas.
+    <div class="box-regra-tarifa">
+      <b>Valores de referência:</b><br>
+      • <b>Entrega no Balneário Cassino:</b> R$ 12,00 fixo.<br>
+      • <b>Passageiro até 4 km:</b> R$ 8,00.<br>
+      • <b>Passageiro a partir de 4,1 km:</b> R$ 2,00 por km rodado.
     </div>
+    <label for="ped-tipo">Tipo de Atendimento</label>
+    <select id="ped-tipo" onchange="atualizarPreviaValorCliente()">
+      <option value="Entrega">Entrega de Mercadoria (R$ 12,00 no Cassino)</option>
+      <option value="Passageiro">Transporte de Passageiro (Até 4 km R$ 8,00 | 4,1 km+ R$ 2,00/km)</option>
+    </select>
     <label for="ped-nome">Seu Nome / Estabelecimento</label>
     <input type="text" id="ped-nome" placeholder="Ex: Maria / Loja">
     <label for="ped-whatsapp">Seu WhatsApp / Telefone</label>
     <input type="tel" id="ped-whatsapp" placeholder="(53) 99999-9999">
-    <label for="ped-retirada">Endereço de Retirada</label>
-    <input type="text" id="ped-retirada" placeholder="Rua, número e bairro de coleta">
-    <label for="ped-entrega">Endereço de Entrega (Destino)</label>
-    <input type="text" id="ped-entrega" placeholder="Rua, número e bairro de entrega">
-    <label for="ped-item">Mercadoria / Observação</label>
-    <input type="text" id="ped-item" placeholder="Ex: Encomenda, caixa, documento...">
-    <button type="button" class="btn-amarelo" onclick="enviarPedidoCliente()">Cadastrar e solicitar entrega</button>
-    <a id="btn-zap-cliente-suporte" class="btn-verde" style="text-decoration:none;display:block;text-align:center;" target="_blank" rel="noopener" href="https://wa.me/5553999999999">Falar com 32 Entregas no WhatsApp</a>
+    <label for="ped-retirada">Endereço de Coleta / Embarque</label>
+    <input type="text" id="ped-retirada" placeholder="Rua, número e bairro">
+    <label for="ped-entrega">Endereço de Entrega / Destino</label>
+    <input type="text" id="ped-entrega" placeholder="Rua, número e bairro">
+    <label for="ped-item">Observação (Mercadoria, passageiros, cadeirinha...)</label>
+    <input type="text" id="ped-item" placeholder="Ex: Encomenda, 2 passageiros...">
+    <button type="button" class="btn-amarelo" onclick="enviarPedidoCliente()">Cadastrar e solicitar</button>
+    <a id="btn-zap-cliente-suporte" class="btn-verde" style="text-decoration:none;display:block;text-align:center;" target="_blank" rel="noopener" href="https://wa.me/5553999999999">Falar no WhatsApp</a>
   </div>
 </div>
 
@@ -554,26 +621,35 @@ textarea {
   <div id="lista-pontos"></div>
 </div>
 
-<!-- Tela Cadastro do Entregador & Novo Cliente -->
+<!-- Tela Cadastro -->
 <div id="tela-clientes" class="tela-interna">
   <div class="topo-interna">
-    <h2>Cadastro &amp; Clientes</h2>
+    <h2>Cadastro &amp; Calculadora</h2>
     <button type="button" class="btn-voltar" onclick="fecharTelasInternas()">Voltar</button>
   </div>
 
   <div class="caixa-form">
-    <strong>Cadastrar Novo Cliente</strong>
-    <label for="cli-nome">Nome do Cliente</label>
+    <strong>Novo Atendimento (Entrega ou Passageiro)</strong>
+    <label for="cli-tipo">Tipo de Serviço</label>
+    <select id="cli-tipo" onchange="recalcularCampoFormulario()">
+      <option value="Entrega">Entrega (R$ 12,00 Cassino)</option>
+      <option value="Passageiro">Passageiro (Até 4 km R$ 8,00 | 4,1 km+ R$ 2,00/km)</option>
+    </select>
+    <label for="cli-nome">Nome do Cliente / Passageiro</label>
     <input type="text" id="cli-nome" placeholder="Nome ou comércio">
     <label for="cli-whatsapp">WhatsApp / Telefone</label>
     <input type="tel" id="cli-whatsapp" placeholder="(53) 99999-9999">
-    <label for="cli-retirada">Endereço de Retirada / Referência</label>
+    <label for="cli-retirada">Endereço de Coleta / Embarque</label>
     <input type="text" id="cli-retirada" placeholder="Rua, número e bairro">
-    <label for="cli-destino">Endereço de Entrega (Destino)</label>
+    <label for="cli-destino">Endereço de Entrega / Destino</label>
     <input type="text" id="cli-destino" placeholder="Rua, número e bairro">
-    <label for="cli-item">Observação / Mercadoria (opcional)</label>
-    <input type="text" id="cli-item" placeholder="Ex: Encomenda regular">
-    <button type="button" class="btn-amarelo" onclick="cadastrarClienteManual()">Salvar cliente</button>
+    <label for="cli-km">Distância em km (opcional para Passageiro)</label>
+    <input type="number" step="0.1" min="0" id="cli-km" placeholder="Ex: 3.5 ou 6.2" oninput="recalcularCampoFormulario()">
+    <label for="cli-valor">Valor Cobrado (R$)</label>
+    <input type="number" step="0.50" min="0" id="cli-valor" value="12.00">
+    <label for="cli-item">Observação</label>
+    <input type="text" id="cli-item" placeholder="Ex: Encomenda, cadeirinha, Pix...">
+    <button type="button" class="btn-amarelo" onclick="cadastrarClienteManual()">Salvar atendimento</button>
   </div>
 
   <div class="caixa-form">
@@ -590,7 +666,7 @@ textarea {
     <label for="ed-endereco">Base / Endereço de Referência</label>
     <input type="text" id="ed-endereco" placeholder="Rua, número e bairro">
     <label for="ed-destino">Onde vai / Destino atual</label>
-    <input type="text" id="ed-destino" placeholder="Ex: Próxima entrega">
+    <input type="text" id="ed-destino" placeholder="Ex: Próxima parada">
     <label for="ed-telefone">Telefone</label>
     <input type="tel" id="ed-telefone" placeholder="(53) 99999-9999">
     <label for="ed-whatsapp">WhatsApp de Atendimento</label>
@@ -647,6 +723,37 @@ try {
   var params = new URLSearchParams(window.location.search || '');
   modoClienteUrl = params.get('pedido') === '1' || params.get('cliente') === '1';
 } catch (e) {}
+
+function calcularValorServico(tipoServico, distKm) {
+  var tipo = String(tipoServico || 'Entrega').toLowerCase();
+  if (tipo.indexOf('passag') !== -1) {
+    if (typeof distKm === 'number' && !isNaN(distKm) && distKm > 4.0) {
+      return Math.round(distKm * 2 * 100) / 100;
+    }
+    return 8.00;
+  }
+  return 12.00;
+}
+
+function formatarMoeda(valor) {
+  var num = parseFloat(valor);
+  if (isNaN(num)) num = 0;
+  return 'R$ ' + num.toFixed(2).replace('.', ',');
+}
+
+function recalcularCampoFormulario() {
+  try {
+    var tipoEl = document.getElementById('cli-tipo');
+    var kmEl = document.getElementById('cli-km');
+    var valEl = document.getElementById('cli-valor');
+    if (!tipoEl || !valEl) return;
+    var km = kmEl && kmEl.value !== '' ? parseFloat(kmEl.value) : null;
+    var calculado = calcularValorServico(tipoEl.value, km);
+    valEl.value = calculado.toFixed(2);
+  } catch (e) {}
+}
+
+function atualizarPreviaValorCliente() {}
 
 function mostrarAviso(msg) {
   try {
@@ -732,1012 +839,4 @@ function digitosTelefone(tel) {
 
 function parecerCoordenadas(texto) {
   if (!texto) return false;
-  return /^-?\d{1,3}\.\d+\s*,\s*-?\d{1,3}\.\d+$/.test(String(texto).trim());
-}
-
-function textoRuaSeguro(texto, fallbackEndereco) {
-  var limpo = (texto || '').trim();
-  if (limpo && !parecerCoordenadas(limpo)) return limpo;
-  var endLimpo = (fallbackEndereco || '').trim();
-  if (endLimpo && !parecerCoordenadas(endLimpo)) return endLimpo;
-  return 'Aguardando GPS...';
-}
-
-function calcularDistanciaKm(lat1, lon1, lat2, lon2) {
-  if (typeof lat1 !== 'number' || typeof lon1 !== 'number' || typeof lat2 !== 'number' || typeof lon2 !== 'number') {
-    return null;
-  }
-  var R = 6371;
-  var dLat = (lat2 - lat1) * Math.PI / 180;
-  var dLon = (lon2 - lon1) * Math.PI / 180;
-  var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-          Math.sin(dLon / 2) * Math.sin(dLon / 2);
-  var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return R * c;
-}
-
-function formatarDistancia(distKm) {
-  if (typeof distKm !== 'number' || isNaN(distKm)) return null;
-  if (distKm < 1) return Math.round(distKm * 1000) + ' m';
-  return distKm.toFixed(1).replace('.', ',') + ' km';
-}
-
-function montarLinkWaze(destinoTexto, lat, lng) {
-  var dest = (destinoTexto || '').trim();
-  if (dest) {
-    return 'https://waze.com/ul?q=' + encodeURIComponent(dest) + '&navigate=yes';
-  }
-  if (typeof lat === 'number' && typeof lng === 'number') {
-    return 'https://waze.com/ul?ll=' + encodeURIComponent(lat + ',' + lng) + '&navigate=yes';
-  }
-  return 'https://waze.com/ul';
-}
-
-function montarLinkZapCliente(cliente) {
-  var rawNum = digitosTelefone((cliente && (cliente.whatsapp || cliente.telefone)) || '');
-  if (!rawNum) return '';
-  var numZap = rawNum.indexOf('55') === 0 ? rawNum : '55' + rawNum;
-  var nomeCli = (cliente && (cliente.nome || cliente.apelido)) ? (cliente.nome || cliente.apelido).trim() : 'cliente';
-  var destCli = (cliente && cliente.destino) ? (' para ' + cliente.destino.trim()) : '';
-  var msg = 'Olá ' + nomeCli + ', aqui é do 32 Entregas. Estamos falando sobre a sua entrega' + destCli + '.';
-  return 'https://wa.me/' + numZap + '?text=' + encodeURIComponent(msg);
-}
-
-function atualizarBotaoZapSuporte() {
-  var linkEl = document.getElementById('btn-zap-cliente-suporte');
-  if (!linkEl) return;
-  var p = getPerfil() || {};
-  var dig = digitosTelefone(p.whatsapp || p.telefone || '');
-  var num = dig ? (dig.indexOf('55') === 0 ? dig : '55' + dig) : '';
-  var msg = 'Olá, gostaria de solicitar uma entrega pelo 32 Entregas.';
-  linkEl.href = num ? ('https://wa.me/' + num + '?text=' + encodeURIComponent(msg)) : ('https://wa.me/?text=' + encodeURIComponent(msg));
-}
-
-function atualizarBotaoComecarTrajeto() {
-  try {
-    var btn = document.getElementById('btn-comecar-trajeto');
-    var destTopo = document.getElementById('dado-destino-topo');
-    var p = getPerfil();
-    var destTexto = (p && p.destino) ? p.destino.trim() : '';
-
-    if (!destTexto) {
-      var lista = deduplicarClientes((firebaseAtivo ? clientesNuvem.concat(getClientesLocais()) : getClientesLocais()));
-      var pendente = lista.find(function(item) { return item && !item.entregue && (item.destino || item.retirada); });
-      if (pendente) destTexto = (pendente.destino || pendente.retirada || '').trim();
-    }
-
-    if (destTopo) {
-      destTopo.textContent = 'Próxima parada / destino: ' + (destTexto || 'Não informado');
-    }
-    if (!btn) return;
-    var lat = ultimaLatLng ? ultimaLatLng[0] : (p ? p.lat : null);
-    var lng = ultimaLatLng ? ultimaLatLng[1] : (p ? p.lng : null);
-    btn.href = montarLinkWaze(destTexto, lat, lng);
-    btn.textContent = destTexto ? ('Abrir no Waze: ' + destTexto) : 'Começar trajeto no Waze';
-  } catch (e) {}
-}
-
-function renderAvatarHtml(foto, rotulo) {
-  if (foto) {
-    return '<img src="' + foto + '" alt="' + (rotulo || 'Cliente') + '" class="avatar-membro">';
-  }
-  return '<div class="avatar-membro">' + iniciaisCurto(rotulo) + '</div>';
-}
-
-function atualizarPreviaFoto(alvo, foto, rotulo) {
-  try {
-    var box = document.getElementById(alvo + '-foto-preview');
-    if (!box) return;
-    if (foto) {
-      box.outerHTML = '<img id="' + alvo + '-foto-preview" src="' + foto + '" alt="' + (rotulo || 'Foto') + '" class="avatar-membro">';
-    } else {
-      box.outerHTML = '<div id="' + alvo + '-foto-preview" class="avatar-membro">' + iniciaisCurto(rotulo) + '</div>';
-    }
-  } catch (e) {}
-}
-
-function processarFoto(inputEl, alvo) {
-  try {
-    var arquivo = inputEl && inputEl.files && inputEl.files[0];
-    if (!arquivo) return;
-    var leitor = new FileReader();
-    leitor.onload = function(evento) {
-      var bruto = evento && evento.target ? evento.target.result : '';
-      if (!bruto) return;
-      fotoEdicaoTemp = bruto;
-      atualizarPreviaFoto(alvo, bruto, '');
-      mostrarAviso('Foto carregada!');
-    };
-    leitor.readAsDataURL(arquivo);
-  } catch (e) {}
-}
-
-function lerStorageSeguro(chaves) {
-  for (var i = 0; i < chaves.length; i++) {
-    try {
-      var bruto = localStorage.getItem(chaves[i]);
-      if (bruto) return JSON.parse(bruto);
-    } catch (e) {}
-  }
-  return null;
-}
-
-function normalizarListaPontos(raw) {
-  var resultado = [];
-  if (!raw) return resultado;
-  if (Array.isArray(raw)) {
-    raw.forEach(function(item, idx) {
-      if (!item) return;
-      if (typeof item === 'string') {
-        resultado.push({ id: 'pt_str_' + idx, nome: item, rua: item, lat: null, lng: null });
-      } else if (typeof item === 'object') {
-        var copia = {};
-        for (var k in item) copia[k] = item[k];
-        if (!copia.id) copia.id = 'pt_' + idx + '_' + (copia.nome || 'local');
-        if (!copia.nome) copia.nome = copia.titulo || copia.rua || copia.endereco || 'Ponto salvo';
-        if (!copia.rua) copia.rua = copia.endereco || copia.nome;
-        resultado.push(copia);
-      }
-    });
-  } else if (typeof raw === 'object') {
-    Object.keys(raw).forEach(function(k) {
-      var item = raw[k];
-      if (!item) return;
-      if (typeof item === 'string') {
-        resultado.push({ id: k, nome: item, rua: item, lat: null, lng: null });
-      } else if (typeof item === 'object') {
-        var copia = {};
-        for (var prop in item) copia[prop] = item[prop];
-        if (!copia.id) copia.id = k;
-        if (!copia.nome) copia.nome = copia.titulo || copia.rua || copia.endereco || 'Ponto salvo';
-        if (!copia.rua) copia.rua = copia.endereco || copia.nome;
-        resultado.push(copia);
-      }
-    });
-  }
-  return resultado;
-}
-
-function getPerfil() {
-  if (perfilMemoria) return perfilMemoria;
-  var d = lerStorageSeguro(['e32_entregador', 'g32_perfil', 'guardiao32_perfil']);
-  if (d) {
-    perfilMemoria = d;
-    return perfilMemoria;
-  }
-  return null;
-}
-
-function salvarPerfilLocal(perfil) {
-  perfilMemoria = perfil;
-  try { localStorage.setItem('e32_entregador', JSON.stringify(perfil)); } catch (e) {}
-}
-
-function deduplicarClientes(lista) {
-  var unicos = {};
-  (lista || []).forEach(function(c) {
-    if (c) unicos[chaveUnicaCliente(c)] = c;
-  });
-  return Object.keys(unicos).map(function(k) { return unicos[k]; });
-}
-
-function getClientesLocais() {
-  var d = lerStorageSeguro(['e32_clientes', 'g32_pessoas']);
-  if (Array.isArray(d)) {
-    clientesMemoria = deduplicarClientes(d);
-  }
-  return deduplicarClientes(clientesMemoria);
-}
-
-function salvarClientesLocais(lista) {
-  clientesMemoria = deduplicarClientes(lista);
-  try { localStorage.setItem('e32_clientes', JSON.stringify(clientesMemoria)); } catch (e) {}
-}
-
-function getPontosLocais() {
-  var d = lerStorageSeguro(['e32_pontos', 'g32_pontos']);
-  if (d) {
-    pontosMemoria = normalizarListaPontos(d);
-  }
-  return pontosMemoria;
-}
-
-function salvarPontosLocais(lista) {
-  pontosMemoria = lista;
-  try { localStorage.setItem('e32_pontos', JSON.stringify(lista)); } catch (e) {}
-}
-
-function aoReceberErroGPS(err) {
-  var horEl = document.getElementById('dado-hora');
-  if (horEl) horEl.textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-
-  if (err && err.code === 1) {
-    registrarStatusGps('GPS bloqueado');
-    var locBloq = document.getElementById('dado-local');
-    if (locBloq) locBloq.textContent = 'Permita a localização no navegador';
-    mostrarAviso('Permita a localização nas configurações do navegador.');
-  } else {
-    registrarStatusGps('Sem sinal GPS');
-  }
-}
-
-function forcarAtualizacaoGPSAgora() {
-  if (!navigator.geolocation) {
-    mostrarAviso('GPS indisponível.');
-    return;
-  }
-  registrarStatusGps('Atualizando GPS...');
-  mostrarAviso('Buscando posição...');
-
-  navigator.geolocation.getCurrentPosition(
-    function(pos) {
-      processarCoordenadaGPS(pos);
-      mostrarAviso('Posição atualizada!');
-    },
-    aoReceberErroGPS,
-    { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
-  );
-}
-
-function aplicarReferenciaLocal(lat, lng, ruaDetectada, perfil) {
-  var todosPontos = getPontosLocais().concat(pontosNuvem || []);
-  for (var i = 0; i < todosPontos.length; i++) {
-    var pt = todosPontos[i];
-    if (pt && typeof pt.lat === 'number' && typeof pt.lng === 'number' && pt.nome) {
-      var distKm = calcularDistanciaKm(lat, lng, pt.lat, pt.lng);
-      if (distKm !== null && distKm <= 0.035) {
-        return pt.nome + (pt.rua ? (' (' + pt.rua + ')') : '');
-      }
-    }
-  }
-  return textoRuaSeguro(ruaDetectada, perfil && perfil.endereco ? perfil.endereco : '');
-}
-
-function formatarNomeRua(data, fallbackTexto) {
-  var addr = data && data.address ? data.address : {};
-  var rua = addr.road || addr.pedestrian || addr.residential || '';
-  var numero = addr.house_number ? ', ' + addr.house_number : '';
-  var bairro = addr.suburb || addr.neighbourhood || '';
-  if (rua) return bairro && bairro !== rua ? rua + numero + ' - ' + bairro : rua + numero;
-  if (bairro) return bairro;
-  return textoRuaSeguro(fallbackTexto, '');
-}
-
-function buscarNomeRua(lat, lng, fallbackTexto, callback) {
-  var chaveCoord = lat.toFixed(4) + ',' + lng.toFixed(4);
-  if (cacheRuas[chaveCoord]) { callback(cacheRuas[chaveCoord]); return; }
-  var agora = Date.now();
-  if ((agora - ultimaConsultaRua) < 1200) { callback(textoRuaSeguro(fallbackTexto, '')); return; }
-  ultimaConsultaRua = agora;
-  var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng);
-  fetch(url, { headers: { 'Accept': 'application/json' } })
-    .then(function(res) { return res && res.ok ? res.json() : null; })
-    .then(function(data) {
-      var nomeRua = formatarNomeRua(data, fallbackTexto);
-      if (!parecerCoordenadas(nomeRua)) cacheRuas[chaveCoord] = nomeRua;
-      callback(nomeRua);
-    })
-    .catch(function() { callback(textoRuaSeguro(fallbackTexto, '')); });
-}
-
-function geocodificarEnderecoParaDist(enderecoTexto, callback) {
-  var q = (enderecoTexto || '').trim();
-  if (!q) { callback(null); return; }
-  var chave = q.toLowerCase();
-  if (cacheCoordsEnd[chave]) { callback(cacheCoordsEnd[chave]); return; }
-
-  var consulta = q.toLowerCase().indexOf('rio grande') === -1 ? (q + ', Rio Grande, RS, Brasil') : (q + ', Brasil');
-  var url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(consulta);
-  fetch(url, { headers: { 'Accept': 'application/json' } })
-    .then(function(res) { return res && res.ok ? res.json() : null; })
-    .then(function(lista) {
-      if (Array.isArray(lista) && lista.length > 0 && lista[0].lat && lista[0].lon) {
-        var coords = { lat: parseFloat(lista[0].lat), lng: parseFloat(lista[0].lon) };
-        if (!isNaN(coords.lat) && !isNaN(coords.lng)) {
-          cacheCoordsEnd[chave] = coords;
-          callback(coords);
-          return;
-        }
-      }
-      callback(null);
-    })
-    .catch(function() { callback(null); });
-}
-
-function ordenarPorProximidade(fecharTelaApos) {
-  var lista = deduplicarClientes(firebaseAtivo ? clientesNuvem.concat(getClientesLocais()) : getClientesLocais());
-  if (lista.length === 0) {
-    mostrarAviso('Nenhuma entrega na lista para ordenar.');
-    return;
-  }
-
-  var origemLat = ultimaLatLng ? ultimaLatLng[0] : (getPerfil() && typeof getPerfil().lat === 'number' ? getPerfil().lat : null);
-  var origemLng = ultimaLatLng ? ultimaLatLng[1] : (getPerfil() && typeof getPerfil().lng === 'number' ? getPerfil().lng : null);
-
-  if (typeof origemLat !== 'number' || typeof origemLng !== 'number') {
-    mostrarAviso('Ative ou atualize o GPS primeiro para calcular a distância.');
-    return;
-  }
-
-  mostrarAviso('Calculando distâncias a partir de você...');
-  var pendentes = lista.length;
-
-  lista.forEach(function(item) {
-    var alvo = (item.destino || item.retirada || item.endereco || '').trim();
-    if (!alvo) {
-      item.distKm = 9999;
-      pendentes--;
-      return;
-    }
-    geocodificarEnderecoParaDist(alvo, function(coords) {
-      if (coords) {
-        item.lat = coords.lat;
-        item.lng = coords.lng;
-        var d = calcularDistanciaKm(origemLat, origemLng, coords.lat, coords.lng);
-        item.distKm = typeof d === 'number' ? d : 9999;
-      } else {
-        item.distKm = 9999;
-      }
-      pendentes--;
-      if (pendentes <= 0) {
-        lista.sort(function(a, b) {
-          if (!!a.entregue !== !!b.entregue) return a.entregue ? 1 : -1;
-          return (a.distKm || 9999) - (b.distKm || 9999);
-        });
-        salvarClientesLocais(lista);
-        clientesNuvem = lista.slice();
-        if (firebaseAtivo && db) {
-          try {
-            var mapaObj = {};
-            lista.forEach(function(c, idx) {
-              c.ordemRota = idx + 1;
-              mapaObj[chaveUnicaCliente(c)] = c;
-            });
-            db.ref(PASTA_CLIENTES_NUVEM).set(mapaObj);
-          } catch (e) {}
-        }
-        var primeira = lista.find(function(x) { return !x.entregue && (x.destino || x.retirada); });
-        if (primeira) {
-          var p = getPerfil() || { apelido: 'Junior', nome: 'Junior Costa', endereco: 'Não informado', destino: '', telefone: '', whatsapp: '', email: '', foto: '' };
-          p.destino = (primeira.destino || primeira.retirada || '').trim();
-          salvarPerfilLocal(p);
-        }
-        atualizarBotaoComecarTrajeto();
-        renderizarClientes(true);
-        if (fecharTelaApos) fecharTelasInternas();
-        mostrarAviso('Entregas ordenadas da mais próxima para a mais distante!');
-      }
-    });
-  });
-}
-
-function importarPlanilhaEntregas() {
-  var area = document.getElementById('texto-planilha');
-  var bruto = area ? area.value : '';
-  var linhas = bruto.split(/\r?\n/).map(function(l) { return l.trim(); }).filter(function(l) { return l.length > 0; });
-
-  if (linhas.length === 0) {
-    mostrarAviso('Cole ou digite pelo menos uma linha na planilha.');
-    return;
-  }
-
-  var adicionados = 0;
-  linhas.forEach(function(linha, i) {
-    var partes = linha.split('|').map(function(p) { return p.trim(); });
-    var nome = partes[0] || ('Entrega ' + (i + 1));
-    var zap = partes[1] || '';
-    var endereco = partes[2] || partes[0] || '';
-    var item = partes[3] || 'Mercadoria';
-
-    if (!endereco) return;
-
-    registrarClienteNaBase({
-      idCliente: 'plan_' + Date.now() + '_' + i,
-      nome: nome,
-      whatsapp: zap,
-      retirada: '',
-      destino: endereco,
-      mercadoria: item
-    });
-    adicionados++;
-  });
-
-  if (area) area.value = '';
-  fecharTelasInternas();
-  renderizarClientes(true);
-  atualizarBotaoComecarTrajeto();
-  mostrarAviso(adicionados + ' entrega(s) lançada(s) da planilha!');
-}
-
-function salvarPontoAtual() {
-  var nomeInput = document.getElementById('nome-novo-ponto');
-  var endInput = document.getElementById('endereco-novo-ponto');
-  var nomePonto = nomeInput ? nomeInput.value.trim() : '';
-  var endDigitado = endInput ? endInput.value.trim() : '';
-
-  if (!nomePonto && !endDigitado) {
-    mostrarAviso('Digite o nome do ponto ou endereço lembrado.');
-    return;
-  }
-
-  var tituloPonto = nomePonto || endDigitado;
-  var idPonto = 'p_' + Date.now();
-  var novoPonto = {
-    id: idPonto,
-    nome: tituloPonto,
-    rua: endDigitado || nomePonto,
-    lat: null,
-    lng: null,
-    categoria: 'Clientes'
-  };
-
-  var locais = getPontosLocais().filter(function(pt) { return pt.id !== idPonto; });
-  locais.push(novoPonto);
-  salvarPontosLocais(locais);
-  if (firebaseAtivo && db) {
-    try { db.ref(PASTA_PONTOS_NUVEM + '/' + idPonto).set(novoPonto); } catch (e) {}
-  }
-  if (nomeInput) nomeInput.value = '';
-  if (endInput) endInput.value = '';
-  renderizarPontos();
-  mostrarAviso('Ponto "' + tituloPonto + '" salvo!');
-}
-
-function removerPonto(idPonto) {
-  var locais = getPontosLocais().filter(function(pt) { return pt.id !== idPonto; });
-  salvarPontosLocais(locais);
-  pontosNuvem = pontosNuvem.filter(function(pt) { return pt.id !== idPonto; });
-  if (firebaseAtivo && db) {
-    try { db.ref(PASTA_PONTOS_NUVEM + '/' + idPonto).remove(); } catch (e) {}
-  }
-  renderizarPontos();
-  mostrarAviso('Ponto removido.');
-}
-
-function renderizarPontos() {
-  try {
-    var locaisTodos = getPontosLocais();
-    var listaCombinada = firebaseAtivo ? pontosNuvem.concat(locaisTodos) : locaisTodos;
-    var unicos = {};
-    listaCombinada.forEach(function(pt) {
-      if (!pt) return;
-      var chave = pt.id ? String(pt.id) : ((pt.nome || '') + '|' + (pt.rua || ''));
-      if (!unicos[chave]) unicos[chave] = pt;
-    });
-    var base = Object.keys(unicos).map(function(k) { return unicos[k]; });
-
-    var qtdEl = document.getElementById('qtd-pontos');
-    var qtdRap = document.getElementById('qtd-pontos-rapido');
-    if (qtdEl) qtdEl.textContent = base.length;
-    if (qtdRap) qtdRap.textContent = base.length;
-
-    var lista = document.getElementById('lista-pontos');
-    if (!lista) return;
-    lista.innerHTML = base.length === 0 ? '<div style="color:#4B5563;">Nenhum ponto salvo ainda.</div>' : '';
-    base.forEach(function(pt) {
-      var nomePonto = pt.nome || pt.rua || 'Ponto salvo';
-      var ruaPonto = pt.rua || pt.endereco || 'Ponto salvo';
-      var alvoTrajeto = (ruaPonto !== 'Ponto salvo' ? ruaPonto : nomePonto).replace(/'/g, '');
-      var linkWaze = montarLinkWaze(alvoTrajeto, ultimaLatLng ? ultimaLatLng[0] : null, ultimaLatLng ? ultimaLatLng[1] : null);
-      var item = document.createElement('div');
-      item.className = 'linha-ponto-item';
-      item.innerHTML =
-        '<div><div class="nome-membro">' + nomePonto + '</div><div class="texto-suave">' + ruaPonto + '</div></div>' +
-        '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-          '<button type="button" class="btn-acao" onclick="definirMeuDestino(\'' + alvoTrajeto + '\')">Destino</button>' +
-          '<a class="btn-acao btn-waze" target="_blank" rel="noopener" href="' + linkWaze + '">Waze</a>' +
-          '<button type="button" class="btn-excluir" onclick="removerPonto(\'' + String(pt.id || '').replace(/'/g, '') + '\')">Excluir</button>' +
-        '</div>';
-      lista.appendChild(item);
-    });
-  } catch (e) {}
-}
-
-function definirMeuDestino(textoDestino) {
-  var destinoLimpo = (textoDestino || '').trim();
-  var p = getPerfil() || {
-    apelido: 'Junior',
-    nome: 'Junior Costa',
-    endereco: 'Não informado',
-    destino: '',
-    telefone: '',
-    whatsapp: '',
-    email: '',
-    foto: ''
-  };
-  p.destino = destinoLimpo;
-  salvarPerfilLocal(p);
-  atualizarBotaoComecarTrajeto();
-  fecharTelasInternas();
-  renderizarClientes(true);
-  mostrarAviso('Destino definido: ' + (destinoLimpo || 'Não informado'));
-}
-
-function salvarDestinoRapido(uKey, inputId) {
-  var inp = document.getElementById(inputId);
-  var novoDestino = inp ? String(inp.value || '').trim() : '';
-  editandoDestinoAtivo = false;
-
-  var lista = getClientesLocais();
-  var idx = lista.findIndex(function(item) { return chaveUnicaCliente(item) === uKey; });
-  if (idx >= 0) {
-    lista[idx].destino = novoDestino;
-    salvarClientesLocais(lista);
-    if (firebaseAtivo && db) {
-      try { db.ref(PASTA_CLIENTES_NUVEM + '/' + uKey + '/destino').set(novoDestino); } catch (e) {}
-    }
-  }
-  atualizarBotaoComecarTrajeto();
-  renderizarClientes(true);
-  mostrarAviso('Destino do cliente salvo.');
-}
-
-function registrarClienteNaBase(dados) {
-  var horaAgora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-  var idCli = dados.idCliente || ('cli_' + Date.now());
-  var retirada = (dados.retirada || '').trim();
-  var entrega = (dados.destino || '').trim();
-  var item = (dados.mercadoria || '').trim();
-
-  var registro = {
-    idCliente: idCli,
-    apelido: dados.nome,
-    nome: dados.nome,
-    telefone: dados.whatsapp || '',
-    whatsapp: dados.whatsapp || '',
-    endereco: entrega || retirada || 'Não informado',
-    retirada: retirada || '',
-    destino: entrega || retirada || '',
-    mercadoria: item || 'Mercadoria para entrega',
-    grupo: 'Clientes',
-    entregue: false,
-    foto: '',
-    atualizadoEm: horaAgora
-  };
-
-  var lista = getClientesLocais();
-  lista.push(registro);
-  salvarClientesLocais(lista);
-
-  if (firebaseAtivo && db) {
-    try { db.ref(PASTA_CLIENTES_NUVEM + '/' + chaveUnicaCliente(registro)).set(registro); } catch (e) {}
-  }
-}
-
-function enviarPedidoCliente() {
-  var nomeEl = document.getElementById('ped-nome');
-  var zapEl = document.getElementById('ped-whatsapp');
-  var retEl = document.getElementById('ped-retirada');
-  var entEl = document.getElementById('ped-entrega');
-  var itemEl = document.getElementById('ped-item');
-
-  var nome = nomeEl ? nomeEl.value.trim() : '';
-  var zap = zapEl ? zapEl.value.trim() : '';
-  var retirada = retEl ? retEl.value.trim() : '';
-  var entrega = entEl ? entEl.value.trim() : '';
-  var item = itemEl ? itemEl.value.trim() : '';
-
-  if (!nome || (!retirada && !entrega)) {
-    mostrarAviso('Informe seu nome e o endereço de retirada ou entrega.');
-    return;
-  }
-
-  registrarClienteNaBase({
-    nome: nome,
-    whatsapp: zap,
-    retirada: retirada,
-    destino: entrega,
-    mercadoria: item
-  });
-
-  if (nomeEl) nomeEl.value = '';
-  if (zapEl) zapEl.value = '';
-  if (retEl) retEl.value = '';
-  if (entEl) entEl.value = '';
-  if (itemEl) itemEl.value = '';
-
-  mostrarAviso('Cadastro e entrega registrados no 32 Entregas!');
-  abrirPainelEntregador();
-}
-
-function cadastrarClienteManual() {
-  var nomeEl = document.getElementById('cli-nome');
-  var zapEl = document.getElementById('cli-whatsapp');
-  var retEl = document.getElementById('cli-retirada');
-  var destEl = document.getElementById('cli-destino');
-  var itemEl = document.getElementById('cli-item');
-
-  var nome = nomeEl ? nomeEl.value.trim() : '';
-  var zap = zapEl ? zapEl.value.trim() : '';
-  var retirada = retEl ? retEl.value.trim() : '';
-  var destino = destEl ? destEl.value.trim() : '';
-  var item = itemEl ? itemEl.value.trim() : '';
-
-  if (!nome) {
-    mostrarAviso('Digite o nome do cliente.');
-    return;
-  }
-
-  registrarClienteNaBase({
-    nome: nome,
-    whatsapp: zap,
-    retirada: retirada,
-    destino: destino,
-    mercadoria: item
-  });
-
-  if (nomeEl) nomeEl.value = '';
-  if (zapEl) zapEl.value = '';
-  if (retEl) retEl.value = '';
-  if (destEl) destEl.value = '';
-  if (itemEl) itemEl.value = '';
-
-  fecharTelasInternas();
-  renderizarClientes(true);
-  atualizarBotaoComecarTrajeto();
-  mostrarAviso('Cliente "' + nome + '" salvo na base de Clientes.');
-}
-
-function alternarEntregue(uKey) {
-  var lista = getClientesLocais();
-  var alterado = false;
-  lista.forEach(function(item) {
-    if (chaveUnicaCliente(item) === uKey) {
-      item.entregue = !item.entregue;
-      alterado = true;
-      if (firebaseAtivo && db) {
-        try { db.ref(PASTA_CLIENTES_NUVEM + '/' + uKey + '/entregue').set(item.entregue); } catch (e) {}
-      }
-    }
-  });
-  if (!alterado && firebaseAtivo && db) {
-    clientesNuvem.forEach(function(item) {
-      if (chaveUnicaCliente(item) === uKey) {
-        var novoEstado = !item.entregue;
-        item.entregue = novoEstado;
-        try { db.ref(PASTA_CLIENTES_NUVEM + '/' + uKey + '/entregue').set(novoEstado); } catch (e) {}
-      }
-    });
-  }
-  salvarClientesLocais(lista.concat(clientesNuvem));
-  renderizarClientes(true);
-  atualizarBotaoComecarTrajeto();
-}
-
-function removerCliente(uKey) {
-  var lista = getClientesLocais().filter(function(c) { return chaveUnicaCliente(c) !== uKey; });
-  salvarClientesLocais(lista);
-  clientesNuvem = clientesNuvem.filter(function(c) { return chaveUnicaCliente(c) !== uKey; });
-  if (firebaseAtivo && db) {
-    try { db.ref(PASTA_CLIENTES_NUVEM + '/' + uKey).remove(); } catch (e) {}
-  }
-  renderizarClientes(true);
-  atualizarBotaoComecarTrajeto();
-  mostrarAviso('Cliente removido.');
-}
-
-function renderizarClientes(forcarAtualizacao) {
-  try {
-    if (editandoDestinoAtivo && !forcarAtualizacao) {
-      return;
-    }
-
-    var locais = getClientesLocais();
-    var combinada = firebaseAtivo ? clientesNuvem.concat(locais) : locais;
-    var todos = deduplicarClientes(combinada);
-
-    var compTopo = document.getElementById('dado-companhia-topo');
-    if (compTopo) {
-      var pendentesQtd = todos.filter(function(x) { return !x.entregue; }).length;
-      compTopo.textContent = 'Clientes / Entregas: ' + todos.length + ' (' + pendentesQtd + ' pendentes)';
-    }
-
-    var lista = document.getElementById('lista-pessoas');
-    if (!lista) return;
-    lista.innerHTML = '';
-
-    if (todos.length === 0) {
-      lista.innerHTML = '<div class="texto-suave">Nenhum cliente ou entrega cadastrado ainda. Use Planilha, Cadastro ou envie o Link Cliente.</div>';
-      return;
-    }
-
-    todos.forEach(function(c, idx) {
-      var nomeCli = rotuloCurto(c) || 'Cliente';
-      var uKey = chaveUnicaCliente(c);
-      var retiradaInfo = (c.retirada || '').trim();
-      var itemInfo = c.mercadoria ? (' • ' + c.mercadoria) : '';
-      var ondeEsta = retiradaInfo
-        ? ('Coleta: ' + retiradaInfo + itemInfo)
-        : ('Mercadoria: ' + (c.mercadoria || 'Entrega'));
-      var ondeVai = (c.destino && c.destino.trim()) ? c.destino.trim() : 'Não informado';
-
-      var badgeTexto = c.entregue ? 'Entregue' : 'Cliente';
-      if (!c.entregue && typeof c.distKm === 'number' && c.distKm < 9000) {
-        badgeTexto = formatarDistancia(c.distKm);
-      } else if (!c.entregue && ultimaLatLng && typeof c.lat === 'number' && typeof c.lng === 'number') {
-        var dKm = calcularDistanciaKm(ultimaLatLng[0], ultimaLatLng[1], c.lat, c.lng);
-        if (dKm !== null) badgeTexto = formatarDistancia(dKm);
-      }
-
-      var telDig = digitosTelefone(c.telefone || c.whatsapp);
-      var linkZap = montarLinkZapCliente(c);
-      var alvoWaze = (c.destino && c.destino.trim()) ? c.destino.trim() : (c.retirada || c.endereco || '');
-      var linkWaze = montarLinkWaze(alvoWaze, c.lat, c.lng);
-      var horaInfo = c.atualizadoEm ? (' (' + c.atualizadoEm + ')') : '';
-      var inputId = 'dest_cli_' + idx;
-
-      var acoesHtml = '<a class="btn-acao btn-waze" target="_blank" rel="noopener" href="' + linkWaze + '">Waze</a>';
-      acoesHtml += '<button type="button" class="btn-acao" onclick="definirMeuDestino(\'' + alvoWaze.replace(/'/g, '') + '\')">Usar destino</button>';
-      if (linkZap) acoesHtml += '<a class="btn-acao" target="_blank" rel="noopener" href="' + linkZap + '">Zap</a>';
-      if (telDig) acoesHtml += '<a class="btn-acao" href="tel:' + telDig + '">Ligar</a>';
-      acoesHtml += '<button type="button" class="btn-acao btn-ok" onclick="alternarEntregue(\'' + uKey + '\')">' + (c.entregue ? 'Reabrir' : 'Entregue') + '</button>';
-      acoesHtml += '<button type="button" class="btn-excluir" onclick="removerCliente(\'' + uKey + '\')">Excluir</button>';
-
-      var card = document.createElement('div');
-      card.className = 'card-pessoa' + (c.entregue ? ' entregue' : '');
-      card.innerHTML =
-        '<div class="pessoa-cabecalho">' +
-          '<div class="pessoa-esq">' +
-            renderAvatarHtml(c.foto, nomeCli) +
-            '<div><div class="nome-membro">' + nomeCli + '</div><div class="texto-suave">Clientes' + horaInfo + '</div></div>' +
-          '</div>' +
-          '<span class="badge-status' + (c.entregue ? ' badge-entregue' : '') + '">' + badgeTexto + '</span>' +
-        '</div>' +
-        '<div class="grade-info">' +
-          '<div class="linha-info"><span class="rotulo-info">Coleta / Item:</span> ' + ondeEsta + '</div>' +
-          '<div class="linha-info"><span class="rotulo-info">Endereço de entrega:</span> ' + ondeVai + '</div>' +
-        '</div>' +
-        '<div class="linha-destino-edit">' +
-          '<input type="text" id="' + inputId + '" class="input-destino-mini" placeholder="Atualizar endereço de entrega..." value="' + (c.destino || '').replace(/"/g, '&quot;') + '" onfocus="editandoDestinoAtivo=true;" onblur="setTimeout(function(){ editandoDestinoAtivo=false; renderizarClientes(true); }, 250);">' +
-          '<button type="button" class="btn-salvar-mini" onmousedown="event.preventDefault();" onclick="salvarDestinoRapido(\'' + uKey + '\',\'' + inputId + '\')">Salvar destino</button>' +
-        '</div>' +
-        '<div class="acoes-pessoa">' + acoesHtml + '</div>';
-      lista.appendChild(card);
-    });
-  } catch (e) {}
-}
-
-function atualizarPosicaoNaTela(perfil, lat, lng, nomeRua) {
-  var localFinal = aplicarReferenciaLocal(lat, lng, nomeRua, perfil);
-  posicaoAtualFixada = localFinal;
-  ultimaLatLng = [lat, lng];
-  var horaAgora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-  var locEl = document.getElementById('dado-local');
-  var horEl = document.getElementById('dado-hora');
-  if (locEl) locEl.textContent = localFinal;
-  if (horEl) horEl.textContent = horaAgora;
-
-  atualizarBotaoComecarTrajeto();
-  if (perfil) {
-    perfil.lat = lat;
-    perfil.lng = lng;
-    salvarPerfilLocal(perfil);
-  }
-}
-
-function processarCoordenadaGPS(pos) {
-  if (!monitorando) return;
-  var pAtual = getPerfil() || {};
-  var precisao = pos && pos.coords && typeof pos.coords.accuracy === 'number' ? Math.round(pos.coords.accuracy) : 0;
-
-  if (ultimaLatLng && precisao > 40 && ultimaPrecisaoMetros !== null && ultimaPrecisaoMetros <= 35) {
-    registrarStatusGps('GPS ±' + precisao + 'm (mantido)');
-    return;
-  }
-
-  if (precisao > 0) ultimaPrecisaoMetros = precisao;
-  registrarStatusGps(precisao > 0 ? ('GPS ±' + precisao + 'm') : 'GPS ativo');
-
-  var lat = pos.coords.latitude;
-  var lng = pos.coords.longitude;
-  var fallback = textoRuaSeguro(pAtual.endereco, '');
-  atualizarPosicaoNaTela(pAtual, lat, lng, fallback);
-  buscarNomeRua(lat, lng, fallback, function(nomeRua) {
-    if (!monitorando) return;
-    atualizarPosicaoNaTela(getPerfil() || {}, lat, lng, nomeRua);
-  });
-}
-
-function iniciarProtecaoAutomatica() {
-  try {
-    if (!navigator.geolocation) return;
-    if (monitorando && watchId !== null) return;
-    monitorando = true;
-    registrarStatusGps('Buscando GPS...');
-    atualizarEstadoProtecaoNaTela();
-
-    navigator.geolocation.getCurrentPosition(processarCoordenadaGPS, aoReceberErroGPS, { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 });
-    watchId = navigator.geolocation.watchPosition(processarCoordenadaGPS, aoReceberErroGPS, { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 });
-  } catch (e) {}
-}
-
-function atualizarEstadoProtecaoNaTela() {
-  var btn = document.getElementById('btn-protecao-cadastro');
-  if (btn) btn.textContent = monitorando ? 'Pausar GPS' : 'Retomar GPS';
-}
-
-function carregarScriptExterno(src, callback) {
-  try {
-    var s = document.createElement('script');
-    s.src = src;
-    s.async = true;
-    s.onload = callback;
-    s.onerror = function() { registrarStatusGps('Modo local'); };
-    document.body.appendChild(s);
-  } catch (e) {}
-}
-
-function iniciarFirebaseSeguro() {
-  try {
-    if (typeof firebase !== 'undefined' && firebase.initializeApp) {
-      conectarFirebaseAgora();
-      return;
-    }
-    carregarScriptExterno('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js', function() {
-      carregarScriptExterno('https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js', function() {
-        conectarFirebaseAgora();
-      });
-    });
-  } catch (e) {
-    firebaseAtivo = false;
-    registrarStatusGps('Modo local');
-  }
-}
-
-function conectarFirebaseAgora() {
-  try {
-    if (typeof firebase === 'undefined' || !firebase.initializeApp) return;
-    if (!firebase.apps || firebase.apps.length === 0) firebase.initializeApp(firebaseConfig);
-    db = firebase.database();
-    firebaseAtivo = true;
-    registrarStatusGps('');
-    conectarListenersClientes();
-  } catch (e) {
-    firebaseAtivo = false;
-    registrarStatusGps('Modo local');
-  }
-}
-
-function conectarListenersClientes() {
-  if (!firebaseAtivo || !db) return;
-  try {
-    if (refClientesNuvem) refClientesNuvem.off();
-    if (refPontosNuvem) refPontosNuvem.off();
-
-    refClientesNuvem = db.ref(PASTA_CLIENTES_NUVEM);
-    refPontosNuvem = db.ref(PASTA_PONTOS_NUVEM);
-
-    refClientesNuvem.on('value', function(snap) {
-      var val = snap.val() || {};
-      clientesNuvem = deduplicarClientes(Object.keys(val).map(function(k) {
-        var item = val[k];
-        if (item && !item.idCliente) item.idCliente = k;
-        return item;
-      }));
-      renderizarClientes();
-      atualizarBotaoComecarTrajeto();
-    });
-
-    refPontosNuvem.on('value', function(snap) {
-      pontosNuvem = normalizarListaPontos(snap.val());
-      renderizarPontos();
-    });
-  } catch (e) {}
-}
-
-function salvarEdicaoCadastro() {
-  var atual = getPerfil() || { foto: '' };
-  var apelido = (document.getElementById('ed-apelido').value || '').trim();
-  var nome = (document.getElementById('ed-nome').value || '').trim();
-  var endereco = (document.getElementById('ed-endereco').value || '').trim();
-  var destino = (document.getElementById('ed-destino').value || '').trim();
-  var telefone = (document.getElementById('ed-telefone').value || '').trim();
-  var whatsapp = (document.getElementById('ed-whatsapp').value || '').trim();
-  var email = (document.getElementById('ed-email').value || '').trim();
-  var apelidoFinal = apelido || (nome ? nome.split(/\s+/)[0] : (atual.apelido || 'Junior'));
-
-  var novo = {
-    apelido: apelidoFinal,
-    nome: nome || atual.nome || apelidoFinal,
-    endereco: endereco || atual.endereco || 'Não informado',
-    destino: destino,
-    telefone: telefone,
-    whatsapp: whatsapp,
-    email: email || atual.email || '',
-    foto: fotoEdicaoTemp || atual.foto || '',
-    lat: ultimaLatLng ? ultimaLatLng[0] : atual.lat,
-    lng: ultimaLatLng ? ultimaLatLng[1] : atual.lng
-  };
-
-  salvarPerfilLocal(novo);
-  atualizarBotaoZapSuporte();
-  fecharTelasInternas();
-  atualizarTela();
-  mostrarAviso('Perfil salvo!');
-}
-
-function toggleProtecao() {
-  if (monitorando) {
-    monitorando = false;
-    if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
-    registrarStatusGps('Pausado');
-    mostrarAviso('GPS pausado.');
-  } else {
-    iniciarProtecaoAutomatica();
-    mostrarAviso('GPS retomado!');
-  }
-  atualizarEstadoProtecaoNaTela();
-}
-
-function copiarTextoSeguro(url, msgSucesso) {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(url).then(function() { mostrarAviso(msgSucesso); }).catch(function() { mostrarAviso(url); });
-  } else {
-    mostrarAviso(url);
-  }
-}
-
-function copiarLinkPedido() {
-  copiarTextoSeguro(
-    window.location.origin + window.location.pathname + '?cliente=1',
-    'Link para clientes copiado!'
-  );
-}
-
-function atualizarTela() {
-  try {
-    var topGrupo = document.getElementById('nome-grupo-topo');
-    if (topGrupo) topGrupo.textContent = 'Clientes';
-
-    atualizarBotaoComecarTrajeto();
-    atualizarBotaoZapSuporte();
-    renderizarClientes();
-    renderizarPontos();
-
-    var p = getPerfil();
-    if (!p) return;
-    var curto = rotuloCurto(p) || 'Junior';
-    fotoEdicaoTemp = p.foto || '';
-
-    var edAp = document.getElementById('ed-apelido');
-    var edNo = document.getElementById('ed-nome');
-    var edEn = document.getElementById('ed-endereco');
-    var edDe = document.getElementById('ed-destino');
-    var edTe = document.getElementById('ed-telefone');
-    var edWa = document.getElementById('ed-whatsapp');
-    var edEm = document.getElementById('ed-email');
-    if (edAp) edAp.value = p.apelido || curto;
-    if (edNo) edNo.value = p.nome || '';
-    if (edEn) edEn.value = p.endereco || '';
-    if (edDe) edDe.value = p.destino || '';
-    if (edTe) edTe.value = p.telefone || '';
-    if (edWa) edWa.value = p.whatsapp || '';
-    if (edEm) edEm.value = p.email || '';
-
-    atualizarPreviaFoto('ed', p.foto || '', curto);
-    atualizarEstadoProtecaoNaTela();
-  } catch (e) {}
-}
-
-function iniciarApp() {
-  try {
-    atualizarTela();
-    if (modoClienteUrl) {
-      abrirTela('tela-pedido-cliente');
-    } else {
-      fecharTelasInternas();
-      iniciarProtecaoAutomatica();
-    }
-    iniciarFirebaseSeguro();
-  } catch (e) {}
-}
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', iniciarApp);
-} else {
-  iniciarApp();
-}
-</script>
-</body>
-</html>
+  return /^-?\d{1,3}\.\d+\
