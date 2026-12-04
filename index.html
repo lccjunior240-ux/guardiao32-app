@@ -77,12 +77,6 @@ html, body {
   color: #1F2937;
   margin-top: 2px;
 }
-.acoes-topo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
 .btn-topo {
   background: #111827;
   color: #E5A900;
@@ -92,6 +86,7 @@ html, body {
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
+  flex-shrink: 0;
 }
 
 .barra-acoes-rapidas {
@@ -453,4 +448,415 @@ textarea {
   width: 100%;
   margin-top: 10px;
   padding: 12px;
-  
+  background: #0099FF;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-verde {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+  background: #137A48;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-excluir {
+  background: #FFFFFF;
+  color: #C62828;
+  border: 1px solid #C62828;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.foto-linha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+.linha-ponto-item {
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+#aviso {
+  display: none;
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #111827;
+  color: #FFFFFF;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  z-index: 10000;
+  max-width: 88%;
+  text-align: center;
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="topo-app">
+    <div class="topo-linha-1">
+      <div class="marca-topo">
+        <div class="icone-32-entregas" aria-hidden="true">
+          <span class="icone-32-num">32</span>
+          <span class="icone-32-rotulo">ENTREGAS</span>
+        </div>
+        <div>
+          <div class="titulo-app">32 Entregas</div>
+          <div class="sub-app">Entregas &amp; Passageiros • <span id="barra-nuvem">Modo local</span></div>
+        </div>
+      </div>
+      <div class="acoes-topo">
+        <button type="button" class="btn-topo" onclick="forcarAtualizacaoGPSAgora()">Atualizar GPS</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="barra-acoes-rapidas">
+    <button type="button" class="btn-rapido" onclick="abrirTela('tela-pedido-cliente')">Painel Cliente</button>
+    <button type="button" class="btn-rapido" onclick="abrirTela('tela-planilha')">Planilha</button>
+    <button type="button" class="btn-rapido" onclick="abrirTela('tela-clientes')">Cadastro</button>
+    <button type="button" class="btn-rapido" onclick="abrirTela('tela-pontos')">Pontos (<span id="qtd-pontos-rapido">0</span>)</button>
+    <button type="button" class="btn-rapido" onclick="copiarLinkPedido()">Copiar Link</button>
+  </div>
+
+  <div class="card-painel">
+    <div class="card-titulo">
+      <span>Onde Estou Agora</span>
+      <span id="dado-hora" style="font-size:13px;color:#374151;">--:--</span>
+    </div>
+    <div id="dado-local" class="texto-destaque">Toque em Atualizar GPS ou Cadastro</div>
+    <div id="dado-destino-topo" class="texto-suave">Próxima parada / destino: Não informado</div>
+    <div id="dado-companhia-topo" class="texto-suave">Clientes / Atendimentos: 0</div>
+    <div class="resumo-caixa">
+      <span id="resumo-concluidos">Concluídos: 0</span>
+      <span id="resumo-valor-total">Total concluído: R$ 0,00</span>
+    </div>
+    <a id="btn-comecar-trajeto" class="btn-waze-principal" target="_blank" rel="noopener" href="https://waze.com/ul">Começar trajeto no Waze</a>
+  </div>
+
+  <div class="card-painel">
+    <div class="card-titulo">
+      <span>Clientes / Rota</span>
+      <button type="button" class="btn-acao" onclick="ordenarPorProximidade()">Ordenar + Calcular km</button>
+    </div>
+    <div id="lista-pessoas"></div>
+  </div>
+</div>
+
+<!-- Painel do Cliente -->
+<div id="tela-pedido-cliente" class="tela-interna">
+  <div class="topo-interna">
+    <h2>32 Entregas — Painel do Cliente</h2>
+    <button type="button" class="btn-voltar" onclick="abrirPainelEntregador()">Voltar ao Painel</button>
+  </div>
+  <div class="caixa-form" style="border-top:5px solid #E5A900;">
+    <div style="font-size:15px;font-weight:800;color:#111827;margin-bottom:4px;">
+      Solicitar Entrega ou Transporte de Passageiro
+    </div>
+    <div class="box-regra-tarifa">
+      <b>Regras de referência:</b><br>
+      • <b>Entrega no Balneário Cassino:</b> R$ 12,00 fixo.<br>
+      • <b>Passageiro até 4,0 km:</b> R$ 8,00.<br>
+      • <b>Passageiro a partir de 4,1 km:</b> R$ 2,00 por km rodado.<br>
+      • <b>Chegada estimada no cliente:</b> 2 a 10 minutos.
+    </div>
+
+    <label for="ped-tipo">O que você precisa?</label>
+    <select id="ped-tipo" onchange="atualizarPreviaValorCliente()">
+      <option value="Entrega">Entrega de Mercadoria (R$ 12,00 Cassino)</option>
+      <option value="Passageiro">Transporte de Passageiro (Até 4 km R$ 8,00 | 4,1 km+ R$ 2,00/km)</option>
+    </select>
+
+    <label for="ped-nome">Seu Nome / Estabelecimento</label>
+    <input type="text" id="ped-nome" placeholder="Ex: Maria / Loja">
+
+    <label for="ped-whatsapp">Seu WhatsApp / Telefone</label>
+    <input type="tel" id="ped-whatsapp" placeholder="(53) 99999-9999">
+
+    <label for="ped-retirada">Endereço de Coleta / Embarque</label>
+    <input type="text" id="ped-retirada" placeholder="Rua, número e bairro (onde pega)">
+
+    <label for="ped-entrega">Endereço de Entrega / Destino</label>
+    <input type="text" id="ped-entrega" placeholder="Rua, número e bairro de destino">
+
+    <label for="ped-item">Observação (Mercadoria, passageiros, cadeirinha...)</label>
+    <input type="text" id="ped-item" placeholder="Ex: Caixa, 1 passageiro, Pix...">
+
+    <div class="box-previa-cliente">
+      <div id="previa-cliente-rota"><b>Rota:</b> Informe origem e destino para calcular.</div>
+      <div id="previa-cliente-tempo"><b>Tempo estimado de chegada:</b> 2 a 10 min</div>
+      <div id="previa-cliente-valor"><b>Valor estimado:</b> R$ 12,00</div>
+    </div>
+
+    <button type="button" class="btn-azul" onclick="calcularRotaEValorCliente()">Calcular rota e valor</button>
+    <a id="btn-waze-cliente-rota" class="btn-primario" style="text-decoration:none;display:block;text-align:center;" target="_blank" rel="noopener" href="https://waze.com/ul">Ver rota no Waze</a>
+    <button type="button" class="btn-amarelo" onclick="enviarPedidoCliente()">Cadastrar e solicitar</button>
+    <a id="btn-zap-cliente-suporte" class="btn-verde" style="text-decoration:none;display:block;text-align:center;" target="_blank" rel="noopener" href="https://wa.me/5553999999999">Falar com o motorista/entregador no WhatsApp</a>
+  </div>
+</div>
+
+<!-- Tela Planilha em Lote -->
+<div id="tela-planilha" class="tela-interna">
+  <div class="topo-interna">
+    <h2>Planilha &amp; Calculadora</h2>
+    <button type="button" class="btn-voltar" onclick="fecharTelasInternas()">Voltar</button>
+  </div>
+
+  <div class="caixa-form" style="border-top:5px solid #E5A900;">
+    <strong>Lançar várias entregas ou corridas</strong>
+    <div class="texto-suave" style="margin-bottom:8px;">
+      1 por linha usando <b>|</b>:<br>
+      <b>Cliente | WhatsApp | Endereço | Obs | Tipo (Entrega ou Passageiro)</b><br>
+      Ex: <code>João | 53999990000 | Av. Rio Grande 450 | 2 pessoas | Passageiro</code>
+    </div>
+    <label for="texto-planilha">Linhas da Planilha</label>
+    <textarea id="texto-planilha" placeholder="Loja Sul | 53999991111 | Rua do Comércio 120 | Caixa | Entrega&#10;Ana | 53999992222 | Av. Atlântica 800 | Passageiro | Passageiro"></textarea>
+    <button type="button" class="btn-amarelo" onclick="importarPlanilhaEntregas()">Lançar da planilha</button>
+    <button type="button" class="btn-azul" onclick="ordenarPorProximidade(true)">Distribuir no mapa e calcular valores</button>
+  </div>
+</div>
+
+<!-- Tela Pontos / Destinos -->
+<div id="tela-pontos" class="tela-interna">
+  <div class="topo-interna">
+    <h2>Pontos &amp; Destinos (<span id="qtd-pontos">0</span>)</h2>
+    <button type="button" class="btn-voltar" onclick="fecharTelasInternas()">Voltar</button>
+  </div>
+  <div class="caixa-form">
+    <div style="font-size:13px;color:#4B5563;margin-bottom:6px;">
+      Salve pontos de referência ou endereços frequentes para abrir direto no Waze.
+    </div>
+    <label for="nome-novo-ponto">Nome do Ponto / Local</label>
+    <input type="text" id="nome-novo-ponto" placeholder="Ex: Base, Cliente, Esquina...">
+    <label for="endereco-novo-ponto">Endereço lembrado (opcional)</label>
+    <input type="text" id="endereco-novo-ponto" placeholder="Ex: Rua..., número">
+    <button type="button" class="btn-primario" onclick="salvarPontoAtual()">Salvar ponto</button>
+  </div>
+  <div id="lista-pontos"></div>
+</div>
+
+<!-- Tela Cadastro -->
+<div id="tela-clientes" class="tela-interna">
+  <div class="topo-interna">
+    <h2>Cadastro &amp; Calculadora</h2>
+    <button type="button" class="btn-voltar" onclick="fecharTelasInternas()">Voltar</button>
+  </div>
+
+  <div class="caixa-form">
+    <strong>Novo Atendimento (Entrega ou Passageiro)</strong>
+    <label for="cli-tipo">Tipo de Serviço</label>
+    <select id="cli-tipo" onchange="recalcularCampoFormulario()">
+      <option value="Entrega">Entrega (R$ 12,00 Cassino)</option>
+      <option value="Passageiro">Passageiro (Até 4 km R$ 8,00 | 4,1 km+ R$ 2,00/km)</option>
+    </select>
+    <label for="cli-nome">Nome do Cliente / Passageiro</label>
+    <input type="text" id="cli-nome" placeholder="Nome ou comércio">
+    <label for="cli-whatsapp">WhatsApp / Telefone</label>
+    <input type="tel" id="cli-whatsapp" placeholder="(53) 99999-9999">
+    <label for="cli-retirada">Endereço de Coleta / Embarque</label>
+    <input type="text" id="cli-retirada" placeholder="Rua, número e bairro (onde pega)">
+    <label for="cli-destino">Endereço de Entrega / Destino</label>
+    <input type="text" id="cli-destino" placeholder="Rua, número e bairro de destino">
+    <label for="cli-km">Distância em km (opcional para Passageiro)</label>
+    <input type="number" step="0.1" min="0" id="cli-km" placeholder="Ex: 3.5 ou 6.2" oninput="recalcularCampoFormulario()">
+    <label for="cli-valor">Valor Cobrado (R$)</label>
+    <input type="number" step="0.50" min="0" id="cli-valor" value="12.00">
+    <label for="cli-item">Observação</label>
+    <input type="text" id="cli-item" placeholder="Ex: Encomenda, cadeirinha, Pix...">
+    <button type="button" class="btn-amarelo" onclick="cadastrarClienteManual()">Salvar atendimento</button>
+  </div>
+
+  <div class="caixa-form">
+    <strong>Meu Perfil — 32 Entregas</strong>
+    <label for="ed-foto">Foto da Galeria</label>
+    <div class="foto-linha">
+      <div id="ed-foto-preview" class="avatar-membro">+</div>
+      <input type="file" id="ed-foto" accept="image/*" onchange="processarFoto(this, 'ed')">
+    </div>
+    <label for="ed-apelido">Nome / Apelido</label>
+    <input type="text" id="ed-apelido" placeholder="Ex: Junior">
+    <label for="ed-nome">Nome Completo</label>
+    <input type="text" id="ed-nome" placeholder="Seu nome completo">
+    <label for="ed-endereco">Base / Endereço de Referência</label>
+    <input type="text" id="ed-endereco" placeholder="Rua, número e bairro">
+    <label for="ed-destino">Onde vai / Destino atual</label>
+    <input type="text" id="ed-destino" placeholder="Ex: Próxima parada">
+    <label for="ed-telefone">Telefone</label>
+    <input type="tel" id="ed-telefone" placeholder="(53) 99999-9999">
+    <label for="ed-whatsapp">WhatsApp de Atendimento</label>
+    <input type="tel" id="ed-whatsapp" placeholder="(53) 99999-9999">
+    <label for="ed-email">E-mail</label>
+    <input type="email" id="ed-email" placeholder="seu@email.com">
+    <button type="button" class="btn-primario" onclick="salvarEdicaoCadastro()">Salvar perfil</button>
+    <button type="button" id="btn-protecao-cadastro" class="btn-verde" onclick="toggleProtecao()">Pausar GPS</button>
+  </div>
+</div>
+
+<div id="aviso"></div>
+
+<script>
+var watchId = null;
+var monitorando = false;
+var ultimaLatLng = null;
+var ultimaPrecisaoMetros = null;
+var editandoDestinoAtivo = false;
+
+var perfilMemoria = null;
+var clientesMemoria = [];
+var pontosMemoria = [];
+
+var fotoEdicaoTemp = '';
+var cacheRuas = {};
+var cacheCoordsEnd = {};
+var ultimaConsultaRua = 0;
+
+var previaClienteKm = null;
+var previaClienteValor = 12.00;
+
+var modoClienteUrl = false;
+try {
+  var params = new URLSearchParams(window.location.search || '');
+  modoClienteUrl = params.get('pedido') === '1' || params.get('cliente') === '1' || params.get('entrega') === '1';
+} catch (e) {}
+
+function escapeAttr(str) {
+  return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function calcularValorServico(tipoServico, distKm) {
+  var tipo = String(tipoServico || 'Entrega').toLowerCase();
+  if (tipo.indexOf('passag') !== -1) {
+    if (typeof distKm === 'number' && !isNaN(distKm) && distKm > 4.0) {
+      return Math.round(distKm * 2 * 100) / 100;
+    }
+    return 8.00;
+  }
+  return 12.00;
+}
+
+function formatarMoeda(valor) {
+  var num = parseFloat(valor);
+  if (isNaN(num)) num = 0;
+  return 'R$ ' + num.toFixed(2).replace('.', ',');
+}
+
+function textoTempoChegada(distKm) {
+  if (typeof distKm === 'number' && !isNaN(distKm) && distKm < 9000) {
+    return formatarDistancia(distKm) + ' • 2 a 10 min';
+  }
+  return '2 a 10 min';
+}
+
+function recalcularCampoFormulario() {
+  try {
+    var tipoEl = document.getElementById('cli-tipo');
+    var kmEl = document.getElementById('cli-km');
+    var valEl = document.getElementById('cli-valor');
+    if (!tipoEl || !valEl) return;
+    var km = kmEl && kmEl.value !== '' ? parseFloat(kmEl.value) : null;
+    var calculado = calcularValorServico(tipoEl.value, km);
+    valEl.value = calculado.toFixed(2);
+  } catch (e) {}
+}
+
+function atualizarPreviaValorCliente() {
+  try {
+    var tipoEl = document.getElementById('ped-tipo');
+    var retEl = document.getElementById('ped-retirada');
+    var entEl = document.getElementById('ped-entrega');
+    var rotaBox = document.getElementById('previa-cliente-rota');
+    var tempoBox = document.getElementById('previa-cliente-tempo');
+    var valBox = document.getElementById('previa-cliente-valor');
+    var wazeLink = document.getElementById('btn-waze-cliente-rota');
+
+    var tipo = tipoEl ? tipoEl.value : 'Entrega';
+    var origem = retEl ? retEl.value.trim() : '';
+    var destino = entEl ? entEl.value.trim() : '';
+
+    previaClienteValor = calcularValorServico(tipo, previaClienteKm);
+
+    if (wazeLink) {
+      wazeLink.href = montarLinkWaze(destino || origem, null, null);
+    }
+
+    if (rotaBox) {
+      var kmTxt = (typeof previaClienteKm === 'number' && !isNaN(previaClienteKm))
+        ? (' • Distância: ' + previaClienteKm.toFixed(1).replace('.', ',') + ' km')
+        : '';
+      rotaBox.innerHTML = '<b>Rota:</b> ' + (destino ? ('Destino ' + escapeAttr(destino)) : 'Informe o endereço de destino') + kmTxt;
+    }
+    if (tempoBox) {
+      tempoBox.innerHTML = '<b>Tempo estimado de chegada:</b> 2 a 10 min';
+    }
+    if (valBox) {
+      valBox.innerHTML = '<b>Valor estimado:</b> ' + formatarMoeda(previaClienteValor);
+    }
+  } catch (e) {}
+}
+
+function calcularRotaEValorCliente() {
+  try {
+    var tipoEl = document.getElementById('ped-tipo');
+    var retEl = document.getElementById('ped-retirada');
+    var entEl = document.getElementById('ped-entrega');
+    var tipo = tipoEl ? tipoEl.value : 'Entrega';
+    var origemTexto = retEl ? retEl.value.trim() : '';
+    var destinoTexto = entEl ? entEl.value.trim() : '';
+
+    if (!destinoTexto) {
+      mostrarAviso('Informe o endereço de destino para calcular.');
+      return;
+    }
+
+    atualizarPreviaValorCliente();
+    mostrarAviso('Calculando rota...');
+
+    var resolverDestino = function(latOrig, lngOrig) {
+      geocodificarEnderecoParaDist(destinoTexto, function(coordsDest) {
+        if (coordsDest && typeof latOrig === 'number' && typeof lngOrig === 'number') {
+          var d = calcularDistanciaKm(latOrig, lngOrig, coordsDest.lat, coordsDest.lng);
+          previaClienteKm = typeof d === 'number' ? Math.round(d * 10) / 10 : null;
+        } else {
+          previaClienteKm = null;
+        }
+        previaClienteValor = calcularValorServico(tipo, previaClienteKm);
+        atualizarPreviaValorCliente();
+        mostrarAviso('Chegada: 2 a 10 min • ' + formatarMoeda(previaClienteValor));
+      });
+    };
+
+    if (origemTexto) {
+      geocodificarEnderecoParaDist(origemTexto, function(coordsOrig) {
+        resolverDestino(coordsOrig ? coordsOrig.lat : null, coordsOrig ? coordsOrig.lng : null);
+      });
+    } else if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        function(pos) {
+          resolverDestino(pos.coords.latitude, pos.coords.longitude);
+        },
+        function() {
+          resolverDestino
