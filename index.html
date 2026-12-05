@@ -15,426 +15,82 @@ html, body {
   color: #111827;
   font-family: Arial, Helvetica, sans-serif;
 }
-
-.app-container {
-  max-width: 540px;
+.wrap {
+  max-width: 520px;
   margin: 0 auto;
   padding: 14px 14px 36px 14px;
 }
-
-.topo-app {
+.topo {
   background: #E5A900;
   color: #111827;
-  border-radius: 16px;
-  padding: 14px;
-  margin-bottom: 12px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-}
-.topo-linha-1 {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.marca-topo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-.icone-32-entregas {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: #E5A900;
-  border: 3px solid #111827;
-  color: #111827;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-weight: 900;
-  line-height: 1;
-  flex-shrink: 0;
-}
-.icone-32-num {
-  font-size: 13px;
-  letter-spacing: -0.5px;
-}
-.icone-32-rotulo {
-  font-size: 7px;
-  letter-spacing: 0.3px;
-  margin-top: 2px;
-}
-.titulo-app {
-  font-size: 20px;
-  font-weight: 800;
-  color: #111827;
-}
-.sub-app {
-  font-size: 12px;
-  font-weight: 700;
-  color: #1F2937;
-  margin-top: 2px;
-}
-.btn-topo {
-  background: #111827;
-  color: #E5A900;
-  border: 1px solid #111827;
-  border-radius: 10px;
-  padding: 9px 13px;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.barra-acoes-rapidas {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-bottom: 12px;
-}
-.btn-rapido {
-  background: #ECEFF2;
-  color: #111827;
-  border: none;
-  border-radius: 12px;
-  padding: 10px 6px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  text-align: center;
-}
-.btn-rapido-zap {
-  background: #137A48;
-  color: #FFFFFF;
-}
-
-.card-painel {
-  background: #E5E9EE;
-  border-radius: 16px;
-  padding: 14px;
-  margin-bottom: 12px;
-}
-.card-titulo {
-  font-size: 16px;
-  font-weight: 700;
-  color: #111827;
-  margin-bottom: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.texto-destaque {
-  font-size: 15px;
-  font-weight: 700;
-  color: #111827;
-}
-.texto-suave {
-  font-size: 13px;
-  color: #374151;
-  margin-top: 3px;
-}
-.resumo-caixa {
-  margin-top: 8px;
-  background: #FFFFFF;
-  border: 1px solid #CBD5E1;
-  border-radius: 10px;
-  padding: 8px 10px;
-  font-size: 13px;
-  font-weight: 700;
-  color: #0F172A;
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.btn-waze-principal {
-  width: 100%;
-  margin-top: 10px;
-  padding: 12px;
-  background: #0099FF;
-  color: #FFFFFF;
-  border: none;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 800;
-  cursor: pointer;
-  text-decoration: none;
-  display: inline-block;
-  text-align: center;
-}
-
-.card-pessoa {
-  background: #FFFFFF;
   border-radius: 14px;
-  padding: 12px;
-  margin-bottom: 10px;
-  border: 1px solid #CBD5E1;
-}
-.card-pessoa:last-child { margin-bottom: 0; }
-.card-pessoa.entregue {
-  opacity: 0.72;
-  background: #F8FAFC;
-}
-.pessoa-cabecalho {
+  padding: 14px;
+  margin-bottom: 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-}
-.pessoa-esq {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-.avatar-membro {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  object-fit: cover;
-  background: #1F2937;
-  color: #FFFFFF;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 15px;
-  font-weight: 700;
-  flex-shrink: 0;
-}
-.nome-membro {
-  font-size: 16px;
-  font-weight: 700;
-  color: #111827;
-}
-.badges-dir {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-  flex-shrink: 0;
-}
-.badge-status {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: #FEF3C7;
-  color: #78350F;
-  white-space: nowrap;
-}
-.badge-passageiro {
-  background: #DBEAFE;
-  color: #1E40AF;
-}
-.badge-aceito {
-  background: #E0F2FE;
-  color: #0369A1;
-}
-.badge-valor {
-  font-size: 12px;
-  font-weight: 800;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: #111827;
-  color: #E5A900;
-  white-space: nowrap;
-}
-.badge-entregue {
-  background: #DCFCE7;
-  color: #166534;
-}
-.grade-info {
-  margin-top: 10px;
-  display: grid;
-  gap: 6px;
-  font-size: 13px;
-  color: #1F2937;
-}
-.linha-info {
-  background: #F8FAFC;
-  border-radius: 10px;
-  padding: 8px 10px;
-}
-.rotulo-info {
-  font-weight: 700;
-  color: #0F172A;
-}
-.linha-destino-edit {
-  display: flex;
-  gap: 6px;
-  margin-top: 6px;
-}
-.input-destino-mini {
-  flex: 1;
-  padding: 7px 9px;
-  font-size: 13px;
-  border: 1px solid #94A3B8;
-  border-radius: 8px;
-  background: #FFFFFF;
-  color: #111827;
-}
-.input-valor-mini {
-  width: 86px;
-  padding: 7px 8px;
-  font-size: 13px;
-  font-weight: 700;
-  border: 1px solid #94A3B8;
-  border-radius: 8px;
-  background: #FFFFFF;
-  color: #111827;
-}
-.btn-salvar-mini {
-  background: #1E293B;
-  color: #FFFFFF;
-  border: none;
-  border-radius: 8px;
-  padding: 7px 10px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.acoes-pessoa {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 10px;
-}
-.btn-acao {
-  background: #F1F5F9;
-  color: #0F172A;
-  border: 1px solid #CBD5E1;
-  border-radius: 9px;
-  padding: 6px 10px;
-  font-size: 12px;
-  font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
-}
-.btn-aceitar {
-  background: #E5A900;
-  color: #111827;
-  border: 1px solid #111827;
-}
-.btn-waze {
-  background: #0099FF;
-  color: #FFFFFF;
-  border: none;
-}
-.btn-waze-dest {
-  background: #0284C7;
-  color: #FFFFFF;
-  border: none;
-}
-.btn-ok {
-  background: #137A48;
-  color: #FFFFFF;
-  border: none;
-}
-
-.tela-interna {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: #F3F4F6;
-  z-index: 9999;
-  overflow-y: auto;
-  padding: 16px;
-}
-.tela-interna.ativa { display: block; }
-.topo-interna {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 14px;
   gap: 8px;
 }
-.topo-interna h2 {
-  margin: 0;
+.titulo {
   font-size: 19px;
-  font-weight: 700;
-  color: #111827;
+  font-weight: 800;
 }
-.btn-voltar {
+.sub {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1F2937;
+  margin-top: 2px;
+}
+.btn-escuro {
   background: #111827;
   color: #FFFFFF;
   border: none;
   border-radius: 10px;
-  padding: 9px 14px;
+  padding: 9px 12px;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
-  flex-shrink: 0;
 }
-.caixa-form {
+.card {
   background: #FFFFFF;
-  border: 1px solid #D1D5DB;
   border-radius: 14px;
   padding: 14px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
+  border: 1px solid #CBD5E1;
+}
+.card-cinza {
+  background: #E5E9EE;
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
 }
 label {
   display: block;
   margin-top: 10px;
   margin-bottom: 4px;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
   color: #111827;
 }
-input[type="text"],
-input[type="email"],
-input[type="tel"],
-input[type="number"],
-select,
-textarea {
+input, select {
   width: 100%;
   padding: 11px;
   font-size: 15px;
-  font-family: Arial, Helvetica, sans-serif;
-  border: 1px solid #9CA3AF;
-  border-radius: 8px;
+  border: 1px solid #94A3B8;
+  border-radius: 10px;
   background: #FFFFFF;
   color: #111827;
 }
-textarea {
-  min-height: 120px;
-  resize: vertical;
-  line-height: 1.4;
-}
-.box-regra-tarifa {
-  margin-top: 10px;
-  background: #FEF3C7;
-  border: 1px solid #F59E0B;
-  border-radius: 10px;
-  padding: 10px;
-  font-size: 13px;
-  color: #78350F;
-  line-height: 1.45;
-}
-.box-previa-cliente {
-  margin-top: 10px;
+.resumo-cliente {
+  margin-top: 12px;
   background: #F8FAFC;
   border: 1px solid #CBD5E1;
   border-radius: 10px;
   padding: 10px;
   font-size: 13px;
+  font-weight: 700;
   color: #0F172A;
   line-height: 1.45;
-}
-.btn-primario {
-  width: 100%;
-  margin-top: 12px;
-  padding: 12px;
-  background: #111827;
-  color: #FFFFFF;
-  border: none;
-  border-radius: 10px;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
 }
 .btn-amarelo {
   width: 100%;
@@ -448,562 +104,466 @@ textarea {
   font-weight: 800;
   cursor: pointer;
 }
-.btn-azul {
+.btn-zap {
+  display: block;
   width: 100%;
-  margin-top: 10px;
-  padding: 12px;
-  background: #0099FF;
-  color: #FFFFFF;
-  border: none;
-  border-radius: 10px;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.btn-verde {
-  width: 100%;
-  margin-top: 10px;
-  padding: 12px;
+  margin-top: 8px;
+  padding: 11px;
   background: #137A48;
   color: #FFFFFF;
-  border: none;
   border-radius: 10px;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
-  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
 }
-.btn-excluir {
+.linha-barra {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.linha-barra button {
+  flex: 1;
+}
+.item-lista {
   background: #FFFFFF;
-  color: #C62828;
-  border: 1px solid #C62828;
+  border: 1px solid #CBD5E1;
+  border-radius: 12px;
+  padding: 11px;
+  margin-top: 8px;
+}
+.item-topo {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 15px;
+}
+.item-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.btn-mini {
+  background: #F1F5F9;
+  color: #0F172A;
+  border: 1px solid #CBD5E1;
   border-radius: 8px;
   padding: 6px 10px;
   font-size: 12px;
   font-weight: 700;
+  text-decoration: none;
   cursor: pointer;
 }
-.foto-linha {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 6px;
+.btn-mini-ok {
+  background: #137A48;
+  color: #FFFFFF;
+  border: none;
 }
-.linha-ponto-item {
+.btn-mini-del {
   background: #FFFFFF;
-  border: 1px solid #CBD5E1;
-  border-radius: 12px;
-  padding: 10px 12px;
-  margin-bottom: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  color: #C62828;
+  border: 1px solid #C62828;
 }
-
+#tela-entregador {
+  display: none;
+}
 #aviso {
   display: none;
   position: fixed;
-  bottom: 20px;
+  bottom: 18px;
   left: 50%;
   transform: translateX(-50%);
   background: #111827;
   color: #FFFFFF;
   padding: 10px 16px;
   border-radius: 10px;
-  font-size: 14px;
-  font-weight: 500;
-  z-index: 10000;
-  max-width: 88%;
-  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  z-index: 999;
 }
 </style>
 </head>
 <body>
 
-<div class="app-container">
-  <div class="topo-app">
-    <div class="topo-linha-1">
-      <div class="marca-topo">
-        <div class="icone-32-entregas" aria-hidden="true">
-          <span class="icone-32-num">32</span>
-          <span class="icone-32-rotulo">ENTREGAS</span>
-        </div>
-        <div>
-          <div class="titulo-app">32 Entregas</div>
-          <div class="sub-app">Entregas &amp; Passageiros &bull; <span id="barra-nuvem">Modo local</span></div>
-        </div>
+<div class="wrap">
+  <!-- PAINEL DO CLIENTE -->
+  <div id="tela-cliente">
+    <div class="topo">
+      <div>
+        <div class="titulo">32 Entregas</div>
+        <div class="sub">Chegada estimada: 2 a 10 min</div>
       </div>
-      <div class="acoes-topo">
-        <button type="button" class="btn-topo" onclick="forcarAtualizacaoGPSAgora()">Atualizar GPS</button>
+      <button type="button" class="btn-escuro" onclick="alternarTela('entregador')">Painel</button>
+    </div>
+
+    <div class="card">
+      <div class="resumo-cliente" id="c-saudacao" style="margin-top:0;">
+        Informe e-mail e telefone para cadastrar ou carregar seus dados.
       </div>
+
+      <label for="c-email">E-mail</label>
+      <input type="email" id="c-email" placeholder="seu@email.com" onchange="buscarCadastroSalvo()">
+
+      <label for="c-zap">Telefone / WhatsApp</label>
+      <input type="tel" id="c-zap" placeholder="(53) 99999-9999" onchange="buscarCadastroSalvo()">
+
+      <label for="c-nome">Nome</label>
+      <input type="text" id="c-nome" placeholder="Seu nome">
+
+      <label for="c-tipo">Serviço</label>
+      <select id="c-tipo" onchange="atualizarPrevia()">
+        <option value="Entrega">Entrega (R$ 12,00 Cassino)</option>
+        <option value="Passageiro">Passageiro (Até 4 km R$ 8,00 | +4 km R$ 2,00/km)</option>
+      </select>
+
+      <label for="c-origem">Endereço de coleta / embarque</label>
+      <input type="text" id="c-origem" placeholder="Rua, número e bairro">
+
+      <label for="c-destino">Endereço de entrega / destino</label>
+      <input type="text" id="c-destino" placeholder="Rua, número e bairro" oninput="atualizarPrevia()">
+
+      <div class="resumo-cliente" id="c-previa">
+        Valor estimado: R$ 12,00 &bull; Chegada: 2 a 10 min
+      </div>
+
+      <button type="button" class="btn-amarelo" onclick="cadastrarPedidoCliente()">Cadastro</button>
+      <a id="c-link-zap" class="btn-zap" target="_blank" rel="noopener" href="https://wa.me/">Chamar no WhatsApp</a>
     </div>
   </div>
 
-  <div class="barra-acoes-rapidas">
-    <button type="button" class="btn-rapido" onclick="abrirTela('tela-pedido-cliente')">Painel Cliente</button>
-    <button type="button" class="btn-rapido" onclick="abrirTela('tela-planilha')">Planilha</button>
-    <button type="button" class="btn-rapido" onclick="abrirTela('tela-clientes')">Cadastro</button>
-    <button type="button" class="btn-rapido" onclick="abrirTela('tela-pontos')">Pontos (<span id="qtd-pontos-rapido">0</span>)</button>
-    <button type="button" class="btn-rapido" onclick="copiarLinkPedido()">Copiar Link</button>
-    <button type="button" class="btn-rapido btn-rapido-zap" onclick="enviarLinkCompletoZap()">Enviar no Zap</button>
-  </div>
-
-  <div class="card-painel">
-    <div class="card-titulo">
-      <span>Onde Estou Agora</span>
-      <span id="dado-hora" style="font-size:13px;color:#374151;">--:--</span>
-    </div>
-    <div id="dado-local" class="texto-destaque">Toque em Atualizar GPS ou Cadastro</div>
-    <div id="dado-destino-topo" class="texto-suave">Próxima parada / destino: Não informado</div>
-    <div id="dado-companhia-topo" class="texto-suave">Clientes / Atendimentos: 0</div>
-    <div class="resumo-caixa">
-      <span id="resumo-concluidos">Concluídos: 0</span>
-      <span id="resumo-valor-total">Total concluído: R$ 0,00</span>
-    </div>
-    <a id="btn-comecar-trajeto" class="btn-waze-principal" target="_blank" rel="noopener" href="https://waze.com/ul">Começar trajeto no Waze</a>
-  </div>
-
-  <div class="card-painel">
-    <div class="card-titulo">
-      <span>Clientes / Rota</span>
-      <button type="button" class="btn-acao" onclick="ordenarPorProximidade()">Ordenar + Calcular km</button>
-    </div>
-    <div id="lista-pessoas"></div>
-  </div>
-</div>
-
-<!-- Painel do Cliente -->
-<div id="tela-pedido-cliente" class="tela-interna">
-  <div class="topo-interna">
-    <h2>32 Entregas &mdash; Painel do Cliente</h2>
-    <button type="button" class="btn-voltar" onclick="abrirPainelEntregador()">Voltar ao Painel</button>
-  </div>
-  <div class="caixa-form" style="border-top:5px solid #E5A900;">
-    <div style="font-size:15px;font-weight:800;color:#111827;margin-bottom:4px;">
-      Solicitar Entrega ou Transporte de Passageiro
-    </div>
-    <div class="box-regra-tarifa">
-      <b>Regras de referência:</b><br>
-      &bull; <b>Entrega no Balneário Cassino:</b> R$ 12,00 fixo.<br>
-      &bull; <b>Passageiro até 4,0 km:</b> R$ 8,00.<br>
-      &bull; <b>Passageiro a partir de 4,1 km:</b> R$ 2,00 por km rodado.<br>
-      &bull; <b>Chegada estimada no cliente:</b> 2 a 10 minutos.
+  <!-- PAINEL DO ENTREGADOR -->
+  <div id="tela-entregador">
+    <div class="topo">
+      <div>
+        <div class="titulo">32 Entregas &mdash; Painel</div>
+        <div class="sub" id="e-resumo">0 pedidos &bull; Concluídos: R$ 0,00</div>
+      </div>
+      <button type="button" class="btn-escuro" onclick="alternarTela('cliente')">Cliente</button>
     </div>
 
-    <label for="ped-tipo">O que você precisa?</label>
-    <select id="ped-tipo" onchange="atualizarPreviaValorCliente()">
-      <option value="Entrega">Entrega de Mercadoria (R$ 12,00 Cassino)</option>
-      <option value="Passageiro">Transporte de Passageiro (Até 4 km R$ 8,00 | 4,1 km+ R$ 2,00/km)</option>
-    </select>
-
-    <label for="ped-nome">Seu Nome / Estabelecimento</label>
-    <input type="text" id="ped-nome" placeholder="Ex: Maria / Loja">
-
-    <label for="ped-whatsapp">Seu WhatsApp / Telefone</label>
-    <input type="tel" id="ped-whatsapp" placeholder="(53) 99999-9999">
-
-    <label for="ped-retirada">Endereço de Coleta / Embarque</label>
-    <input type="text" id="ped-retirada" placeholder="Rua, número e bairro (onde pega)">
-
-    <label for="ped-entrega">Endereço de Entrega / Destino</label>
-    <input type="text" id="ped-entrega" placeholder="Rua, número e bairro de destino">
-
-    <label for="ped-item">Observação (Mercadoria, passageiros, cadeirinha...)</label>
-    <input type="text" id="ped-item" placeholder="Ex: Caixa, 1 passageiro, Pix...">
-
-    <div class="box-previa-cliente">
-      <div id="previa-cliente-rota"><b>Rota:</b> Informe origem e destino para calcular.</div>
-      <div id="previa-cliente-tempo"><b>Tempo estimado de chegada:</b> 2 a 10 min</div>
-      <div id="previa-cliente-valor"><b>Valor estimado:</b> R$ 12,00</div>
+    <div class="linha-barra">
+      <button type="button" class="btn-escuro" onclick="copiarLinkCliente()">Copiar Link Cliente</button>
+      <button type="button" class="btn-escuro" onclick="limparConcluidos()">Limpar Concluídos</button>
     </div>
 
-    <button type="button" class="btn-azul" onclick="calcularRotaEValorCliente()">Calcular rota e valor</button>
-    <a id="btn-waze-cliente-rota" class="btn-primario" style="text-decoration:none;display:block;text-align:center;" target="_blank" rel="noopener" href="https://waze.com/ul">Ver rota no Waze</a>
-    <button type="button" class="btn-amarelo" onclick="enviarPedidoCliente()">Cadastrar e solicitar</button>
-    <a id="btn-zap-cliente-suporte" class="btn-verde" style="text-decoration:none;display:block;text-align:center;" target="_blank" rel="noopener" href="https://wa.me/5553999999999">Falar com o motorista/entregador no WhatsApp</a>
-  </div>
-</div>
-
-<!-- Tela Planilha em Lote -->
-<div id="tela-planilha" class="tela-interna">
-  <div class="topo-interna">
-    <h2>Planilha &amp; Calculadora</h2>
-    <button type="button" class="btn-voltar" onclick="fecharTelasInternas()">Voltar</button>
-  </div>
-
-  <div class="caixa-form" style="border-top:5px solid #E5A900;">
-    <strong>Lançar várias entregas ou corridas</strong>
-    <div class="texto-suave" style="margin-bottom:8px;">
-      1 por linha usando <b>|</b>:<br>
-      <b>Cliente | WhatsApp | Endereço | Obs | Tipo (Entrega ou Passageiro)</b><br>
-      Ex: <code>João | 53999990000 | Av. Rio Grande 450 | 2 pessoas | Passageiro</code>
+    <div class="card-cinza">
+      <div style="font-weight:800;font-size:15px;color:#111827;">Pedidos / Atendimentos</div>
+      <div id="e-lista"></div>
     </div>
-    <label for="texto-planilha">Linhas da Planilha</label>
-    <textarea id="texto-planilha" placeholder="Loja Sul | 53999991111 | Rua do Comércio 120 | Caixa | Entrega&#10;Ana | 53999992222 | Av. Atlântica 800 | Passageiro | Passageiro"></textarea>
-    <button type="button" class="btn-amarelo" onclick="importarPlanilhaEntregas()">Lançar da planilha</button>
-    <button type="button" class="btn-azul" onclick="ordenarPorProximidade(true)">Distribuir no mapa e calcular valores</button>
-  </div>
-</div>
-
-<!-- Tela Pontos / Destinos -->
-<div id="tela-pontos" class="tela-interna">
-  <div class="topo-interna">
-    <h2>Pontos &amp; Destinos (<span id="qtd-pontos">0</span>)</h2>
-    <button type="button" class="btn-voltar" onclick="fecharTelasInternas()">Voltar</button>
-  </div>
-  <div class="caixa-form">
-    <div style="font-size:13px;color:#4B5563;margin-bottom:6px;">
-      Salve pontos de referência ou endereços frequentes para abrir direto no Waze.
-    </div>
-    <label for="nome-novo-ponto">Nome do Ponto / Local</label>
-    <input type="text" id="nome-novo-ponto" placeholder="Ex: Base, Cliente, Esquina...">
-    <label for="endereco-novo-ponto">Endereço lembrado (opcional)</label>
-    <input type="text" id="endereco-novo-ponto" placeholder="Ex: Rua..., número">
-    <button type="button" class="btn-primario" onclick="salvarPontoAtual()">Salvar ponto</button>
-  </div>
-  <div id="lista-pontos"></div>
-</div>
-
-<!-- Tela Cadastro -->
-<div id="tela-clientes" class="tela-interna">
-  <div class="topo-interna">
-    <h2>Cadastro &amp; Calculadora</h2>
-    <button type="button" class="btn-voltar" onclick="fecharTelasInternas()">Voltar</button>
-  </div>
-
-  <div class="caixa-form">
-    <strong>Novo Atendimento (Entrega ou Passageiro)</strong>
-    <label for="cli-tipo">Tipo de Serviço</label>
-    <select id="cli-tipo" onchange="recalcularCampoFormulario()">
-      <option value="Entrega">Entrega (R$ 12,00 Cassino)</option>
-      <option value="Passageiro">Passageiro (Até 4 km R$ 8,00 | 4,1 km+ R$ 2,00/km)</option>
-    </select>
-    <label for="cli-nome">Nome do Cliente / Passageiro</label>
-    <input type="text" id="cli-nome" placeholder="Nome ou comércio">
-    <label for="cli-whatsapp">WhatsApp / Telefone</label>
-    <input type="tel" id="cli-whatsapp" placeholder="(53) 99999-9999">
-    <label for="cli-retirada">Endereço de Coleta / Embarque</label>
-    <input type="text" id="cli-retirada" placeholder="Rua, número e bairro (onde pega)">
-    <label for="cli-destino">Endereço de Entrega / Destino</label>
-    <input type="text" id="cli-destino" placeholder="Rua, número e bairro de destino">
-    <label for="cli-km">Distância em km (opcional para Passageiro)</label>
-    <input type="number" step="0.1" min="0" id="cli-km" placeholder="Ex: 3.5 ou 6.2" oninput="recalcularCampoFormulario()">
-    <label for="cli-valor">Valor Cobrado (R$)</label>
-    <input type="number" step="0.50" min="0" id="cli-valor" value="12.00">
-    <label for="cli-item">Observação</label>
-    <input type="text" id="cli-item" placeholder="Ex: Encomenda, cadeirinha, Pix...">
-    <button type="button" class="btn-amarelo" onclick="cadastrarClienteManual()">Salvar atendimento</button>
-  </div>
-
-  <div class="caixa-form">
-    <strong>Meu Perfil &mdash; 32 Entregas</strong>
-    <label for="ed-foto">Foto da Galeria</label>
-    <div class="foto-linha">
-      <div id="ed-foto-preview" class="avatar-membro">+</div>
-      <input type="file" id="ed-foto" accept="image/*" onchange="processarFoto(this, 'ed')">
-    </div>
-    <label for="ed-apelido">Nome / Apelido</label>
-    <input type="text" id="ed-apelido" placeholder="Ex: Junior">
-    <label for="ed-nome">Nome Completo</label>
-    <input type="text" id="ed-nome" placeholder="Seu nome completo">
-    <label for="ed-endereco">Base / Endereço de Referência</label>
-    <input type="text" id="ed-endereco" placeholder="Rua, número e bairro">
-    <label for="ed-destino">Onde vai / Destino atual</label>
-    <input type="text" id="ed-destino" placeholder="Ex: Próxima parada">
-    <label for="ed-telefone">Telefone</label>
-    <input type="tel" id="ed-telefone" placeholder="(53) 99999-9999">
-    <label for="ed-whatsapp">WhatsApp de Atendimento</label>
-    <input type="tel" id="ed-whatsapp" placeholder="(53) 99999-9999">
-    <label for="ed-email">E-mail</label>
-    <input type="email" id="ed-email" placeholder="seu@email.com">
-    <button type="button" class="btn-primario" onclick="salvarEdicaoCadastro()">Salvar perfil</button>
-    <button type="button" id="btn-protecao-cadastro" class="btn-verde" onclick="toggleProtecao()">Pausar GPS</button>
   </div>
 </div>
 
 <div id="aviso"></div>
 
 <script>
-var watchId = null;
-var monitorando = false;
-var ultimaLatLng = null;
-var ultimaPrecisaoMetros = null;
-var editandoDestinoAtivo = false;
+var CHAVE_PEDIDOS = 'e32_pedidos_limpos';
+var CHAVE_PERFIS = 'e32_perfis_clientes_salvos';
 
-var perfilMemoria = null;
-var clientesMemoria = [];
-var pontosMemoria = [];
-
-var fotoEdicaoTemp = '';
-var cacheRuas = {};
-var cacheCoordsEnd = {};
-var ultimaConsultaRua = 0;
-
-var previaClienteKm = null;
-var previaClienteValor = 12.00;
-
-var modoClienteUrl = false;
-try {
-  var params = new URLSearchParams(window.location.search || '');
-  modoClienteUrl = params.get('pedido') === '1' || params.get('cliente') === '1' || params.get('entrega') === '1';
-} catch (e) {}
-
-function escapeAttr(str) {
-  return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function mostrarAviso(texto) {
+  var el = document.getElementById('aviso');
+  if (!el) return;
+  el.textContent = texto;
+  el.style.display = 'block';
+  clearTimeout(window._tAviso);
+  window._tAviso = setTimeout(function() {
+    el.style.display = 'none';
+  }, 2400);
 }
 
-function calcularValorServico(tipoServico, distKm) {
-  var tipo = String(tipoServico || 'Entrega').toLowerCase();
-  if (tipo.indexOf('passag') !== -1) {
-    if (typeof distKm === 'number' && !isNaN(distKm) && distKm > 4.0) {
-      return Math.round(distKm * 2 * 100) / 100;
-    }
-    return 8.00;
-  }
-  return 12.00;
+function soDigitos(v) {
+  return String(v || '').replace(/\D/g, '');
 }
 
-function formatarMoeda(valor) {
-  var num = parseFloat(valor);
-  if (isNaN(num)) num = 0;
-  return 'R$ ' + num.toFixed(2).replace('.', ',');
-}
-
-function textoTempoChegada(distKm) {
-  if (typeof distKm === 'number' && !isNaN(distKm) && distKm < 9000) {
-    return formatarDistancia(distKm) + ' \u2022 2 a 10 min';
-  }
-  return '2 a 10 min';
-}
-
-function recalcularCampoFormulario() {
+function lerPedidos() {
   try {
-    var tipoEl = document.getElementById('cli-tipo');
-    var kmEl = document.getElementById('cli-km');
-    var valEl = document.getElementById('cli-valor');
-    if (!tipoEl || !valEl) return;
-    var km = kmEl && kmEl.value !== '' ? parseFloat(kmEl.value) : null;
-    var calculado = calcularValorServico(tipoEl.value, km);
-    valEl.value = calculado.toFixed(2);
+    var raw = localStorage.getItem(CHAVE_PEDIDOS);
+    var lista = raw ? JSON.parse(raw) : [];
+    return Array.isArray(lista) ? lista : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function salvarPedidos(lista) {
+  try {
+    localStorage.setItem(CHAVE_PEDIDOS, JSON.stringify(lista));
   } catch (e) {}
 }
 
-function atualizarPreviaValorCliente() {
+function lerPerfis() {
   try {
-    var tipoEl = document.getElementById('ped-tipo');
-    var retEl = document.getElementById('ped-retirada');
-    var entEl = document.getElementById('ped-entrega');
-    var rotaBox = document.getElementById('previa-cliente-rota');
-    var tempoBox = document.getElementById('previa-cliente-tempo');
-    var valBox = document.getElementById('previa-cliente-valor');
-    var wazeLink = document.getElementById('btn-waze-cliente-rota');
-
-    var tipo = tipoEl ? tipoEl.value : 'Entrega';
-    var origem = retEl ? retEl.value.trim() : '';
-    var destino = entEl ? entEl.value.trim() : '';
-
-    previaClienteValor = calcularValorServico(tipo, previaClienteKm);
-
-    if (wazeLink) {
-      wazeLink.href = montarLinkWaze(destino || origem, null, null);
-    }
-
-    if (rotaBox) {
-      var kmTxt = (typeof previaClienteKm === 'number' && !isNaN(previaClienteKm))
-        ? (' \u2022 Dist\u00e2ncia: ' + previaClienteKm.toFixed(1).replace('.', ',') + ' km')
-        : '';
-      rotaBox.innerHTML = '<b>Rota:</b> ' + (destino ? ('Destino ' + escapeAttr(destino)) : 'Informe o endere\u00e7o de destino') + kmTxt;
-    }
-    if (tempoBox) {
-      tempoBox.innerHTML = '<b>Tempo estimado de chegada:</b> 2 a 10 min';
-    }
-    if (valBox) {
-      valBox.innerHTML = '<b>Valor estimado:</b> ' + formatarMoeda(previaClienteValor);
-    }
-  } catch (e) {}
+    var raw = localStorage.getItem(CHAVE_PERFIS);
+    var obj = raw ? JSON.parse(raw) : {};
+    return (obj && typeof obj === 'object') ? obj : {};
+  } catch (e) {
+    return {};
+  }
 }
 
-function calcularRotaEValorCliente() {
+function salvarPerfilUnico(email, zap, nome, origem) {
   try {
-    var tipoEl = document.getElementById('ped-tipo');
-    var retEl = document.getElementById('ped-retirada');
-    var entEl = document.getElementById('ped-entrega');
-    var tipo = tipoEl ? tipoEl.value : 'Entrega';
-    var origemTexto = retEl ? retEl.value.trim() : '';
-    var destinoTexto = entEl ? entEl.value.trim() : '';
-
-    if (!destinoTexto) {
-      mostrarAviso('Informe o endere\u00e7o de destino para calcular.');
-      return;
-    }
-
-    atualizarPreviaValorCliente();
-    mostrarAviso('Calculando rota...');
-
-    var resolverDestino = function(latOrig, lngOrig) {
-      geocodificarEnderecoParaDist(destinoTexto, function(coordsDest) {
-        if (coordsDest && typeof latOrig === 'number' && typeof lngOrig === 'number') {
-          var d = calcularDistanciaKm(latOrig, lngOrig, coordsDest.lat, coordsDest.lng);
-          previaClienteKm = typeof d === 'number' ? Math.round(d * 10) / 10 : null;
-        } else {
-          previaClienteKm = null;
-        }
-        previaClienteValor = calcularValorServico(tipo, previaClienteKm);
-        atualizarPreviaValorCliente();
-        mostrarAviso('Chegada: 2 a 10 min \u2022 ' + formatarMoeda(previaClienteValor));
-      });
+    var em = String(email || '').trim().toLowerCase();
+    var tel = soDigitos(zap);
+    if (!em && !tel) return;
+    var base = lerPerfis();
+    var dados = {
+      email: em,
+      zap: String(zap || '').trim(),
+      nome: String(nome || '').trim(),
+      origem: String(origem || '').trim()
     };
-
-    if (origemTexto) {
-      geocodificarEnderecoParaDist(origemTexto, function(coordsOrig) {
-        resolverDestino(coordsOrig ? coordsOrig.lat : null, coordsOrig ? coordsOrig.lng : null);
-      });
-    } else if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        function(pos) {
-          resolverDestino(pos.coords.latitude, pos.coords.longitude);
-        },
-        function() {
-          resolverDestino(null, null);
-        },
-        { enableHighAccuracy: true, maximumAge: 10000, timeout: 8000 }
-      );
-    } else {
-      resolverDestino(null, null);
-    }
+    if (em) base['em_' + em] = dados;
+    if (tel) base['tel_' + tel] = dados;
+    base['ultimo'] = dados;
+    localStorage.setItem(CHAVE_PERFIS, JSON.stringify(base));
   } catch (e) {}
 }
 
-function mostrarAviso(msg) {
-  try {
-    var el = document.getElementById('aviso');
-    if (!el) return;
-    el.textContent = msg;
-    el.style.display = 'block';
-    clearTimeout(window._avisoTimer);
-    window._avisoTimer = setTimeout(function() { el.style.display = 'none'; }, 2600);
-  } catch (e) {}
-}
+function buscarCadastroSalvo(carregarUltimo) {
+  var base = lerPerfis();
+  var emailEl = document.getElementById('c-email');
+  var zapEl = document.getElementById('c-zap');
+  var nomeEl = document.getElementById('c-nome');
+  var origEl = document.getElementById('c-origem');
+  var saudEl = document.getElementById('c-saudacao');
 
-function registrarStatusGps(texto) {
-  try {
-    var el = document.getElementById('barra-nuvem');
-    if (!el) return;
-    el.textContent = texto ? ('Ativo \u2022 ' + texto) : 'Ativo';
-  } catch (e) {}
-}
+  var em = emailEl ? emailEl.value.trim().toLowerCase() : '';
+  var tel = zapEl ? soDigitos(zapEl.value) : '';
 
-function abrirTela(idTela) {
-  try {
-    var telas = document.querySelectorAll('.tela-interna');
-    for (var i = 0; i < telas.length; i++) {
-      telas[i].classList.remove('ativa');
+  var achado = null;
+  if (em && base['em_' + em]) achado = base['em_' + em];
+  else if (tel && base['tel_' + tel]) achado = base['tel_' + tel];
+  else if (carregarUltimo && base['ultimo']) achado = base['ultimo'];
+
+  if (achado) {
+    if (emailEl && !emailEl.value && achado.email) emailEl.value = achado.email;
+    if (zapEl && !zapEl.value && achado.zap) zapEl.value = achado.zap;
+    if (nomeEl && achado.nome) nomeEl.value = achado.nome;
+    if (origEl && !origEl.value && achado.origem) origEl.value = achado.origem;
+    if (saudEl) {
+      saudEl.textContent = 'Cadastro encontrado: ' + (achado.nome || 'Cliente') + '. Dados carregados.';
     }
-    if (idTela) {
-      var alvo = document.getElementById(idTela);
-      if (alvo) alvo.classList.add('ativa');
-    }
-    if (idTela === 'tela-pontos') renderizarPontos();
-    if (idTela === 'tela-pedido-cliente') {
-      previaClienteKm = null;
-      atualizarPreviaValorCliente();
-      atualizarBotaoZapSuporte();
-    }
-  } catch (e) {}
-}
-
-function fecharTelasInternas() {
-  abrirTela(null);
-}
-
-function abrirPainelEntregador() {
-  try {
-    if (window.history && window.history.replaceState && modoClienteUrl) {
-      var limpo = window.location.origin + window.location.pathname;
-      window.history.replaceState({}, '', limpo);
-    }
-  } catch (e) {}
-  modoClienteUrl = false;
-  fecharTelasInternas();
-  atualizarTela();
-  iniciarProtecaoAutomatica();
-}
-
-function chaveLimpa(texto) {
-  return String(texto || 'cliente').toLowerCase().trim().replace(/[^a-z0-9]/g, '_');
-}
-
-function chaveUnicaCliente(c) {
-  if (!c) return 'cliente_padrao';
-  if (c.idCliente) return chaveLimpa(c.idCliente);
-  var base = (c.nome || c.apelido || 'cliente') + '_' + (c.destino || c.retirada || '');
-  return chaveLimpa(base);
-}
-
-function rotuloCurto(perfil) {
-  if (!perfil) return '';
-  if (perfil.apelido && perfil.apelido.trim()) return perfil.apelido.trim();
-  if (perfil.nome && perfil.nome.trim()) return perfil.nome.trim().split(/\s+/)[0];
-  return '';
-}
-
-function iniciaisCurto(texto) {
-  if (!texto) return '+';
-  var limpo = String(texto).trim();
-  if (limpo.length <= 2) return limpo.toUpperCase();
-  var partes = limpo.split(/\s+/);
-  if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
-  return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
-}
-
-function digitosTelefone(tel) {
-  return String(tel || '').replace(/\D/g, '');
-}
-
-function parecerCoordenadas(texto) {
-  if (!texto) return false;
-  return /^-?\d{1,3}\.\d+\s*,\s*-?\d{1,3}\.\d+$/.test(String(texto).trim());
-}
-
-function textoRuaSeguro(texto, fallbackEndereco) {
-  var limpo = String(texto || '').trim();
-  if (limpo && !parecerCoordenadas(limpo)) return limpo;
-  var endLimpo = String(fallbackEndereco || '').trim();
-  if (endLimpo && !parecerCoordenadas(endLimpo)) return endLimpo;
-  return 'Aguardando GPS...';
-}
-
-function calcularDistanciaKm(lat1, lon1, lat2, lon2) {
-  if (typeof lat1 !== 'number' || typeof lon1 !== 'number' || typeof lat2 !== 'number' || typeof lon2 !== 'number') {
-    return null;
   }
-  var R = 6371;
-  var dLat = (lat2 - lat1) * Math.PI / 180;
-  var dLon = (lon2 - lon1) * Math.PI / 180;
-  var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-          Math.sin(dLon / 2) * Math.sin(dLon / 2);
-  var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return R * c;
 }
 
-function formatarDistancia(distKm) {
-  if (typeof distKm !== 'number' || isNaN(distKm)) return null;
-  if (distKm < 1) return Math.round(distKm * 1000) + ' m';
-  return distKm.toFixed(1).replace('.', ',') + ' km';
+function formatarRS(valor) {
+  var n = parseFloat(valor);
+  if (isNaN(n)) n = 0;
+  return 'R$ ' + n.toFixed(2).replace('.', ',');
 }
 
-function montarLinkWaze(destinoTexto, lat, lng) {
-  var dest = String(destinoTexto || '').trim();
-  if (dest) {
-    return 'https://waze.com/ul?q=' + encodeURIComponent(dest) + '&navigate=yes';
+function calcularValor(tipo) {
+  return tipo === 'Passageiro' ? 8.00 : 12.00;
+}
+
+function atualizarPrevia() {
+  var tipoEl = document.getElementById('c-tipo');
+  var destEl = document.getElementById('c-destino');
+  var prevEl = document.getElementById('c-previa');
+  var zapEl = document.getElementById('c-link-zap');
+
+  var tipo = tipoEl ? tipoEl.value : 'Entrega';
+  var destino = destEl ? destEl.value.trim() : '';
+  var valor = calcularValor(tipo);
+
+  if (prevEl) {
+    prevEl.textContent = 'Valor estimado: ' + formatarRS(valor) + ' \u2022 Chegada: 2 a 10 min' + (destino ? (' \u2022 Destino: ' + destino) : '');
   }
-  if (typeof lat === 'number' && typeof lng === 'number') {
-    return 'https://waze.com/ul?ll=' + encodeURIComponent(lat + ',' + lng) + '&navigate=yes';
+  if (zapEl) {
+    var msg = 'Ol\u00e1, gostaria de solicitar ' + (tipo === 'Passageiro' ? 'transporte de passageiro' : 'entrega') + (destino ? (' para ' + destino) : '') + ' pelo 32 Entregas (chegada: 2 a 10 min).';
+    zapEl.href = 'https://wa.me/?text=' + encodeURIComponent(msg);
   }
-  return 'https://waze.com/ul';
 }
 
-function obterLinkCompletoCliente() {
-  var base = (window.location.href || '').split('#')[0].split('?')[0];
-  if (!
+function cadastrarPedidoCliente() {
+  var tipoEl = document.getElementById('c-tipo');
+  var emailEl = document.getElementById('c-email');
+  var zapEl = document.getElementById('c-zap');
+  var nomeEl = document.getElementById('c-nome');
+  var origEl = document.getElementById('c-origem');
+  var destEl = document.getElementById('c-destino');
+
+  var tipo = tipoEl ? tipoEl.value : 'Entrega';
+  var email = emailEl ? emailEl.value.trim() : '';
+  var zap = zapEl ? zapEl.value.trim() : '';
+  var nome = nomeEl ? nomeEl.value.trim() : '';
+  var origem = origEl ? origEl.value.trim() : '';
+  var destino = destEl ? destEl.value.trim() : '';
+
+  if (!nome || (!email && !zap) || (!origem && !destino)) {
+    mostrarAviso('Informe nome, e-mail ou telefone e endereço.');
+    return;
+  }
+
+  salvarPerfilUnico(email, zap, nome, origem);
+
+  var lista = lerPedidos();
+  lista.unshift({
+    id: 'p_' + Date.now(),
+    tipo: tipo,
+    nome: nome,
+    email: email,
+    zap: zap,
+    origem: origem,
+    destino: destino,
+    valor: calcularValor(tipo),
+    concluido: false
+  });
+  salvarPedidos(lista);
+
+  if (destEl) destEl.value = '';
+  atualizarPrevia();
+  renderizarPainel();
+  mostrarAviso('Cadastro salvo e pedido enviado!');
+}
+
+function alternarConcluido(id) {
+  var lista = lerPedidos().map(function(item) {
+    if (item.id === id) item.concluido = !item.concluido;
+    return item;
+  });
+  salvarPedidos(lista);
+  renderizarPainel();
+}
+
+function excluirPedido(id) {
+  var lista = lerPedidos().filter(function(item) {
+    return item.id !== id;
+  });
+  salvarPedidos(lista);
+  renderizarPainel();
+}
+
+function limparConcluidos() {
+  var lista = lerPedidos().filter(function(item) {
+    return !item.concluido;
+  });
+  salvarPedidos(lista);
+  renderizarPainel();
+  mostrarAviso('Concluídos removidos.');
+}
+
+function renderizarPainel() {
+  var lista = lerPedidos();
+  var box = document.getElementById('e-lista');
+  var res = document.getElementById('e-resumo');
+  if (!box) return;
+
+  var totalConcluido = 0;
+  var pendentes = 0;
+
+  lista.forEach(function(item) {
+    if (item.concluido) totalConcluido += parseFloat(item.valor || 0);
+    else pendentes++;
+  });
+
+  if (res) {
+    res.textContent = pendentes + ' pendente(s) \u2022 Concluídos: ' + formatarRS(totalConcluido);
+  }
+
+  if (lista.length === 0) {
+    box.innerHTML = '<div style="margin-top:8px;font-size:13px;color:#374151;">Nenhum pedido cadastrado ainda.</div>';
+    return;
+  }
+
+  box.innerHTML = '';
+  lista.forEach(function(item) {
+    var div = document.createElement('div');
+    div.className = 'item-lista';
+
+    var alvoWaze = item.destino || item.origem || '';
+    var digZap = soDigitos(item.zap);
+    var numZap = digZap ? (digZap.indexOf('55') === 0 ? digZap : '55' + digZap) : '';
+
+    var topo = document.createElement('div');
+    topo.className = 'item-topo';
+    topo.innerHTML = '<span>' + item.nome + ' (' + item.tipo + ')</span><span>' + formatarRS(item.valor) + (item.concluido ? ' \u2022 OK' : '') + '</span>';
+
+    var contatoTxt = [item.zap, item.email].filter(Boolean).join(' \u2022 ');
+    var info = document.createElement('div');
+    info.style.cssText = 'font-size:13px;color:#374151;margin-top:4px;';
+    info.textContent = (contatoTxt ? (contatoTxt + ' \u2022 ') : '') +
+      (item.origem ? ('De: ' + item.origem + ' ') : '') +
+      (item.destino ? ('\u2192 Para: ' + item.destino) : '') +
+      ' \u2022 2 a 10 min';
+
+    var acoes = document.createElement('div');
+    acoes.className = 'item-acoes';
+
+    if (alvoWaze) {
+      var aWaze = document.createElement('a');
+      aWaze.className = 'btn-mini';
+      aWaze.target = '_blank';
+      aWaze.rel = 'noopener';
+      aWaze.href = 'https://waze.com/ul?q=' + encodeURIComponent(alvoWaze) + '&navigate=yes';
+      aWaze.textContent = 'Waze';
+      acoes.appendChild(aWaze);
+    }
+
+    if (numZap) {
+      var aZap = document.createElement('a');
+      aZap.className = 'btn-mini';
+      aZap.target = '_blank';
+      aZap.rel = 'noopener';
+      aZap.href = 'https://wa.me/' + numZap + '?text=' + encodeURIComponent('Ol\u00e1 ' + item.nome + ', pedido aceito no 32 Entregas. Chegada estimada: 2 a 10 min.');
+      aZap.textContent = 'Avisar Zap';
+      acoes.appendChild(aZap);
+    }
+
+    var btnOk = document.createElement('button');
+    btnOk.type = 'button';
+    btnOk.className = 'btn-mini btn-mini-ok';
+    btnOk.textContent = item.concluido ? 'Reabrir' : 'Concluir';
+    btnOk.onclick = function() { alternarConcluido(item.id); };
+    acoes.appendChild(btnOk);
+
+    var btnDel = document.createElement('button');
+    btnDel.type = 'button';
+    btnDel.className = 'btn-mini btn-mini-del';
+    btnDel.textContent = 'Excluir';
+    btnDel.onclick = function() { excluirPedido(item.id); };
+    acoes.appendChild(btnDel);
+
+    div.appendChild(topo);
+    div.appendChild(info);
+    div.appendChild(acoes);
+    box.appendChild(div);
+  });
+}
+
+function alternarTela(qual) {
+  var cli = document.getElementById('tela-cliente');
+  var ent = document.getElementById('tela-entregador');
+  if (qual === 'entregador') {
+    if (cli) cli.style.display = 'none';
+    if (ent) ent.style.display = 'block';
+    renderizarPainel();
+  } else {
+    if (ent) ent.style.display = 'none';
+    if (cli) cli.style.display = 'block';
+    buscarCadastroSalvo(true);
+    atualizarPrevia();
+  }
+}
+
+function copiarLinkCliente() {
+  var url = window.location.origin + window.location.pathname;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(function() {
+      mostrarAviso('Link copiado!');
+    }).catch(function() {
+      mostrarAviso(url);
+    });
+  } else {
+    mostrarAviso(url);
+  }
+}
+
+buscarCadastroSalvo(true);
+atualizarPrevia();
+renderizarPainel();
+</script>
+</body>
+</html>
