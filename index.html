@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>32 Drive &amp; Entregas</title>
+<title>32 Drive &amp; 32 Entregas</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
@@ -14,16 +14,17 @@ body{margin:0;background:#141820;color:#111;padding:12px}
 input,select{width:100%;padding:9px;margin:5px 0 8px;border:1px solid #94A3B8;border-radius:8px;font-size:14px}
 button,a.btn{background:#111827;color:#fff;border:none;padding:8px 11px;border-radius:8px;font-weight:700;font-size:12px;text-decoration:none;cursor:pointer;display:inline-block;margin:2px}
 .am{background:#E5A900;color:#111;width:100%;padding:11px;font-size:14px;border:2px solid #111}
-.wz{background:#0099FF}.zp{background:#137A48}
+.wz{background:#0099FF}.zp{background:#137A48}.ac{background:#F59E0B;color:#111}
 .item{border:1px solid #CBD5E1;border-radius:10px;padding:9px;margin-top:8px;font-size:13px}
 .previa{background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;padding:9px;font-size:13px;font-weight:700;margin:6px 0 8px}
+.status-ok{background:#DCFCE7;border:1px solid #16A34A;color:#14532D;border-radius:8px;padding:9px;font-size:13px;font-weight:800;margin-bottom:8px;display:none}
 #mapa{width:100%;height:210px;border-radius:10px;border:1px solid #94A3B8;margin:8px 0;background:#E2E8F0}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="topo">
-    <span>32 Drive &amp; Entregas</span>
+    <span>32 Drive &amp; 32 Entregas</span>
     <div>
       <button type="button" onclick="ver('p')">Painel</button>
       <button type="button" onclick="ver('c')">Cliente</button>
@@ -31,12 +32,18 @@ button,a.btn{background:#111827;color:#fff;border:none;padding:8px 11px;border-r
     </div>
   </div>
 
+  <!-- PAINEL MOTORISTA -->
   <div id="p" class="card">
-    <b>Pedidos / Corridas</b>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;flex-wrap:wrap">
+      <b>Pedidos / Corridas</b>
+      <button type="button" onclick="copiarLinkCliente()">Copiar Link Cliente</button>
+    </div>
     <div id="lista-p"></div>
   </div>
 
+  <!-- PAINEL CLIENTE -->
   <div id="c" class="card" style="display:none">
+    <div id="c-status" class="status-ok"></div>
     <b>Novo Pedido + Mapa + WhatsApp</b>
     <select id="c-tipo" onchange="atualizarPrevia()">
       <option value="Entrega">Entrega (R$ 12,00 Cassino)</option>
@@ -56,6 +63,7 @@ button,a.btn{background:#111827;color:#fff;border:none;padding:8px 11px;border-r
     <a id="zap-cliente" class="btn zp" style="width:100%;text-align:center;padding:11px;margin-top:6px" target="_blank" rel="noopener" href="https://wa.me/">Enviar Pedido pelo WhatsApp</a>
   </div>
 
+  <!-- MOTORISTAS -->
   <div id="m" class="card" style="display:none">
     <b>Cadastro Motorista (Rio Grande/RS)</b>
     <input id="m-nome" placeholder="Nome completo">
@@ -69,12 +77,28 @@ button,a.btn{background:#111827;color:#fff;border:none;padding:8px 11px;border-r
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-var P=JSON.parse(localStorage.getItem('p32')||'[]'),M=JSON.parse(localStorage.getItem('m32')||'[]'),mapa=null,camada=null,kmRota=null;
+var P=[],M=[],mapa=null,camada=null,kmRota=null;
+try{P=JSON.parse(localStorage.getItem('p32')||'[]');if(!Array.isArray(P))P=[];}catch(e){P=[];}
+try{M=JSON.parse(localStorage.getItem('m32')||'[]');if(!Array.isArray(M))M=[];}catch(e){M=[];}
+
+function salvarStorage(){
+  try{localStorage.setItem('p32',JSON.stringify(P));}catch(e){}
+  try{localStorage.setItem('m32',JSON.stringify(M));}catch(e){}
+}
 
 function ver(t){
-  ['p','c','m'].forEach(function(x){document.getElementById(x).style.display=x==t?'block':'none';});
-  if(t==='c'){iniciarMapa();atualizarPrevia();}
-  render();
+  var alvo=(t==='c'||t==='m')?t:'p';
+  ['p','c','m'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el)el.style.display=(id===alvo)?'block':'none';
+  });
+  if(alvo==='c'){
+    try{atualizarStatusCliente();}catch(e){}
+    try{atualizarPrevia();}catch(e){}
+    try{iniciarMapa();}catch(e){}
+  }else{
+    try{render();}catch(e){}
+  }
 }
 
 function iniciarMapa(){
@@ -85,7 +109,7 @@ function iniciarMapa(){
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'OSM'}).addTo(mapa);
       camada=L.layerGroup().addTo(mapa);
     }
-    setTimeout(function(){if(mapa)mapa.invalidateSize();},120);
+    setTimeout(function(){try{if(mapa)mapa.invalidateSize();}catch(e){}},150);
   }catch(e){}
 }
 
@@ -116,11 +140,12 @@ function tracarMapa(){
   iniciarMapa();
   var o=document.getElementById('c-orig').value,d=document.getElementById('c-dest').value;
   Promise.all([geo(o),geo(d)]).then(function(res){
-    if(!mapa||!camada)return;
-    camada.clearLayers();
     var p1=res[0],p2=res[1],pts=[];
-    if(p1){L.marker(p1).addTo(camada).bindPopup('Origem');pts.push(p1);}
-    if(p2){L.marker(p2).addTo(camada).bindPopup('Destino');pts.push(p2);}
+    if(mapa&&camada){
+      camada.clearLayers();
+      if(p1){L.marker(p1).addTo(camada).bindPopup('Origem');pts.push(p1);}
+      if(p2){L.marker(p2).addTo(camada).bindPopup('Destino');pts.push(p2);}
+    }
     if(p1&&p2){
       var url='https://router.project-osrm.org/route/v1/driving/'+p1[1]+','+p1[0]+';'+p2[1]+','+p2[0]+'?overview=full&geometries=geojson';
       fetch(url)
@@ -128,9 +153,152 @@ function tracarMapa(){
         .then(function(data){
           if(data&&data.routes&&data.routes[0]){
             kmRota=Math.round((data.routes[0].distance/1000)*10)/10;
-            var coords=data.routes[0].geometry.coordinates.map(function(c){return [c[1],c[0]];});
-            var linha=L.polyline(coords,{color:'#111827',weight:4}).addTo(camada);
-            mapa.fitBounds(linha.getBounds(),{padding:[20,20]});
+            if(mapa&&camada){
+              var coords=data.routes[0].geometry.coordinates.map(function(c){return [c[1],c[0]];});
+              var linha=L.polyline(coords,{color:'#111827',weight:4}).addTo(camada);
+              mapa.fitBounds(linha.getBounds(),{padding:[20,20]});
+            }
           }else{
             kmRota=null;
-            
+            if(mapa&&camada){L.polyline(pts,{color:'#111827',weight:4}).addTo(camada);mapa.fitBounds(pts,{padding:[20,20]});}
+          }
+          atualizarPrevia();
+        })
+        .catch(function(){
+          kmRota=null;
+          if(mapa&&camada){L.polyline(pts,{color:'#111827',weight:4}).addTo(camada);mapa.fitBounds(pts,{padding:[20,20]});}
+          atualizarPrevia();
+        });
+    }else if(pts.length===1){
+      kmRota=null;
+      if(mapa)mapa.setView(pts[0],14);
+      atualizarPrevia();
+    }
+  });
+}
+
+function usarGPS(){
+  try{
+    if(!navigator.geolocation)return alert('GPS indisponível');
+    navigator.geolocation.getCurrentPosition(function(p){
+      document.getElementById('c-orig').value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);
+      tracarMapa();
+    });
+  }catch(e){}
+}
+
+function calcularValor(tipo){
+  if(tipo==='Passageiro'){
+    if(typeof kmRota==='number'&&!isNaN(kmRota)&&kmRota>4){
+      return Math.round((kmRota*2)*100)/100;
+    }
+    return 8;
+  }
+  return 12;
+}
+
+function formatarRS(v){
+  var n=parseFloat(v);if(isNaN(n))n=0;
+  return 'R$ '+n.toFixed(2).replace('.',',');
+}
+
+function atualizarPrevia(){
+  var t=document.getElementById('c-tipo').value,n=document.getElementById('c-nome').value,o=document.getElementById('c-orig').value,d=document.getElementById('c-dest').value;
+  var val=calcularValor(t);
+  var kmTxt=(t==='Passageiro'&&typeof kmRota==='number')?' • '+kmRota.toFixed(1).replace('.',',')+' km':'';
+  document.getElementById('c-previa').textContent='Valor estimado: '+formatarRS(val)+kmTxt;
+  var msg='Olá, solicitação 32 Drive/32 Entregas ('+t+')'+(n?' - Cliente: '+n:'')+(o?' | Origem: '+o:'')+(d?' | Destino: '+d:'')+(typeof kmRota==='number'?' | Distância: '+kmRota+' km':'')+' | Valor: '+formatarRS(val);
+  document.getElementById('zap-cliente').href='https://wa.me/?text='+encodeURIComponent(msg);
+}
+
+function atualizarStatusCliente(){
+  var box=document.getElementById('c-status');
+  if(!box)return;
+  var aceito=null;
+  for(var i=0;i<P.length;i++){if(P[i].aceito){aceito=P[i];break;}}
+  var q=(location.search||'')+(location.hash||'');
+  if(aceito||q.indexOf('aceito')!==-1){
+    box.style.display='block';
+    box.textContent=(aceito&&aceito.n?aceito.n+': ':'')+'Pedido ACEITO • Motorista a caminho'+(aceito&&aceito.min?' ('+aceito.min+' min)':'');
+  }else{
+    box.style.display='none';
+  }
+}
+
+function addPed(){
+  var n=document.getElementById('c-nome').value,z=document.getElementById('c-zap').value,o=document.getElementById('c-orig').value,d=document.getElementById('c-dest').value,t=document.getElementById('c-tipo').value;
+  if(!n||!o)return alert('Preencha nome e origem');
+  var val=calcularValor(t);
+  P.unshift({id:Date.now(),n:n,z:z,o:o,d:d,t:t,val:val,km:kmRota,aceito:false,min:null,ok:0});
+  salvarStorage();
+  kmRota=null;
+  ver('p');
+}
+
+function aceitarPed(i,min){
+  if(!P[i])return;
+  P[i].aceito=true;
+  P[i].min=min;
+  salvarStorage();
+  render();
+}
+
+function addMot(){
+  var n=document.getElementById('m-nome').value,z=document.getElementById('m-zap').value,v=document.getElementById('m-veic').value,t=document.getElementById('m-tipo').value;
+  if(!n||!v)return alert('Preencha nome e veículo');
+  M.unshift({n:n,z:z,v:v,t:t});
+  salvarStorage();
+  render();
+}
+
+function copiarLinkCliente(){
+  var base=location.href.split('?')[0].split('#')[0]+'?cliente=1';
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(base).then(function(){alert('Link do cliente copiado:\n'+base);}).catch(function(){prompt('Copie o link do cliente:',base);});
+  }else{
+    prompt('Copie o link do cliente:',base);
+  }
+}
+
+function render(){
+  var lp=document.getElementById('lista-p');
+  if(lp){
+    lp.innerHTML=P.length?P.map(function(x,i){
+      var num=(x.z||'').replace(/\D/g,'');
+      var linkCli=location.href.split('?')[0].split('#')[0]+'?cliente=1'+(x.aceito?'&aceito=1':'');
+      var zHref=num?'https://wa.me/55'+num+'?text='+encodeURIComponent('Olá '+x.n+', aqui é do 32 Drive/32 Entregas.'+(x.aceito?' Seu pedido foi ACEITO ('+(x.min||'')+' min).':'')+' De '+x.o+' para '+x.d+' ('+formatarRS(x.val)+'). Acompanhe: '+linkCli):'https://wa.me/';
+      var kmInfo=(typeof x.km==='number')?' ('+x.km.toFixed(1).replace('.',',')+' km)':'';
+      var stAceito=x.aceito?' • ACEITO'+(x.min?' ('+x.min+' min)':''):'';
+      return '<div class="item"><b>'+x.n+'</b> ('+x.t+kmInfo+' • '+formatarRS(x.val)+stAceito+') '+(x.ok?'✅':'')+'<br>De: '+x.o+' → '+x.d+'<br>'
+        +'<button type="button" class="ac" onclick="aceitarPed('+i+',5)">Aceitar 5m</button>'
+        +'<button type="button" class="ac" onclick="aceitarPed('+i+',10)">10m</button>'
+        +'<a class="btn wz" href="https://waze.com/ul?q='+encodeURIComponent(x.o)+'&navigate=yes">Waze</a>'
+        +'<a class="btn zp" target="_blank" rel="noopener" href="'+zHref+'">Zap</a>'
+        +'<button type="button" onclick="P['+i+'].ok^=1;salvarStorage();render()">OK</button>'
+        +'<button type="button" onclick="P.splice('+i+',1);salvarStorage();render()">X</button></div>';
+    }).join(''):'<p>Sem pedidos.</p>';
+  }
+  var lm=document.getElementById('lista-m');
+  if(lm){
+    lm.innerHTML=M.map(function(x){return '<div class="item"><b>'+x.n+'</b> ('+x.t+')<br>'+x.v+' • '+x.z+'</div>';}).join('');
+  }
+}
+
+window.addEventListener('storage',function(){
+  try{P=JSON.parse(localStorage.getItem('p32')||'[]');}catch(e){}
+  try{M=JSON.parse(localStorage.getItem('m32')||'[]');}catch(e){}
+  render();
+  atualizarStatusCliente();
+});
+
+var inicioUrl=((location.search||'')+(location.hash||'')).toLowerCase();
+if(inicioUrl.indexOf('cliente')!==-1){
+  ver('c');
+}else if(inicioUrl.indexOf('motorista')!==-1){
+  ver('m');
+}else{
+  ver('p');
+}
+</script>
+</body>
+</html>
