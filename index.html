@@ -16,6 +16,7 @@ button,a.btn{background:#111827;color:#fff;border:none;padding:8px 11px;border-r
 .am{background:#E5A900;color:#111;width:100%;padding:11px;font-size:14px;border:2px solid #111}
 .wz{background:#0099FF}.zp{background:#137A48}
 .item{border:1px solid #CBD5E1;border-radius:10px;padding:9px;margin-top:8px;font-size:13px}
+.previa{background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;padding:9px;font-size:13px;font-weight:700;margin:6px 0 8px}
 #mapa{width:100%;height:210px;border-radius:10px;border:1px solid #94A3B8;margin:8px 0;background:#E2E8F0}
 </style>
 </head>
@@ -37,19 +38,20 @@ button,a.btn{background:#111827;color:#fff;border:none;padding:8px 11px;border-r
 
   <div id="c" class="card" style="display:none">
     <b>Novo Pedido + Mapa + WhatsApp</b>
-    <select id="c-tipo" onchange="atualizarZapCliente()">
-      <option>Entrega (R$ 12)</option>
-      <option>Passageiro (R$ 8+)</option>
+    <select id="c-tipo" onchange="atualizarPrevia()">
+      <option value="Entrega">Entrega (R$ 12,00 Cassino)</option>
+      <option value="Passageiro">Passageiro (Até 4 km R$ 8,00 | Acima de 4 km: km total × R$ 2,00)</option>
     </select>
-    <input id="c-nome" placeholder="Seu nome" oninput="atualizarZapCliente()">
-    <input id="c-zap" placeholder="WhatsApp (53999999999)" oninput="atualizarZapCliente()">
-    <input id="c-orig" placeholder="Origem / Coleta" oninput="atualizarZapCliente()" onchange="tracarMapa()">
-    <input id="c-dest" placeholder="Destino / Entrega" oninput="atualizarZapCliente()" onchange="tracarMapa()">
+    <input id="c-nome" placeholder="Seu nome" oninput="atualizarPrevia()">
+    <input id="c-zap" placeholder="WhatsApp (53999999999)" oninput="atualizarPrevia()">
+    <input id="c-orig" placeholder="Origem / Coleta (ex: Cassino, Rio Grande)" oninput="atualizarPrevia()" onchange="tracarMapa()">
+    <input id="c-dest" placeholder="Destino / Entrega (ex: FURG, Rio Grande)" oninput="atualizarPrevia()" onchange="tracarMapa()">
     <div>
       <button type="button" onclick="usarGPS()">Meu GPS</button>
-      <button type="button" onclick="tracarMapa()">Ver no Mapa</button>
+      <button type="button" onclick="tracarMapa()">Calcular Rota e Valor</button>
     </div>
     <div id="mapa"></div>
+    <div class="previa" id="c-previa">Valor estimado: R$ 12,00</div>
     <button type="button" class="am" onclick="addPed()">Solicitar no Painel</button>
     <a id="zap-cliente" class="btn zp" style="width:100%;text-align:center;padding:11px;margin-top:6px" target="_blank" rel="noopener" href="https://wa.me/">Enviar Pedido pelo WhatsApp</a>
   </div>
@@ -67,81 +69,147 @@ button,a.btn{background:#111827;color:#fff;border:none;padding:8px 11px;border-r
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-var P=JSON.parse(localStorage.getItem('p32')||'[]'),M=JSON.parse(localStorage.getItem('m32')||'[]'),mapa=null,camada=null;
+var P=JSON.parse(localStorage.getItem('p32')||'[]'),M=JSON.parse(localStorage.getItem('m32')||'[]'),mapa=null,camada=null,kmRota=null;
+
 function ver(t){
   ['p','c','m'].forEach(function(x){document.getElementById(x).style.display=x==t?'block':'none';});
-  if(t==='c'){iniciarMapa();atualizarZapCliente();}
+  if(t==='c'){iniciarMapa();atualizarPrevia();}
   render();
 }
+
 function iniciarMapa(){
   try{
     if(!window.L)return;
     if(!mapa){
-      mapa=L.map('mapa').setView([-32.18,-52.16],13);
+      mapa=L.map('mapa').setView([-32.18,-52.16],12);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'OSM'}).addTo(mapa);
       camada=L.layerGroup().addTo(mapa);
     }
     setTimeout(function(){if(mapa)mapa.invalidateSize();},120);
   }catch(e){}
 }
+
+function limparPontoLocal(txt){
+  return String(txt||'').trim().replace(/\bpr[eé]dio\s*\d+\b/gi,'').replace(/\s{2,}/g,' ').trim();
+}
+
 function geo(txt){
-  var s=(txt||'').trim();if(!s)return Promise.resolve(null);
+  var s=limparPontoLocal(txt);
+  if(!s)return Promise.resolve(null);
   var c=s.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
   if(c)return Promise.resolve([parseFloat(c[1]),parseFloat(c[2])]);
-  var q=s.toLowerCase().indexOf('rio grande')===-1?s+', Rio Grande, RS':s;
+  var baixo=s.toLowerCase();
+  if(baixo.indexOf('furg')!==-1||baixo.indexOf('carreiros')!==-1){
+    return Promise.resolve([-32.0756,-52.1642]);
+  }
+  if(baixo==='cassino'||baixo==='balneário cassino'||baixo==='balneario cassino'){
+    return Promise.resolve([-32.1825,-52.1645]);
+  }
+  var q=baixo.indexOf('rio grande')===-1?s+', Rio Grande, RS':s;
   return fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q))
     .then(function(r){return r.json();})
     .then(function(a){return a&&a[0]?[parseFloat(a[0].lat),parseFloat(a[0].lon)]:null;})
     .catch(function(){return null;});
 }
+
 function tracarMapa(){
   iniciarMapa();
   var o=document.getElementById('c-orig').value,d=document.getElementById('c-dest').value;
   Promise.all([geo(o),geo(d)]).then(function(res){
     if(!mapa||!camada)return;
     camada.clearLayers();
-    var pts=[];
-    if(res[0]){L.marker(res[0]).addTo(camada).bindPopup('Origem');pts.push(res[0]);}
-    if(res[1]){L.marker(res[1]).addTo(camada).bindPopup('Destino');pts.push(res[1]);}
-    if(pts.length===2){
-      L.polyline(pts,{color:'#111827',weight:4}).addTo(camada);
-      mapa.fitBounds(pts,{padding:[20,20]});
+    var p1=res[0],p2=res[1],pts=[];
+    if(p1){L.marker(p1).addTo(camada).bindPopup('Origem');pts.push(p1);}
+    if(p2){L.marker(p2).addTo(camada).bindPopup('Destino');pts.push(p2);}
+    if(p1&&p2){
+      var url='https://router.project-osrm.org/route/v1/driving/'+p1[1]+','+p1[0]+';'+p2[1]+','+p2[0]+'?overview=full&geometries=geojson';
+      fetch(url)
+        .then(function(r){return r.json();})
+        .then(function(data){
+          if(data&&data.routes&&data.routes[0]){
+            kmRota=Math.round((data.routes[0].distance/1000)*10)/10;
+            var coords=data.routes[0].geometry.coordinates.map(function(c){return [c[1],c[0]];});
+            var linha=L.polyline(coords,{color:'#111827',weight:4}).addTo(camada);
+            mapa.fitBounds(linha.getBounds(),{padding:[20,20]});
+          }else{
+            kmRota=null;
+            L.polyline(pts,{color:'#111827',weight:4}).addTo(camada);
+            mapa.fitBounds(pts,{padding:[20,20]});
+          }
+          atualizarPrevia();
+        })
+        .catch(function(){
+          kmRota=null;
+          L.polyline(pts,{color:'#111827',weight:4}).addTo(camada);
+          mapa.fitBounds(pts,{padding:[20,20]});
+          atualizarPrevia();
+        });
     }else if(pts.length===1){
-      mapa.setView(pts[0],15);
+      kmRota=null;
+      mapa.setView(pts[0],14);
+      atualizarPrevia();
     }
   });
 }
+
 function usarGPS(){
   if(!navigator.geolocation)return;
   navigator.geolocation.getCurrentPosition(function(p){
     document.getElementById('c-orig').value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);
-    atualizarZapCliente();
     tracarMapa();
   });
 }
-function atualizarZapCliente(){
+
+function calcularValor(tipo){
+  if(tipo==='Passageiro'){
+    if(typeof kmRota==='number'&&!isNaN(kmRota)&&kmRota>4){
+      return Math.round((kmRota*2)*100)/100;
+    }
+    return 8;
+  }
+  return 12;
+}
+
+function formatarRS(v){
+  var n=parseFloat(v);if(isNaN(n))n=0;
+  return 'R$ '+n.toFixed(2).replace('.',',');
+}
+
+function atualizarPrevia(){
   var t=document.getElementById('c-tipo').value,n=document.getElementById('c-nome').value,o=document.getElementById('c-orig').value,d=document.getElementById('c-dest').value;
-  var msg='Olá, solicitação 32 Drive/Entregas ('+t+')'+(n?' - Cliente: '+n:'')+(o?' | Origem: '+o:'')+(d?' | Destino: '+d:'');
+  var val=calcularValor(t);
+  var kmTxt=(t==='Passageiro'&&typeof kmRota==='number')?' • '+kmRota.toFixed(1).replace('.',',')+' km':'';
+  document.getElementById('c-previa').textContent='Valor estimado: '+formatarRS(val)+kmTxt;
+  var msg='Olá, solicitação 32 Drive/Entregas ('+t+')'+(n?' - Cliente: '+n:'')+(o?' | Origem: '+o:'')+(d?' | Destino: '+d:'')+(typeof kmRota==='number'?' | Distância: '+kmRota+' km':'')+' | Valor: '+formatarRS(val);
   document.getElementById('zap-cliente').href='https://wa.me/?text='+encodeURIComponent(msg);
 }
+
 function addPed(){
   var n=document.getElementById('c-nome').value,z=document.getElementById('c-zap').value,o=document.getElementById('c-orig').value,d=document.getElementById('c-dest').value,t=document.getElementById('c-tipo').value;
   if(!n||!o)return alert('Preencha nome e origem');
-  P.unshift({id:Date.now(),n,z,o,d,t,ok:0});localStorage.setItem('p32',JSON.stringify(P));ver('p');
+  var val=calcularValor(t);
+  P.unshift({id:Date.now(),n,z,o,d,t,val:val,km:kmRota,ok:0});
+  localStorage.setItem('p32',JSON.stringify(P));
+  kmRota=null;
+  ver('p');
 }
+
 function addMot(){
   var n=document.getElementById('m-nome').value,z=document.getElementById('m-zap').value,v=document.getElementById('m-veic').value,t=document.getElementById('m-tipo').value;
   if(!n||!v)return alert('Preencha nome e veículo');
   M.unshift({n,z,v,t});localStorage.setItem('m32',JSON.stringify(M));render();
 }
+
 function render(){
   document.getElementById('lista-p').innerHTML=P.length?P.map(function(x,i){
     var num=(x.z||'').replace(/\D/g,'');
-    var zHref=num?'https://wa.me/55'+num+'?text='+encodeURIComponent('Olá '+x.n+', aqui é do 32 Drive/Entregas sobre seu pedido de '+x.o+' para '+x.d):'https://wa.me/';
-    return '<div class="item"><b>'+x.n+'</b> ('+x.t+') '+(x.ok?'✅':'')+'<br>De: '+x.o+' → '+x.d+'<br><a class="btn wz" href="https://waze.com/ul?q='+encodeURIComponent(x.o)+'&navigate=yes">Waze</a><a class="btn zp" target="_blank" rel="noopener" href="'+zHref+'">Zap</a><button type="button" onclick="P['+i+'].ok^=1;localStorage.setItem(\'p32\',JSON.stringify(P));render()">OK</button><button type="button" onclick="P.splice('+i+',1);localStorage.setItem(\'p32\',JSON.stringify(P));render()">X</button></div>';
+    var zHref=num?'https://wa.me/55'+num+'?text='+encodeURIComponent('Olá '+x.n+', aqui é do 32 Drive/Entregas sobre seu pedido de '+x.o+' para '+x.d+' ('+formatarRS(x.val)+')'):'https://wa.me/';
+    var kmInfo=(typeof x.km==='number')?' ('+x.km.toFixed(1).replace('.',',')+' km)':'';
+    return '<div class="item"><b>'+x.n+'</b> ('+x.t+kmInfo+' • '+formatarRS(x.val)+') '+(x.ok?'✅':'')+'<br>De: '+x.o+' → '+x.d+'<br><a class="btn wz" href="https://waze.com/ul?q='+encodeURIComponent(x.o)+'&navigate=yes">Waze</a><a class="btn zp" target="_blank" rel="noopener" href="'+zHref+'">Zap</a><button type="button" onclick="P['+i+'].ok^=1;localStorage.setItem(\'p32\',JSON.stringify(P));render()">OK</button><button type="button" onclick="P.splice('+i+',1);localStorage.setItem(\'p32\',JSON.stringify(P));render()">X</button></div>';
   }).join(''):'<p>Sem pedidos.</p>';
   document.getElementById('lista-m').innerHTML=M.map(function(x){return '<div class="item"><b>'+x.n+'</b> ('+x.t+')<br>'+x.v+' • '+x.z+'</div>';}).join('');
 }
+
 window.addEventListener('storage',function(){P=JSON.parse(localStorage.getItem('p32')||'[]');M=JSON.parse(localStorage.getItem('m32')||'[]');render();});
 if(location.search.includes('cliente'))ver('c');else render();
 </script>
