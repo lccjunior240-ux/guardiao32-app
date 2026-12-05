@@ -4,17 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>32 Drive &amp; Entregas</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{margin:0;background:#141820;color:#111;padding:12px}
-.wrap{max-width:520px;margin:auto}
-.topo{background:#E5A900;padding:12px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:10px}
+.wrap{max-width:540px;margin:auto}
+.topo{background:#E5A900;padding:12px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:10px;gap:8px;flex-wrap:wrap}
 .card{background:#fff;padding:12px;border-radius:12px;margin-bottom:10px}
 input,select{width:100%;padding:9px;margin:5px 0 8px;border:1px solid #94A3B8;border-radius:8px;font-size:14px}
 button,a.btn{background:#111827;color:#fff;border:none;padding:8px 11px;border-radius:8px;font-weight:700;font-size:12px;text-decoration:none;cursor:pointer;display:inline-block;margin:2px}
 .am{background:#E5A900;color:#111;width:100%;padding:11px;font-size:14px;border:2px solid #111}
 .wz{background:#0099FF}.zp{background:#137A48}
 .item{border:1px solid #CBD5E1;border-radius:10px;padding:9px;margin-top:8px;font-size:13px}
+#mapa{width:100%;height:210px;border-radius:10px;border:1px solid #94A3B8;margin:8px 0;background:#E2E8F0}
 </style>
 </head>
 <body>
@@ -22,9 +24,9 @@ button,a.btn{background:#111827;color:#fff;border:none;padding:8px 11px;border-r
   <div class="topo">
     <span>32 Drive &amp; Entregas</span>
     <div>
-      <button onclick="ver('p')">Painel</button>
-      <button onclick="ver('c')">Cliente</button>
-      <button onclick="ver('m')">Motoristas</button>
+      <button type="button" onclick="ver('p')">Painel</button>
+      <button type="button" onclick="ver('c')">Cliente</button>
+      <button type="button" onclick="ver('m')">Motoristas</button>
     </div>
   </div>
 
@@ -34,13 +36,22 @@ button,a.btn{background:#111827;color:#fff;border:none;padding:8px 11px;border-r
   </div>
 
   <div id="c" class="card" style="display:none">
-    <b>Novo Pedido</b>
-    <select id="c-tipo"><option>Entrega (R$ 12)</option><option>Passageiro (R$ 8+)</option></select>
-    <input id="c-nome" placeholder="Seu nome">
-    <input id="c-zap" placeholder="WhatsApp (53999999999)">
-    <input id="c-orig" placeholder="Origem / Coleta">
-    <input id="c-dest" placeholder="Destino / Entrega">
-    <button class="am" onclick="addPed()">Solicitar</button>
+    <b>Novo Pedido + Mapa + WhatsApp</b>
+    <select id="c-tipo" onchange="atualizarZapCliente()">
+      <option>Entrega (R$ 12)</option>
+      <option>Passageiro (R$ 8+)</option>
+    </select>
+    <input id="c-nome" placeholder="Seu nome" oninput="atualizarZapCliente()">
+    <input id="c-zap" placeholder="WhatsApp (53999999999)" oninput="atualizarZapCliente()">
+    <input id="c-orig" placeholder="Origem / Coleta" oninput="atualizarZapCliente()" onchange="tracarMapa()">
+    <input id="c-dest" placeholder="Destino / Entrega" oninput="atualizarZapCliente()" onchange="tracarMapa()">
+    <div>
+      <button type="button" onclick="usarGPS()">Meu GPS</button>
+      <button type="button" onclick="tracarMapa()">Ver no Mapa</button>
+    </div>
+    <div id="mapa"></div>
+    <button type="button" class="am" onclick="addPed()">Solicitar no Painel</button>
+    <a id="zap-cliente" class="btn zp" style="width:100%;text-align:center;padding:11px;margin-top:6px" target="_blank" rel="noopener" href="https://wa.me/">Enviar Pedido pelo WhatsApp</a>
   </div>
 
   <div id="m" class="card" style="display:none">
@@ -49,14 +60,70 @@ button,a.btn{background:#111827;color:#fff;border:none;padding:8px 11px;border-r
     <input id="m-zap" placeholder="WhatsApp">
     <input id="m-veic" placeholder="Veículo e Placa (ex: Voyage IQD8060)">
     <select id="m-tipo"><option>Carro</option><option>Moto</option><option>Carro + Moto</option></select>
-    <button class="am" onclick="addMot()">Salvar Motorista</button>
+    <button type="button" class="am" onclick="addMot()">Salvar Motorista</button>
     <div id="lista-m"></div>
   </div>
 </div>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-var P=JSON.parse(localStorage.getItem('p32')||'[]'),M=JSON.parse(localStorage.getItem('m32')||'[]');
-function ver(t){['p','c','m'].forEach(x=>document.getElementById(x).style.display=x==t?'block':'none');render()}
+var P=JSON.parse(localStorage.getItem('p32')||'[]'),M=JSON.parse(localStorage.getItem('m32')||'[]'),mapa=null,camada=null;
+function ver(t){
+  ['p','c','m'].forEach(function(x){document.getElementById(x).style.display=x==t?'block':'none';});
+  if(t==='c'){iniciarMapa();atualizarZapCliente();}
+  render();
+}
+function iniciarMapa(){
+  try{
+    if(!window.L)return;
+    if(!mapa){
+      mapa=L.map('mapa').setView([-32.18,-52.16],13);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'OSM'}).addTo(mapa);
+      camada=L.layerGroup().addTo(mapa);
+    }
+    setTimeout(function(){if(mapa)mapa.invalidateSize();},120);
+  }catch(e){}
+}
+function geo(txt){
+  var s=(txt||'').trim();if(!s)return Promise.resolve(null);
+  var c=s.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+  if(c)return Promise.resolve([parseFloat(c[1]),parseFloat(c[2])]);
+  var q=s.toLowerCase().indexOf('rio grande')===-1?s+', Rio Grande, RS':s;
+  return fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q))
+    .then(function(r){return r.json();})
+    .then(function(a){return a&&a[0]?[parseFloat(a[0].lat),parseFloat(a[0].lon)]:null;})
+    .catch(function(){return null;});
+}
+function tracarMapa(){
+  iniciarMapa();
+  var o=document.getElementById('c-orig').value,d=document.getElementById('c-dest').value;
+  Promise.all([geo(o),geo(d)]).then(function(res){
+    if(!mapa||!camada)return;
+    camada.clearLayers();
+    var pts=[];
+    if(res[0]){L.marker(res[0]).addTo(camada).bindPopup('Origem');pts.push(res[0]);}
+    if(res[1]){L.marker(res[1]).addTo(camada).bindPopup('Destino');pts.push(res[1]);}
+    if(pts.length===2){
+      L.polyline(pts,{color:'#111827',weight:4}).addTo(camada);
+      mapa.fitBounds(pts,{padding:[20,20]});
+    }else if(pts.length===1){
+      mapa.setView(pts[0],15);
+    }
+  });
+}
+function usarGPS(){
+  if(!navigator.geolocation)return;
+  navigator.geolocation.getCurrentPosition(function(p){
+    document.getElementById('c-orig').value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);
+    atualizarZapCliente();
+    tracarMapa();
+  });
+}
+function atualizarZapCliente(){
+  var t=document.getElementById('c-tipo').value,n=document.getElementById('c-nome').value,o=document.getElementById('c-orig').value,d=document.getElementById('c-dest').value;
+  var msg='Olá, solicitação 32 Drive/Entregas ('+t+')'+(n?' - Cliente: '+n:'')+(o?' | Origem: '+o:'')+(d?' | Destino: '+d:'');
+  document.getElementById('zap-cliente').href='https://wa.me/?text='+encodeURIComponent(msg);
+}
 function addPed(){
   var n=document.getElementById('c-nome').value,z=document.getElementById('c-zap').value,o=document.getElementById('c-orig').value,d=document.getElementById('c-dest').value,t=document.getElementById('c-tipo').value;
   if(!n||!o)return alert('Preencha nome e origem');
@@ -68,9 +135,14 @@ function addMot(){
   M.unshift({n,z,v,t});localStorage.setItem('m32',JSON.stringify(M));render();
 }
 function render(){
-  document.getElementById('lista-p').innerHTML=P.length?P.map((x,i)=>`<div class="item"><b>${x.n}</b> (${x.t}) ${x.ok?'✅':''}<br>De: ${x.o} → ${x.d}<br><a class="btn wz" href="https://waze.com/ul?q=${encodeURIComponent(x.o)}&navigate=yes">Waze</a><a class="btn zp" href="https://wa.me/55${x.z.replace(/\D/g,'')}">Zap</a><button onclick="P[${i}].ok^=1;localStorage.setItem('p32',JSON.stringify(P));render()">OK</button><button onclick="P.splice(${i},1);localStorage.setItem('p32',JSON.stringify(P));render()">X</button></div>`).join(''):'<p>Sem pedidos.</p>';
-  document.getElementById('lista-m').innerHTML=M.map(x=>`<div class="item"><b>${x.n}</b> (${x.t})<br>${x.v} • ${x.z}</div>`).join('');
+  document.getElementById('lista-p').innerHTML=P.length?P.map(function(x,i){
+    var num=(x.z||'').replace(/\D/g,'');
+    var zHref=num?'https://wa.me/55'+num+'?text='+encodeURIComponent('Olá '+x.n+', aqui é do 32 Drive/Entregas sobre seu pedido de '+x.o+' para '+x.d):'https://wa.me/';
+    return '<div class="item"><b>'+x.n+'</b> ('+x.t+') '+(x.ok?'✅':'')+'<br>De: '+x.o+' → '+x.d+'<br><a class="btn wz" href="https://waze.com/ul?q='+encodeURIComponent(x.o)+'&navigate=yes">Waze</a><a class="btn zp" target="_blank" rel="noopener" href="'+zHref+'">Zap</a><button type="button" onclick="P['+i+'].ok^=1;localStorage.setItem(\'p32\',JSON.stringify(P));render()">OK</button><button type="button" onclick="P.splice('+i+',1);localStorage.setItem(\'p32\',JSON.stringify(P));render()">X</button></div>';
+  }).join(''):'<p>Sem pedidos.</p>';
+  document.getElementById('lista-m').innerHTML=M.map(function(x){return '<div class="item"><b>'+x.n+'</b> ('+x.t+')<br>'+x.v+' • '+x.z+'</div>';}).join('');
 }
+window.addEventListener('storage',function(){P=JSON.parse(localStorage.getItem('p32')||'[]');M=JSON.parse(localStorage.getItem('m32')||'[]');render();});
 if(location.search.includes('cliente'))ver('c');else render();
 </script>
 </body>
