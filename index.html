@@ -92,6 +92,17 @@ input, select {
   color: #0F172A;
   line-height: 1.45;
 }
+.status-aceito-cliente {
+  margin-top: 10px;
+  background: #DCFCE7;
+  border: 1px solid #16A34A;
+  color: #14532D;
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.45;
+}
 .btn-amarelo {
   width: 100%;
   margin-top: 12px;
@@ -227,7 +238,7 @@ input, select {
 <body>
 
 <div class="wrap">
-  <!-- PAINEL DO MOTORISTA / ENTREGADOR (PADRÃO AO ABRIR E AO VOLTAR) -->
+  <!-- PAINEL DO MOTORISTA / ENTREGADOR -->
   <div id="tela-entregador">
     <div class="topo">
       <div>
@@ -259,6 +270,8 @@ input, select {
     </div>
 
     <div class="card">
+      <div id="c-status-motorista" class="status-aceito-cliente" style="display:none;"></div>
+
       <div class="resumo-cliente" id="c-saudacao" style="margin-top:0;">
         Informe e-mail e telefone para cadastrar ou carregar seus dados.
       </div>
@@ -419,6 +432,41 @@ function atualizarPrevia() {
   }
 }
 
+function atualizarStatusMotoristaNaTelaCliente() {
+  var box = document.getElementById('c-status-motorista');
+  if (!box) return;
+
+  var statusUrl = '';
+  var minUrl = '';
+  var nomeUrl = '';
+  try {
+    var p = new URLSearchParams(window.location.search || '');
+    statusUrl = p.get('status') || '';
+    minUrl = p.get('min') || '';
+    nomeUrl = p.get('nome') || '';
+  } catch (e) {}
+
+  var lista = lerPedidos();
+  var aceitoLocal = null;
+  for (var i = 0; i < lista.length; i++) {
+    if (lista[i].aceito) {
+      aceitoLocal = lista[i];
+      break;
+    }
+  }
+
+  if (statusUrl === 'aceito' || aceitoLocal) {
+    var minFinal = minUrl || (aceitoLocal && aceitoLocal.minutos ? String(aceitoLocal.minutos) : '');
+    var nomeFinal = nomeUrl || (aceitoLocal && aceitoLocal.nome ? aceitoLocal.nome : '');
+    box.style.display = 'block';
+    box.textContent = (nomeFinal ? (nomeFinal + ': ') : '') +
+      'Pedido ACEITO \u2022 Motorista a caminho' +
+      (minFinal ? (' \u2022 Tempo: ' + minFinal + ' min') : '');
+  } else {
+    box.style.display = 'none';
+  }
+}
+
 function cadastrarPedidoCliente() {
   var tipoEl = document.getElementById('c-tipo');
   var emailEl = document.getElementById('c-email');
@@ -464,31 +512,65 @@ function cadastrarPedidoCliente() {
   alternarTela('entregador');
 }
 
+function montarLinkAcompanhamentoCliente(item) {
+  var base = window.location.origin + window.location.pathname;
+  var params = ['cliente=1'];
+  if (item && item.aceito) {
+    params.push('status=aceito');
+    if (item.minutos) params.push('min=' + encodeURIComponent(item.minutos));
+    if (item.nome) params.push('nome=' + encodeURIComponent(item.nome));
+  }
+  return base + '?' + params.join('&');
+}
+
+function copiarTextoSeguro(texto, msgOk) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(texto).then(function() {
+      mostrarAviso(msgOk || 'Copiado!');
+    }).catch(function() {
+      mostrarAviso(texto);
+    });
+  } else {
+    mostrarAviso(texto);
+  }
+}
+
 function abrirOpcoesAceito(id) {
   menuAceitoAbertoId = (menuAceitoAbertoId === id) ? null : id;
   renderizarPainel();
 }
 
 function definirAceitoComMinutos(id, minutos) {
+  var itemAtualizado = null;
   var lista = lerPedidos().map(function(item) {
     if (item.id === id) {
       item.aceito = true;
       item.minutos = minutos;
+      itemAtualizado = item;
     }
     return item;
   });
   salvarPedidos(lista);
   menuAceitoAbertoId = null;
   renderizarPainel();
-  mostrarAviso('Aceito com ' + minutos + ' min. Use o botão WhatsApp quando quiser avisar.');
+
+  if (itemAtualizado) {
+    var linkCli = montarLinkAcompanhamentoCliente(itemAtualizado);
+    copiarTextoSeguro(linkCli, 'Aceito (' + minutos + ' min) \u2022 Link do cliente copiado!');
+  } else {
+    mostrarAviso('Aceito com ' + minutos + ' min.');
+  }
 }
 
 function montarUrlZapCliente(item) {
   var digZap = soDigitos(item.zap);
   if (!digZap) return '';
   var numZap = digZap.indexOf('55') === 0 ? digZap : '55' + digZap;
+  var linkCli = montarLinkAcompanhamentoCliente(item);
   var tempoTxt = item.minutos ? (' Tempo de chegada: ' + item.minutos + ' minutos.') : '';
-  var msg = 'Ol\u00e1 ' + item.nome + ', aqui \u00e9 do 32 Entregas.' + (item.aceito ? (' Seu pedido foi aceito.' + tempoTxt) : '');
+  var msg = 'Ol\u00e1 ' + item.nome + ', aqui \u00e9 do 32 Entregas.' +
+    (item.aceito ? (' Seu pedido foi ACEITO (a caminho).' + tempoTxt) : '') +
+    ' Acompanhe: ' + linkCli;
   return 'https://wa.me/' + numZap + '?text=' + encodeURIComponent(msg);
 }
 
@@ -549,7 +631,7 @@ function renderizarPainel() {
     var alvoOrigem = item.origem || item.destino || '';
     var alvoDestino = item.destino || item.origem || '';
     var urlZap = montarUrlZapCliente(item);
-    var statusTempo = item.minutos ? (' \u2022 Aceito: ' + item.minutos + ' min') : (item.aceito ? ' \u2022 Aceito' : '');
+    var statusTempo = item.minutos ? (' \u2022 Aceito (' + item.minutos + ' min • A caminho)') : (item.aceito ? ' \u2022 Aceito (A caminho)' : '');
 
     var topo = document.createElement('div');
     topo.className = 'item-topo';
@@ -571,6 +653,15 @@ function renderizarPainel() {
     btnAceito.textContent = item.minutos ? ('Aceito (' + item.minutos + ' min)') : 'Aceito';
     btnAceito.onclick = function() { abrirOpcoesAceito(item.id); };
     acoes.appendChild(btnAceito);
+
+    var btnLinkCli = document.createElement('button');
+    btnLinkCli.type = 'button';
+    btnLinkCli.className = 'btn-mini';
+    btnLinkCli.textContent = 'Link Cliente';
+    btnLinkCli.onclick = function() {
+      copiarTextoSeguro(montarLinkAcompanhamentoCliente(item), 'Link do cliente copiado!');
+    };
+    acoes.appendChild(btnLinkCli);
 
     if (alvoOrigem) {
       var aWazeCli = document.createElement('a');
@@ -623,7 +714,7 @@ function renderizarPainel() {
 
       var lbl = document.createElement('span');
       lbl.className = 'rotulo-tempo';
-      lbl.textContent = 'Definir tempo de chegada:';
+      lbl.textContent = 'Aceitar e definir tempo:';
       boxTempo.appendChild(lbl);
 
       OPCOES_MINUTOS.forEach(function(min) {
@@ -651,6 +742,7 @@ function alternarTela(qual) {
   if (destinoTela === 'cliente') {
     if (ent) ent.style.display = 'none';
     if (cli) cli.style.display = 'block';
+    atualizarStatusMotoristaNaTelaCliente();
     buscarCadastroSalvo(true);
     atualizarPrevia();
   } else {
@@ -660,11 +752,11 @@ function alternarTela(qual) {
   }
 }
 
-function restaurarTelaMotoristaAoVoltar() {
+function restaurarTelaAoAbrirOuVoltar() {
   var temParamCliente = false;
   try {
     var p = new URLSearchParams(window.location.search || '');
-    temParamCliente = p.get('cliente') === '1' || p.get('pedido') === '1';
+    temParamCliente = p.get('cliente') === '1' || p.get('pedido') === '1' || p.get('status') === 'aceito';
   } catch (e) {}
 
   if (!temParamCliente) {
@@ -676,27 +768,19 @@ function restaurarTelaMotoristaAoVoltar() {
 
 function copiarLinkCliente() {
   var url = window.location.origin + window.location.pathname + '?cliente=1';
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(url).then(function() {
-      mostrarAviso('Link do cliente copiado!');
-    }).catch(function() {
-      mostrarAviso(url);
-    });
-  } else {
-    mostrarAviso(url);
-  }
+  copiarTextoSeguro(url, 'Link do cliente copiado!');
 }
 
 document.addEventListener('visibilitychange', function() {
   if (!document.hidden) {
-    restaurarTelaMotoristaAoVoltar();
+    restaurarTelaAoAbrirOuVoltar();
   }
 });
 window.addEventListener('pageshow', function() {
-  restaurarTelaMotoristaAoVoltar();
+  restaurarTelaAoAbrirOuVoltar();
 });
 
-restaurarTelaMotoristaAoVoltar();
+restaurarTelaAoAbrirOuVoltar();
 renderizarPainel();
 </script>
 </body>
