@@ -202,8 +202,11 @@ input, select {
   color: #C62828;
   border: 1px solid #C62828;
 }
-#tela-entregador {
+#tela-cliente {
   display: none;
+}
+#tela-entregador {
+  display: block;
 }
 #aviso {
   display: none;
@@ -224,7 +227,28 @@ input, select {
 <body>
 
 <div class="wrap">
-  <!-- PAINEL DO CLIENTE (SEM ENVIO DE TEMPO PELO CLIENTE) -->
+  <!-- PAINEL DO MOTORISTA / ENTREGADOR (PADRÃO AO ABRIR E AO VOLTAR) -->
+  <div id="tela-entregador">
+    <div class="topo">
+      <div>
+        <div class="titulo">32 Entregas &mdash; Painel</div>
+        <div class="sub" id="e-resumo">0 pendente(s) &bull; Concluídos: R$ 0,00</div>
+      </div>
+      <button type="button" class="btn-escuro" onclick="alternarTela('cliente')">Cliente</button>
+    </div>
+
+    <div class="linha-barra">
+      <button type="button" class="btn-escuro" onclick="copiarLinkCliente()">Copiar Link Cliente</button>
+      <button type="button" class="btn-escuro" onclick="limparConcluidos()">Limpar Concluídos</button>
+    </div>
+
+    <div class="card-cinza">
+      <div style="font-weight:800;font-size:15px;color:#111827;">Pedidos / Atendimentos</div>
+      <div id="e-lista"></div>
+    </div>
+  </div>
+
+  <!-- PAINEL DO CLIENTE -->
   <div id="tela-cliente">
     <div class="topo">
       <div>
@@ -268,27 +292,6 @@ input, select {
       <a id="c-link-zap" class="btn-zap" target="_blank" rel="noopener" href="https://wa.me/">Chamar no WhatsApp</a>
     </div>
   </div>
-
-  <!-- PAINEL DO ENTREGADOR / MOTORISTA -->
-  <div id="tela-entregador">
-    <div class="topo">
-      <div>
-        <div class="titulo">32 Entregas &mdash; Painel</div>
-        <div class="sub" id="e-resumo">0 pendente(s) &bull; Concluídos: R$ 0,00</div>
-      </div>
-      <button type="button" class="btn-escuro" onclick="alternarTela('cliente')">Cliente</button>
-    </div>
-
-    <div class="linha-barra">
-      <button type="button" class="btn-escuro" onclick="copiarLinkCliente()">Copiar Link Cliente</button>
-      <button type="button" class="btn-escuro" onclick="limparConcluidos()">Limpar Concluídos</button>
-    </div>
-
-    <div class="card-cinza">
-      <div style="font-weight:800;font-size:15px;color:#111827;">Pedidos / Atendimentos</div>
-      <div id="e-lista"></div>
-    </div>
-  </div>
 </div>
 
 <div id="aviso"></div>
@@ -296,6 +299,7 @@ input, select {
 <script>
 var CHAVE_PEDIDOS = 'e32_pedidos_limpos';
 var CHAVE_PERFIS = 'e32_perfis_clientes_salvos';
+var CHAVE_TELA_ATIVA = 'e32_tela_ativa';
 var OPCOES_MINUTOS = [2, 4, 6, 8, 10];
 var menuAceitoAbertoId = null;
 
@@ -457,6 +461,7 @@ function cadastrarPedidoCliente() {
   atualizarPrevia();
   renderizarPainel();
   mostrarAviso('Cadastro salvo e pedido enviado!');
+  alternarTela('entregador');
 }
 
 function abrirOpcoesAceito(id) {
@@ -464,31 +469,27 @@ function abrirOpcoesAceito(id) {
   renderizarPainel();
 }
 
-function enviarAceitoComMinutos(id, minutos) {
-  var alvoItem = null;
+function definirAceitoComMinutos(id, minutos) {
   var lista = lerPedidos().map(function(item) {
     if (item.id === id) {
       item.aceito = true;
       item.minutos = minutos;
-      alvoItem = item;
     }
     return item;
   });
   salvarPedidos(lista);
   menuAceitoAbertoId = null;
   renderizarPainel();
+  mostrarAviso('Aceito com ' + minutos + ' min. Use o botão WhatsApp quando quiser avisar.');
+}
 
-  if (!alvoItem) return;
-  var digZap = soDigitos(alvoItem.zap);
-  var numZap = digZap ? (digZap.indexOf('55') === 0 ? digZap : '55' + digZap) : '';
-  var texto = 'Ol\u00e1 ' + alvoItem.nome + ', seu pedido no 32 Entregas foi ACEITO! Tempo de chegada: ' + minutos + ' minutos.';
-
-  mostrarAviso('Aceito: ' + minutos + ' min');
-  if (numZap) {
-    window.open('https://wa.me/' + numZap + '?text=' + encodeURIComponent(texto), '_blank', 'noopener');
-  } else {
-    mostrarAviso('Cliente sem WhatsApp cadastrado.');
-  }
+function montarUrlZapCliente(item) {
+  var digZap = soDigitos(item.zap);
+  if (!digZap) return '';
+  var numZap = digZap.indexOf('55') === 0 ? digZap : '55' + digZap;
+  var tempoTxt = item.minutos ? (' Tempo de chegada: ' + item.minutos + ' minutos.') : '';
+  var msg = 'Ol\u00e1 ' + item.nome + ', aqui \u00e9 do 32 Entregas.' + (item.aceito ? (' Seu pedido foi aceito.' + tempoTxt) : '');
+  return 'https://wa.me/' + numZap + '?text=' + encodeURIComponent(msg);
 }
 
 function alternarConcluido(id) {
@@ -547,8 +548,7 @@ function renderizarPainel() {
 
     var alvoOrigem = item.origem || item.destino || '';
     var alvoDestino = item.destino || item.origem || '';
-    var digZap = soDigitos(item.zap);
-    var numZap = digZap ? (digZap.indexOf('55') === 0 ? digZap : '55' + digZap) : '';
+    var urlZap = montarUrlZapCliente(item);
     var statusTempo = item.minutos ? (' \u2022 Aceito: ' + item.minutos + ' min') : (item.aceito ? ' \u2022 Aceito' : '');
 
     var topo = document.createElement('div');
@@ -575,9 +575,8 @@ function renderizarPainel() {
     if (alvoOrigem) {
       var aWazeCli = document.createElement('a');
       aWazeCli.className = 'btn-mini btn-waze';
-      aWazeCli.target = '_blank';
-      aWazeCli.rel = 'noopener';
       aWazeCli.href = 'https://waze.com/ul?q=' + encodeURIComponent(alvoOrigem) + '&navigate=yes';
+      aWazeCli.onclick = function() { try { localStorage.setItem(CHAVE_TELA_ATIVA, 'entregador'); } catch (e) {} };
       aWazeCli.textContent = 'Waze Cliente';
       acoes.appendChild(aWazeCli);
     }
@@ -585,19 +584,17 @@ function renderizarPainel() {
     if (alvoDestino) {
       var aWazeDest = document.createElement('a');
       aWazeDest.className = 'btn-mini btn-waze';
-      aWazeDest.target = '_blank';
-      aWazeDest.rel = 'noopener';
       aWazeDest.href = 'https://waze.com/ul?q=' + encodeURIComponent(alvoDestino) + '&navigate=yes';
+      aWazeDest.onclick = function() { try { localStorage.setItem(CHAVE_TELA_ATIVA, 'entregador'); } catch (e) {} };
       aWazeDest.textContent = 'Waze Destino';
       acoes.appendChild(aWazeDest);
     }
 
-    if (numZap) {
+    if (urlZap) {
       var aZap = document.createElement('a');
       aZap.className = 'btn-mini';
-      aZap.target = '_blank';
-      aZap.rel = 'noopener';
-      aZap.href = 'https://wa.me/' + numZap + '?text=' + encodeURIComponent('Ol\u00e1 ' + item.nome + ', aqui \u00e9 do 32 Entregas.');
+      aZap.href = urlZap;
+      aZap.onclick = function() { try { localStorage.setItem(CHAVE_TELA_ATIVA, 'entregador'); } catch (e) {} };
       aZap.textContent = 'WhatsApp';
       acoes.appendChild(aZap);
     }
@@ -626,7 +623,7 @@ function renderizarPainel() {
 
       var lbl = document.createElement('span');
       lbl.className = 'rotulo-tempo';
-      lbl.textContent = 'Enviar chegada no WhatsApp:';
+      lbl.textContent = 'Definir tempo de chegada:';
       boxTempo.appendChild(lbl);
 
       OPCOES_MINUTOS.forEach(function(min) {
@@ -634,7 +631,7 @@ function renderizarPainel() {
         bMin.type = 'button';
         bMin.className = 'btn-minuto';
         bMin.textContent = min + ' min';
-        bMin.onclick = function() { enviarAceitoComMinutos(item.id, min); };
+        bMin.onclick = function() { definirAceitoComMinutos(item.id, min); };
         boxTempo.appendChild(bMin);
       });
 
@@ -648,23 +645,40 @@ function renderizarPainel() {
 function alternarTela(qual) {
   var cli = document.getElementById('tela-cliente');
   var ent = document.getElementById('tela-entregador');
-  if (qual === 'entregador') {
-    if (cli) cli.style.display = 'none';
-    if (ent) ent.style.display = 'block';
-    renderizarPainel();
-  } else {
+  var destinoTela = (qual === 'cliente') ? 'cliente' : 'entregador';
+  try { localStorage.setItem(CHAVE_TELA_ATIVA, destinoTela); } catch (e) {}
+
+  if (destinoTela === 'cliente') {
     if (ent) ent.style.display = 'none';
     if (cli) cli.style.display = 'block';
     buscarCadastroSalvo(true);
     atualizarPrevia();
+  } else {
+    if (cli) cli.style.display = 'none';
+    if (ent) ent.style.display = 'block';
+    renderizarPainel();
+  }
+}
+
+function restaurarTelaMotoristaAoVoltar() {
+  var temParamCliente = false;
+  try {
+    var p = new URLSearchParams(window.location.search || '');
+    temParamCliente = p.get('cliente') === '1' || p.get('pedido') === '1';
+  } catch (e) {}
+
+  if (!temParamCliente) {
+    alternarTela('entregador');
+  } else {
+    alternarTela('cliente');
   }
 }
 
 function copiarLinkCliente() {
-  var url = window.location.origin + window.location.pathname;
+  var url = window.location.origin + window.location.pathname + '?cliente=1';
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(url).then(function() {
-      mostrarAviso('Link copiado!');
+      mostrarAviso('Link do cliente copiado!');
     }).catch(function() {
       mostrarAviso(url);
     });
@@ -673,8 +687,16 @@ function copiarLinkCliente() {
   }
 }
 
-buscarCadastroSalvo(true);
-atualizarPrevia();
+document.addEventListener('visibilitychange', function() {
+  if (!document.hidden) {
+    restaurarTelaMotoristaAoVoltar();
+  }
+});
+window.addEventListener('pageshow', function() {
+  restaurarTelaMotoristaAoVoltar();
+});
+
+restaurarTelaMotoristaAoVoltar();
 renderizarPainel();
 </script>
 </body>
