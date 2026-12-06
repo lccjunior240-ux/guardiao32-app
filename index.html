@@ -51,8 +51,8 @@ button,a.btn{background:#111827;color:#fff;border:none;padding:8px 11px;border-r
     </select>
     <input id="c-nome" placeholder="Seu nome" oninput="atualizarPrevia()">
     <input id="c-zap" placeholder="WhatsApp (53999999999)" oninput="atualizarPrevia()">
-    <input id="c-orig" placeholder="Origem / Coleta (ex: Cassino, Rio Grande)" oninput="agendarRota()" onchange="tracarMapa()">
-    <input id="c-dest" placeholder="Destino / Entrega (ex: FURG, Rio Grande)" oninput="agendarRota()" onchange="tracarMapa()">
+    <input id="c-orig" placeholder="Origem (Ex: Rua Ijuí, 654, Cassino, Rio Grande)" oninput="agendarRota()" onchange="tracarMapa()">
+    <input id="c-dest" placeholder="Destino (Ex: Av. Itália, 800, Parque Marinha, Rio Grande)" oninput="agendarRota()" onchange="tracarMapa()">
     <div>
       <button type="button" onclick="usarGPS()">Meu GPS</button>
       <button type="button" onclick="tracarMapa()">Calcular Rota e Valor</button>
@@ -230,8 +230,8 @@ function atualizarPrevia(){
     '*32 Drive & 32 Entregas*',
     '*Serviço:* '+t,
     (n?'*Cliente:* '+n:''),
-    (o?'*Origem:* '+o:''),
-    (d?'*Destino:* '+d:''),
+    (o?'*Origem (Rua, nº, bairro, cidade):* '+o:''),
+    (d?'*Destino (Rua, nº, bairro, cidade):* '+d:''),
     '*Distância:* '+kmTxt,
     '*Valor:* '+formatarRS(val),
     'Envie também sua Localização aqui no WhatsApp para confirmar o ponto exato.'
