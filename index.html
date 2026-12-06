@@ -4,11 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>32 Entregas</title>
-<meta name="theme-color" content="#E5A900">
+<meta name="theme-color" content="#0b1628">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="32 Entregas">
-<link rel="manifest" href="./manifest.json">
 <style>
 * { box-sizing: border-box; }
 html, body {
@@ -55,16 +54,6 @@ html, body {
   font-weight: 700;
   cursor: pointer;
 }
-.btn-instalar {
-  background: #137A48;
-  color: #FFFFFF;
-  border: none;
-  border-radius: 10px;
-  padding: 9px 12px;
-  font-size: 13px;
-  font-weight: 800;
-  cursor: pointer;
-}
 .card {
   background: #FFFFFF;
   border-radius: 14px;
@@ -89,4 +78,291 @@ label {
 input, select {
   width: 100%;
   padding: 11px;
-  font-size: 
+  font-size: 15px;
+  border: 1px solid #94A3B8;
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: #111827;
+}
+.resumo-cliente {
+  margin-top: 12px;
+  background: #F8FAFC;
+  border: 1px solid #CBD5E1;
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0F172A;
+  line-height: 1.45;
+}
+.status-aceito-cliente {
+  margin-top: 10px;
+  background: #DCFCE7;
+  border: 1px solid #16A34A;
+  color: #14532D;
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+.btn-amarelo {
+  width: 100%;
+  margin-top: 12px;
+  padding: 13px;
+  background: #E5A900;
+  color: #111827;
+  border: 2px solid #111827;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.btn-zap {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 11px;
+  background: #137A48;
+  color: #FFFFFF;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  text-align: center;
+}
+.linha-barra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.linha-barra button {
+  flex: 1;
+}
+.item-lista {
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 12px;
+  padding: 11px;
+  margin-top: 8px;
+}
+.item-topo {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 15px;
+}
+.box-aceito-tempo {
+  margin-top: 8px;
+  padding: 8px;
+  background: #FEF3C7;
+  border: 1px solid #F59E0B;
+  border-radius: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.rotulo-tempo {
+  font-size: 12px;
+  font-weight: 800;
+  color: #78350F;
+}
+.btn-minuto {
+  background: #111827;
+  color: #E5A900;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 9px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.item-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.btn-mini {
+  background: #F1F5F9;
+  color: #0F172A;
+  border: 1px solid #CBD5E1;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn-aceito-main {
+  background: #E5A900;
+  color: #111827;
+  border: 1px solid #111827;
+}
+.btn-waze {
+  background: #0099FF;
+  color: #FFFFFF;
+  border: none;
+}
+.btn-mini-ok {
+  background: #137A48;
+  color: #FFFFFF;
+  border: none;
+}
+.btn-mini-del {
+  background: #FFFFFF;
+  color: #C62828;
+  border: 1px solid #C62828;
+}
+#tela-cliente {
+  display: none;
+}
+#tela-entregador {
+  display: block;
+}
+#aviso {
+  display: none;
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #111827;
+  color: #FFFFFF;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  z-index: 999;
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div id="tela-entregador">
+    <div class="topo">
+      <div>
+        <div class="titulo">32 Entregas &mdash; Painel</div>
+        <div class="sub" id="e-resumo">0 pendente(s) &bull; Concluídos: R$ 0,00</div>
+      </div>
+      <button type="button" class="btn-escuro" onclick="alternarTela('cliente')">Cliente</button>
+    </div>
+
+    <div class="linha-barra">
+      <button type="button" class="btn-escuro" onclick="copiarLinkCliente()">Copiar Link Cliente</button>
+      <button type="button" class="btn-escuro" onclick="limparConcluidos()">Limpar Concluídos</button>
+    </div>
+
+    <div class="card-cinza">
+      <div style="font-weight:800;font-size:15px;color:#111827;">Pedidos / Atendimentos</div>
+      <div id="e-lista"></div>
+    </div>
+  </div>
+
+  <div id="tela-cliente">
+    <div class="topo">
+      <div>
+        <div class="titulo">32 Entregas</div>
+        <div class="sub">Solicitação de Entrega e Passageiro</div>
+      </div>
+      <button type="button" class="btn-escuro" onclick="alternarTela('entregador')">Painel</button>
+    </div>
+
+    <div class="card">
+      <div id="c-status-motorista" class="status-aceito-cliente" style="display:none;"></div>
+
+      <div class="resumo-cliente" id="c-saudacao" style="margin-top:0;">
+        Informe e-mail e telefone para cadastrar ou carregar seus dados.
+      </div>
+
+      <label for="c-email">E-mail</label>
+      <input type="email" id="c-email" placeholder="seu@email.com" onchange="buscarCadastroSalvo()">
+
+      <label for="c-zap">Telefone / WhatsApp</label>
+      <input type="tel" id="c-zap" placeholder="(53) 99999-9999" onchange="buscarCadastroSalvo()">
+
+      <label for="c-nome">Nome</label>
+      <input type="text" id="c-nome" placeholder="Seu nome">
+
+      <label for="c-tipo">Serviço</label>
+      <select id="c-tipo" onchange="atualizarPrevia()">
+        <option value="Entrega">Entrega (R$ 12,00 Cassino)</option>
+        <option value="Passageiro">Passageiro (Até 4 km R$ 8,00 | +4 km R$ 2,00/km)</option>
+      </select>
+
+      <label for="c-origem">Endereço de coleta / embarque</label>
+      <input type="text" id="c-origem" placeholder="Rua, número e bairro">
+
+      <label for="c-destino">Endereço de entrega / destino</label>
+      <input type="text" id="c-destino" placeholder="Rua, número e bairro" oninput="atualizarPrevia()">
+
+      <div class="resumo-cliente" id="c-previa">
+        Valor estimado: R$ 12,00
+      </div>
+
+      <button type="button" class="btn-amarelo" onclick="cadastrarPedidoCliente()">Cadastro</button>
+      <a id="c-link-zap" class="btn-zap" target="_blank" rel="noopener" href="https://wa.me/">Chamar no WhatsApp</a>
+    </div>
+  </div>
+</div>
+
+<div id="aviso"></div>
+
+<script>
+var DB_BASE_URL = "https://guardiao-8abba-default-rtdb.firebaseio.com";
+var CHAVE_PEDIDOS = "e32_pedidos_limpos";
+var CHAVE_PERFIS = "e32_perfis_clientes_salvos";
+var CHAVE_TELA_ATIVA = "e32_tela_ativa";
+var OPCOES_MINUTOS = [2, 4, 6, 8, 10];
+var menuAceitoAbertoId = null;
+
+function mostrarAviso(texto) {
+  var el = document.getElementById("aviso");
+  if (!el) return;
+  el.textContent = texto;
+  el.style.display = "block";
+  clearTimeout(window._tAviso);
+  window._tAviso = setTimeout(function() {
+    el.style.display = "none";
+  }, 2400);
+}
+
+function soDigitos(v) {
+  return String(v || "").replace(/\D/g, "");
+}
+
+function lerPedidos() {
+  try {
+    var raw = localStorage.getItem(CHAVE_PEDIDOS);
+    var lista = raw ? JSON.parse(raw) : [];
+    return Array.isArray(lista) ? lista : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function salvarPedidosLocal(lista) {
+  try {
+    localStorage.setItem(CHAVE_PEDIDOS, JSON.stringify(lista));
+  } catch (e) {}
+}
+
+function salvarPedidos(lista) {
+  salvarPedidosLocal(lista);
+  if (DB_BASE_URL) {
+    fetch(DB_BASE_URL + "/pedidos32.json", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(lista)
+    }).catch(function() {});
+  }
+}
+
+function sincronizarFirebaseLer() {
+  if (!DB_BASE_URL) return;
+  fetch(DB_BASE_URL + "/pedidos32.json")
+    .then(function(res) { return res.json(); })
+    .then(function(dados) {
