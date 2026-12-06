@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>32 Drive — Calculadora de Corrida</title>
+  <title>32 Drive — Painel Cliente & Motorista</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -32,7 +32,7 @@
 
     .app {
       width: 100%;
-      max-width: 480px;
+      max-width: 500px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -40,38 +40,46 @@
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
     }
 
-    h1 {
-      margin: 0 0 4px;
-      font-size: 1.35rem;
-    }
-
-    .sub {
-      margin: 0 0 18px;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
     }
 
-    .tab-btn {
-      padding: 10px;
-      border-radius: 10px;
+    h1 {
+      margin: 0;
+      font-size: 1.3rem;
+    }
+
+    .mode-switch {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mode-btn {
+      padding: 7px 11px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--input);
       color: var(--muted);
-      font-weight: 600;
+      font-size: 0.8rem;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    .tab-btn.active {
+    .mode-btn.active {
       background: var(--accent);
       color: #052e16;
       border-color: var(--accent);
+    }
+
+    .sub {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 0.88rem;
     }
 
     .field {
@@ -80,19 +88,19 @@
 
     label {
       display: block;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--muted);
       margin-bottom: 5px;
     }
 
-    input, textarea {
+    input, textarea, select {
       width: 100%;
       padding: 11px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--input);
       color: var(--text);
-      font-size: 1rem;
+      font-size: 0.98rem;
     }
 
     .row-2 {
@@ -101,7 +109,7 @@
       gap: 10px;
     }
 
-    .info-box {
+    .resumo-box {
       background: var(--input);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -109,23 +117,44 @@
       margin: 14px 0;
     }
 
+    .resumo-linha {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .resumo-linha strong {
+      color: var(--text);
+    }
+
+    .total-linha {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      margin-top: 6px;
+    }
+
     .price-big {
-      font-size: 1.6rem;
+      font-size: 1.5rem;
       font-weight: 800;
       color: var(--accent);
-      margin: 4px 0;
     }
 
     .hint {
-      font-size: 0.82rem;
-      color: var(--muted);
+      font-size: 0.8rem;
+      color: var(--accent);
+      margin-top: 6px;
     }
 
     textarea {
-      min-height: 120px;
+      min-height: 155px;
       resize: vertical;
-      font-size: 0.92rem;
-      line-height: 1.4;
+      font-size: 0.9rem;
+      line-height: 1.45;
     }
 
     .actions {
@@ -140,7 +169,7 @@
       border-radius: 10px;
       border: none;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       cursor: pointer;
     }
 
@@ -154,9 +183,23 @@
       color: #052e16;
     }
 
-    .btn-wa:hover {
-      background: var(--accent-dark);
-      color: #ffffff;
+    .btn-clear {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      margin-top: 8px;
+      width: 100%;
+    }
+
+    .link-box {
+      background: var(--input);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      word-break: break-all;
     }
 
     .hidden {
@@ -165,7 +208,7 @@
 
     .status {
       margin-top: 10px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--accent);
       min-height: 20px;
     }
@@ -173,177 +216,164 @@
 </head>
 <body>
   <div class="app">
-    <h1>32 Drive</h1>
-    <p class="sub">Trava mínima de R$ 8,00 • Cálculo rápido e desconto</p>
-
-    <div class="tabs">
-      <button type="button" class="tab-btn active" id="tabUber" onclick="setMode('uber')">Base Uber + Desconto</button>
-      <button type="button" class="tab-btn" id="tabKm" onclick="setMode('km')">Base Quilometragem</button>
-    </div>
-
-    <div class="row-2">
-      <div class="field">
-        <label for="cliente">Nome do cliente (opcional)</label>
-        <input type="text" id="cliente" placeholder="Ex: João" oninput="calcular()" />
-      </div>
-      <div class="field">
-        <label for="telefone">WhatsApp (opcional)</label>
-        <input type="tel" id="telefone" placeholder="53999999999" oninput="calcular()" />
+    <div class="top-bar">
+      <h1 id="tituloApp">32 Drive</h1>
+      <div class="mode-switch">
+        <button type="button" class="mode-btn" id="btnModoCliente" onclick="irParaPainel('cliente')">Painel Cliente</button>
+        <button type="button" class="mode-btn" id="btnModoMotorista" onclick="irParaPainel('motorista')">Painel Motorista</button>
       </div>
     </div>
 
-    <div class="row-2">
+    <!-- PAINEL DO CLIENTE (LIMPO) -->
+    <div id="painelCliente">
+      <p class="sub">Preencha seus dados para solicitar sua corrida no 32 Drive.</p>
+
       <div class="field">
-        <label for="origem">Origem</label>
-        <input type="text" id="origem" placeholder="Rua, nº, bairro" oninput="calcular()" />
+        <label for="cNome">Seu nome</label>
+        <input type="text" id="cNome" placeholder="Ex: Maria" oninput="salvarESincronizar()" />
       </div>
+
       <div class="field">
-        <label for="destino">Destino</label>
-        <input type="text" id="destino" placeholder="Rua, nº, bairro" oninput="calcular()" />
+        <label for="cWhats">Seu WhatsApp</label>
+        <input type="tel" id="cWhats" placeholder="Ex: 53999999999" oninput="salvarESincronizar()" />
       </div>
+
+      <div class="field">
+        <label for="cEmbarque">Local de embarque</label>
+        <input type="text" id="cEmbarque" placeholder="Rua, número, bairro" oninput="salvarESincronizar()" />
+      </div>
+
+      <div class="field">
+        <label for="cDesembarque">Local de desembarque</label>
+        <input type="text" id="cDesembarque" placeholder="Rua, número, bairro" oninput="salvarESincronizar()" />
+      </div>
+
+      <div class="field">
+        <label for="msgCliente">Pedido pronto para enviar ao motorista</label>
+        <textarea id="msgCliente" readonly></textarea>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="action btn-copy" onclick="copiarTexto('msgCliente')">Copiar pedido</button>
+        <button type="button" class="action btn-wa" onclick="enviarPedidoWhatsApp()">Enviar no WhatsApp</button>
+      </div>
+
+      <button type="button" class="action btn-clear" onclick="limparCorrida()">Limpar dados da corrida</button>
     </div>
 
-    <div id="modeUber">
+    <!-- PAINEL DO MOTORISTA -->
+    <div id="painelMotorista" class="hidden">
+      <p class="sub">Corrida salva no aparelho • Você aplica o desconto (mínimo R$ 8,00)</p>
+
       <div class="row-2">
         <div class="field">
-          <label for="valorUber">Valor no app Uber (R$)</label>
-          <input type="number" id="valorUber" step="0.50" min="0" placeholder="Ex: 14.00" oninput="calcular()" />
+          <label for="mNome">Nome do cliente</label>
+          <input type="text" id="mNome" placeholder="Nome" oninput="salvarESincronizar()" />
         </div>
         <div class="field">
-          <label for="descontoReais">Desconto em R$</label>
-          <input type="number" id="descontoReais" step="0.50" min="0" value="2.00" oninput="calcular()" />
+          <label for="mWhats">WhatsApp do cliente</label>
+          <input type="tel" id="mWhats" placeholder="53999999999" oninput="salvarESincronizar()" />
         </div>
       </div>
-    </div>
 
-    <div id="modeKm" class="hidden">
-      <div class="field">
-        <label for="km">Distância (km)</label>
-        <input type="number" id="km" step="0.1" min="0" placeholder="Ex: 3.5" oninput="calcular()" />
+      <div class="row-2">
+        <div class="field">
+          <label for="mEmbarque">Local de embarque</label>
+          <input type="text" id="mEmbarque" placeholder="Embarque" oninput="salvarESincronizar()" />
+        </div>
+        <div class="field">
+          <label for="mDesembarque">Local de desembarque</label>
+          <input type="text" id="mDesembarque" placeholder="Desembarque" oninput="salvarESincronizar()" />
+        </div>
       </div>
+
+      <div class="actions" style="margin-top: 4px; margin-bottom: 12px;">
+        <button type="button" class="action btn-copy" onclick="copiarRotaUber()">Copiar rota</button>
+        <button type="button" class="action btn-copy" onclick="abrirUberRapido()">Abrir Uber</button>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="mUber">Valor na Uber (R$)</label>
+          <input type="number" id="mUber" step="0.50" min="0" placeholder="Ex: 15.00" oninput="salvarESincronizar()" />
+        </div>
+        <div class="field">
+          <label for="mDesconto">Seu desconto (R$)</label>
+          <input type="number" id="mDesconto" step="0.50" min="0" value="2.00" oninput="salvarESincronizar()" />
+        </div>
+      </div>
+
+      <div class="resumo-box">
+        <div class="resumo-linha">
+          <span>Valor na Uber:</span>
+          <strong id="rUber">R$ 0,00</strong>
+        </div>
+        <div class="resumo-linha">
+          <span>Desconto aplicado:</span>
+          <strong id="rDesconto">- R$ 0,00</strong>
+        </div>
+        <div class="total-linha">
+          <span>Valor total:</span>
+          <span class="price-big" id="rTotal">R$ 8,00</span>
+        </div>
+        <div class="hint" id="rAviso">Trava ativa: corrida mínima de R$ 8,00</div>
+      </div>
+
+      <div class="field">
+        <label for="msgMotorista">Mensagem de proposta com pergunta "Aceita?" para o cliente</label>
+        <textarea id="msgMotorista" readonly></textarea>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="action btn-copy" onclick="copiarTexto('msgMotorista')">Copiar proposta</button>
+        <button type="button" class="action btn-wa" onclick="enviarPropostaWhatsApp()">Enviar ao cliente</button>
+      </div>
+
+      <div class="field" style="margin-top: 14px;">
+        <label for="mResposta">Resposta do cliente (para confirmar de volta no painel)</label>
+        <select id="mResposta" onchange="salvarESincronizar()">
+          <option value="ACEITO">ACEITO — Cliente aceitou a corrida</option>
+          <option value="NAO_ACEITO">NÃO ACEITO — Cliente recusou o valor</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="msgConfirmacao">Retorno / confirmação dentro do painel</label>
+        <textarea id="msgConfirmacao" readonly></textarea>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="action btn-copy" onclick="copiarTexto('msgConfirmacao')">Copiar retorno</button>
+        <button type="button" class="action btn-wa" onclick="enviarRetornoWhatsApp()">Enviar retorno</button>
+      </div>
+
+      <button type="button" class="action btn-clear" onclick="limparCorrida()">Concluir e limpar corrida</button>
     </div>
 
-    <div class="info-box">
-      <div class="hint" id="detalheCalculo">Mínimo garantido: R$ 8,00</div>
-      <div class="price-big" id="valorFinal">R$ 8,00</div>
-    </div>
-
-    <div class="field">
-      <label for="mensagem">Mensagem pronta para enviar no WhatsApp</label>
-      <textarea id="mensagem"></textarea>
-    </div>
-
-    <div class="actions">
-      <button type="button" class="action btn-copy" onclick="copiarMsg()">Copiar texto</button>
-      <button type="button" class="action btn-wa" onclick="abrirWhatsApp()">Abrir WhatsApp</button>
-    </div>
-
+    <div class="link-box" id="linkSeparado"></div>
     <div class="status" id="status"></div>
   </div>
 
   <script>
     const MINIMO_CORRIDA = 8.00;
-    let modoAtual = "uber";
+    const STORAGE_KEY = "drive32_corrida_v1";
+    const WHATSAPP_MOTORISTA = ""; // Opcional: coloque seu número com DDD se quiser envio direto do painel cliente
 
     function formatBRL(num) {
       return num.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     }
 
-    function setMode(novoModo) {
-      modoAtual = novoModo;
-      document.getElementById("tabUber").classList.toggle("active", novoModo === "uber");
-      document.getElementById("tabKm").classList.toggle("active", novoModo === "km");
-      document.getElementById("modeUber").classList.toggle("hidden", novoModo !== "uber");
-      document.getElementById("modeKm").classList.toggle("hidden", novoModo !== "km");
-      calcular();
+    function obterPainelInicial() {
+      const params = new URLSearchParams(window.location.search);
+      const p = params.get("painel");
+      return p === "cliente" ? "cliente" : "motorista";
     }
 
-    function calcular() {
-      const cliente = document.getElementById("cliente").value.trim();
-      const origem = document.getElementById("origem").value.trim();
-      const destino = document.getElementById("destino").value.trim();
-
-      let finalValor = MINIMO_CORRIDA;
-      let linhaReferencia = "";
-      let avisoMinimo = false;
-
-      if (modoAtual === "uber") {
-        const uber = parseFloat(document.getElementById("valorUber").value) || 0;
-        const desc = parseFloat(document.getElementById("descontoReais").value) || 0;
-        const calculado = uber - desc;
-
-        if (calculado <= MINIMO_CORRIDA) {
-          finalValor = MINIMO_CORRIDA;
-          avisoMinimo = true;
-        } else {
-          finalValor = calculado;
-        }
-
-        if (uber > 0) {
-          linhaReferencia = `Valor no app: ${formatBRL(uber)} | Desconto: ${formatBRL(desc)}\n`;
-        }
-        document.getElementById("detalheCalculo").textContent = avisoMinimo
-          ? "Trava aplicada: corrida mínima de R$ 8,00"
-          : `App ${formatBRL(uber)} menos ${formatBRL(desc)}`;
-      } else {
-        const km = parseFloat(document.getElementById("km").value) || 0;
-        let calculado = MINIMO_CORRIDA;
-
-        if (km > 4) {
-          calculado = 8.00 + (km - 4) * 2.00;
-        }
-
-        if (calculado <= MINIMO_CORRIDA) {
-          finalValor = MINIMO_CORRIDA;
-          avisoMinimo = true;
-        } else {
-          finalValor = calculado;
-        }
-
-        if (km > 0) {
-          linhaReferencia = `Distância: ${km.toFixed(1).replace(".", ",")} km\n`;
-        }
-        document.getElementById("detalheCalculo").textContent = avisoMinimo
-          ? "Trava aplicada: corrida mínima de R$ 8,00"
-          : `R$ 8,00 (até 4 km) + R$ 2,00/km excedente`;
-      }
-
-      document.getElementById("valorFinal").textContent = formatBRL(finalValor);
-
-      const saudacao = cliente ? `Olá, ${cliente}! ` : "Olá! ";
-      const rotaTexto = (origem || destino)
-        ? `${origem ? "Origem: " + origem + "\n" : ""}${destino ? "Destino: " + destino + "\n" : ""}`
-        : "";
-
-      const msg =
-        `${saudacao}*32 Drive*\n` +
-        rotaTexto +
-        linhaReferencia +
-        `Valor da corrida: *${formatBRL(finalValor)}*` +
-        (avisoMinimo ? " _(mínimo)_" : "") +
-        `\nPosso confirmar? Responda *SIM* que já saio para te buscar.`;
-
-      document.getElementById("mensagem").value = msg;
+    function irParaPainel(modo) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("painel", modo);
+      window.history.replaceState({}, "", url);
+      aplicarVisibilidadePainel(modo);
+      atualizarLinksSeparados();
     }
 
-    function copiarMsg() {
-      const textarea = document.getElementById("mensagem");
-      textarea.select();
-      textarea.setSelectionRange(0, 99999);
-      navigator.clipboard?.writeText(textarea.value);
-      document.getElementById("status").textContent = "Mensagem copiada!";
-    }
-
-    function abrirWhatsApp() {
-      const foneLimpo = document.getElementById("telefone").value.replace(/\D/g, "");
-      const texto = encodeURIComponent(document.getElementById("mensagem").value);
-      const url = foneLimpo
-        ? `https://wa.me/55${foneLimpo}?text=${texto}`
-        : `https://wa.me/?text=${texto}`;
-      window.open(url, "_blank");
-    }
-
-    calcular();
-  </script>
-</body>
-</html>
