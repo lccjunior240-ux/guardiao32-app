@@ -4,17 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>32 Entregas</title>
-<meta name="theme-color" content="#0b1628">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="32 Entregas">
+<meta name="theme-color" content="#E5A900">
 <style>
 * { box-sizing: border-box; }
 html, body {
   margin: 0;
   padding: 0;
   min-height: 100%;
-  background: #0b1628;
+  background: #141820;
   color: #111827;
   font-family: Arial, Helvetica, sans-serif;
 }
@@ -95,17 +92,6 @@ input, select {
   color: #0F172A;
   line-height: 1.45;
 }
-.status-aceito-cliente {
-  margin-top: 10px;
-  background: #DCFCE7;
-  border: 1px solid #16A34A;
-  color: #14532D;
-  border-radius: 10px;
-  padding: 10px;
-  font-size: 14px;
-  font-weight: 800;
-  line-height: 1.45;
-}
 .btn-amarelo {
   width: 100%;
   margin-top: 12px;
@@ -133,7 +119,6 @@ input, select {
 }
 .linha-barra {
   display: flex;
-  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 12px;
 }
@@ -242,6 +227,7 @@ input, select {
 <body>
 
 <div class="wrap">
+  <!-- PAINEL DO MOTORISTA / ENTREGADOR (PADRÃO AO ABRIR E AO VOLTAR) -->
   <div id="tela-entregador">
     <div class="topo">
       <div>
@@ -262,6 +248,7 @@ input, select {
     </div>
   </div>
 
+  <!-- PAINEL DO CLIENTE -->
   <div id="tela-cliente">
     <div class="topo">
       <div>
@@ -272,8 +259,6 @@ input, select {
     </div>
 
     <div class="card">
-      <div id="c-status-motorista" class="status-aceito-cliente" style="display:none;"></div>
-
       <div class="resumo-cliente" id="c-saudacao" style="margin-top:0;">
         Informe e-mail e telefone para cadastrar ou carregar seus dados.
       </div>
@@ -312,26 +297,25 @@ input, select {
 <div id="aviso"></div>
 
 <script>
-var DB_BASE_URL = "https://guardiao-8abba-default-rtdb.firebaseio.com";
-var CHAVE_PEDIDOS = "e32_pedidos_limpos";
-var CHAVE_PERFIS = "e32_perfis_clientes_salvos";
-var CHAVE_TELA_ATIVA = "e32_tela_ativa";
+var CHAVE_PEDIDOS = 'e32_pedidos_limpos';
+var CHAVE_PERFIS = 'e32_perfis_clientes_salvos';
+var CHAVE_TELA_ATIVA = 'e32_tela_ativa';
 var OPCOES_MINUTOS = [2, 4, 6, 8, 10];
 var menuAceitoAbertoId = null;
 
 function mostrarAviso(texto) {
-  var el = document.getElementById("aviso");
+  var el = document.getElementById('aviso');
   if (!el) return;
   el.textContent = texto;
-  el.style.display = "block";
+  el.style.display = 'block';
   clearTimeout(window._tAviso);
   window._tAviso = setTimeout(function() {
-    el.style.display = "none";
+    el.style.display = 'none';
   }, 2400);
 }
 
 function soDigitos(v) {
-  return String(v || "").replace(/\D/g, "");
+  return String(v || '').replace(/\D/g, '');
 }
 
 function lerPedidos() {
@@ -344,25 +328,376 @@ function lerPedidos() {
   }
 }
 
-function salvarPedidosLocal(lista) {
+function salvarPedidos(lista) {
   try {
     localStorage.setItem(CHAVE_PEDIDOS, JSON.stringify(lista));
   } catch (e) {}
 }
 
-function salvarPedidos(lista) {
-  salvarPedidosLocal(lista);
-  if (DB_BASE_URL) {
-    fetch(DB_BASE_URL + "/pedidos32.json", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(lista)
-    }).catch(function() {});
+function lerPerfis() {
+  try {
+    var raw = localStorage.getItem(CHAVE_PERFIS);
+    var obj = raw ? JSON.parse(raw) : {};
+    return (obj && typeof obj === 'object') ? obj : {};
+  } catch (e) {
+    return {};
   }
 }
 
-function sincronizarFirebaseLer() {
-  if (!DB_BASE_URL) return;
-  fetch(DB_BASE_URL + "/pedidos32.json")
-    .then(function(res) { return res.json(); })
-    .then(function(dados) {
+function salvarPerfilUnico(email, zap, nome, origem) {
+  try {
+    var em = String(email || '').trim().toLowerCase();
+    var tel = soDigitos(zap);
+    if (!em && !tel) return;
+    var base = lerPerfis();
+    var dados = {
+      email: em,
+      zap: String(zap || '').trim(),
+      nome: String(nome || '').trim(),
+      origem: String(origem || '').trim()
+    };
+    if (em) base['em_' + em] = dados;
+    if (tel) base['tel_' + tel] = dados;
+    base['ultimo'] = dados;
+    localStorage.setItem(CHAVE_PERFIS, JSON.stringify(base));
+  } catch (e) {}
+}
+
+function buscarCadastroSalvo(carregarUltimo) {
+  var base = lerPerfis();
+  var emailEl = document.getElementById('c-email');
+  var zapEl = document.getElementById('c-zap');
+  var nomeEl = document.getElementById('c-nome');
+  var origEl = document.getElementById('c-origem');
+  var saudEl = document.getElementById('c-saudacao');
+
+  var em = emailEl ? emailEl.value.trim().toLowerCase() : '';
+  var tel = zapEl ? soDigitos(zapEl.value) : '';
+
+  var achado = null;
+  if (em && base['em_' + em]) achado = base['em_' + em];
+  else if (tel && base['tel_' + tel]) achado = base['tel_' + tel];
+  else if (carregarUltimo && base['ultimo']) achado = base['ultimo'];
+
+  if (achado) {
+    if (emailEl && !emailEl.value && achado.email) emailEl.value = achado.email;
+    if (zapEl && !zapEl.value && achado.zap) zapEl.value = achado.zap;
+    if (nomeEl && achado.nome) nomeEl.value = achado.nome;
+    if (origEl && !origEl.value && achado.origem) origEl.value = achado.origem;
+    if (saudEl) {
+      saudEl.textContent = 'Cadastro encontrado: ' + (achado.nome || 'Cliente') + '. Dados carregados.';
+    }
+  }
+}
+
+function formatarRS(valor) {
+  var n = parseFloat(valor);
+  if (isNaN(n)) n = 0;
+  return 'R$ ' + n.toFixed(2).replace('.', ',');
+}
+
+function calcularValor(tipo) {
+  return tipo === 'Passageiro' ? 8.00 : 12.00;
+}
+
+function atualizarPrevia() {
+  var tipoEl = document.getElementById('c-tipo');
+  var destEl = document.getElementById('c-destino');
+  var prevEl = document.getElementById('c-previa');
+  var zapEl = document.getElementById('c-link-zap');
+
+  var tipo = tipoEl ? tipoEl.value : 'Entrega';
+  var destino = destEl ? destEl.value.trim() : '';
+  var valor = calcularValor(tipo);
+
+  if (prevEl) {
+    prevEl.textContent = 'Valor estimado: ' + formatarRS(valor) + (destino ? (' \u2022 Destino: ' + destino) : '');
+  }
+  if (zapEl) {
+    var msg = 'Ol\u00e1, gostaria de solicitar ' + (tipo === 'Passageiro' ? 'transporte de passageiro' : 'entrega') + (destino ? (' para ' + destino) : '') + ' pelo 32 Entregas.';
+    zapEl.href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+  }
+}
+
+function cadastrarPedidoCliente() {
+  var tipoEl = document.getElementById('c-tipo');
+  var emailEl = document.getElementById('c-email');
+  var zapEl = document.getElementById('c-zap');
+  var nomeEl = document.getElementById('c-nome');
+  var origEl = document.getElementById('c-origem');
+  var destEl = document.getElementById('c-destino');
+
+  var tipo = tipoEl ? tipoEl.value : 'Entrega';
+  var email = emailEl ? emailEl.value.trim() : '';
+  var zap = zapEl ? zapEl.value.trim() : '';
+  var nome = nomeEl ? nomeEl.value.trim() : '';
+  var origem = origEl ? origEl.value.trim() : '';
+  var destino = destEl ? destEl.value.trim() : '';
+
+  if (!nome || (!email && !zap) || (!origem && !destino)) {
+    mostrarAviso('Informe nome, e-mail ou telefone e endereço.');
+    return;
+  }
+
+  salvarPerfilUnico(email, zap, nome, origem);
+
+  var lista = lerPedidos();
+  lista.unshift({
+    id: 'p_' + Date.now(),
+    tipo: tipo,
+    nome: nome,
+    email: email,
+    zap: zap,
+    origem: origem,
+    destino: destino,
+    valor: calcularValor(tipo),
+    aceito: false,
+    minutos: null,
+    concluido: false
+  });
+  salvarPedidos(lista);
+
+  if (destEl) destEl.value = '';
+  atualizarPrevia();
+  renderizarPainel();
+  mostrarAviso('Cadastro salvo e pedido enviado!');
+  alternarTela('entregador');
+}
+
+function abrirOpcoesAceito(id) {
+  menuAceitoAbertoId = (menuAceitoAbertoId === id) ? null : id;
+  renderizarPainel();
+}
+
+function definirAceitoComMinutos(id, minutos) {
+  var lista = lerPedidos().map(function(item) {
+    if (item.id === id) {
+      item.aceito = true;
+      item.minutos = minutos;
+    }
+    return item;
+  });
+  salvarPedidos(lista);
+  menuAceitoAbertoId = null;
+  renderizarPainel();
+  mostrarAviso('Aceito com ' + minutos + ' min. Use o botão WhatsApp quando quiser avisar.');
+}
+
+function montarUrlZapCliente(item) {
+  var digZap = soDigitos(item.zap);
+  if (!digZap) return '';
+  var numZap = digZap.indexOf('55') === 0 ? digZap : '55' + digZap;
+  var tempoTxt = item.minutos ? (' Tempo de chegada: ' + item.minutos + ' minutos.') : '';
+  var msg = 'Ol\u00e1 ' + item.nome + ', aqui \u00e9 do 32 Entregas.' + (item.aceito ? (' Seu pedido foi aceito.' + tempoTxt) : '');
+  return 'https://wa.me/' + numZap + '?text=' + encodeURIComponent(msg);
+}
+
+function alternarConcluido(id) {
+  var lista = lerPedidos().map(function(item) {
+    if (item.id === id) item.concluido = !item.concluido;
+    return item;
+  });
+  salvarPedidos(lista);
+  renderizarPainel();
+}
+
+function excluirPedido(id) {
+  var lista = lerPedidos().filter(function(item) {
+    return item.id !== id;
+  });
+  salvarPedidos(lista);
+  renderizarPainel();
+}
+
+function limparConcluidos() {
+  var lista = lerPedidos().filter(function(item) {
+    return !item.concluido;
+  });
+  salvarPedidos(lista);
+  renderizarPainel();
+  mostrarAviso('Concluídos removidos.');
+}
+
+function renderizarPainel() {
+  var lista = lerPedidos();
+  var box = document.getElementById('e-lista');
+  var res = document.getElementById('e-resumo');
+  if (!box) return;
+
+  var totalConcluido = 0;
+  var pendentes = 0;
+
+  lista.forEach(function(item) {
+    if (item.concluido) totalConcluido += parseFloat(item.valor || 0);
+    else pendentes++;
+  });
+
+  if (res) {
+    res.textContent = pendentes + ' pendente(s) \u2022 Concluídos: ' + formatarRS(totalConcluido);
+  }
+
+  if (lista.length === 0) {
+    box.innerHTML = '<div style="margin-top:8px;font-size:13px;color:#374151;">Nenhum pedido cadastrado ainda.</div>';
+    return;
+  }
+
+  box.innerHTML = '';
+  lista.forEach(function(item) {
+    var div = document.createElement('div');
+    div.className = 'item-lista';
+
+    var alvoOrigem = item.origem || item.destino || '';
+    var alvoDestino = item.destino || item.origem || '';
+    var urlZap = montarUrlZapCliente(item);
+    var statusTempo = item.minutos ? (' \u2022 Aceito: ' + item.minutos + ' min') : (item.aceito ? ' \u2022 Aceito' : '');
+
+    var topo = document.createElement('div');
+    topo.className = 'item-topo';
+    topo.innerHTML = '<span>' + item.nome + ' (' + item.tipo + ')' + statusTempo + '</span><span>' + formatarRS(item.valor) + (item.concluido ? ' \u2022 OK' : '') + '</span>';
+
+    var contatoTxt = [item.zap, item.email].filter(Boolean).join(' \u2022 ');
+    var info = document.createElement('div');
+    info.style.cssText = 'font-size:13px;color:#374151;margin-top:4px;';
+    info.textContent = (contatoTxt ? (contatoTxt + ' \u2022 ') : '') +
+      (item.origem ? ('De: ' + item.origem + ' ') : '') +
+      (item.destino ? ('\u2192 Para: ' + item.destino) : '');
+
+    var acoes = document.createElement('div');
+    acoes.className = 'item-acoes';
+
+    var btnAceito = document.createElement('button');
+    btnAceito.type = 'button';
+    btnAceito.className = 'btn-mini btn-aceito-main';
+    btnAceito.textContent = item.minutos ? ('Aceito (' + item.minutos + ' min)') : 'Aceito';
+    btnAceito.onclick = function() { abrirOpcoesAceito(item.id); };
+    acoes.appendChild(btnAceito);
+
+    if (alvoOrigem) {
+      var aWazeCli = document.createElement('a');
+      aWazeCli.className = 'btn-mini btn-waze';
+      aWazeCli.href = 'https://waze.com/ul?q=' + encodeURIComponent(alvoOrigem) + '&navigate=yes';
+      aWazeCli.onclick = function() { try { localStorage.setItem(CHAVE_TELA_ATIVA, 'entregador'); } catch (e) {} };
+      aWazeCli.textContent = 'Waze Cliente';
+      acoes.appendChild(aWazeCli);
+    }
+
+    if (alvoDestino) {
+      var aWazeDest = document.createElement('a');
+      aWazeDest.className = 'btn-mini btn-waze';
+      aWazeDest.href = 'https://waze.com/ul?q=' + encodeURIComponent(alvoDestino) + '&navigate=yes';
+      aWazeDest.onclick = function() { try { localStorage.setItem(CHAVE_TELA_ATIVA, 'entregador'); } catch (e) {} };
+      aWazeDest.textContent = 'Waze Destino';
+      acoes.appendChild(aWazeDest);
+    }
+
+    if (urlZap) {
+      var aZap = document.createElement('a');
+      aZap.className = 'btn-mini';
+      aZap.href = urlZap;
+      aZap.onclick = function() { try { localStorage.setItem(CHAVE_TELA_ATIVA, 'entregador'); } catch (e) {} };
+      aZap.textContent = 'WhatsApp';
+      acoes.appendChild(aZap);
+    }
+
+    var btnOk = document.createElement('button');
+    btnOk.type = 'button';
+    btnOk.className = 'btn-mini btn-mini-ok';
+    btnOk.textContent = item.concluido ? 'Reabrir' : 'Concluir';
+    btnOk.onclick = function() { alternarConcluido(item.id); };
+    acoes.appendChild(btnOk);
+
+    var btnDel = document.createElement('button');
+    btnDel.type = 'button';
+    btnDel.className = 'btn-mini btn-mini-del';
+    btnDel.textContent = 'Excluir';
+    btnDel.onclick = function() { excluirPedido(item.id); };
+    acoes.appendChild(btnDel);
+
+    div.appendChild(topo);
+    div.appendChild(info);
+    div.appendChild(acoes);
+
+    if (menuAceitoAbertoId === item.id) {
+      var boxTempo = document.createElement('div');
+      boxTempo.className = 'box-aceito-tempo';
+
+      var lbl = document.createElement('span');
+      lbl.className = 'rotulo-tempo';
+      lbl.textContent = 'Definir tempo de chegada:';
+      boxTempo.appendChild(lbl);
+
+      OPCOES_MINUTOS.forEach(function(min) {
+        var bMin = document.createElement('button');
+        bMin.type = 'button';
+        bMin.className = 'btn-minuto';
+        bMin.textContent = min + ' min';
+        bMin.onclick = function() { definirAceitoComMinutos(item.id, min); };
+        boxTempo.appendChild(bMin);
+      });
+
+      div.appendChild(boxTempo);
+    }
+
+    box.appendChild(div);
+  });
+}
+
+function alternarTela(qual) {
+  var cli = document.getElementById('tela-cliente');
+  var ent = document.getElementById('tela-entregador');
+  var destinoTela = (qual === 'cliente') ? 'cliente' : 'entregador';
+  try { localStorage.setItem(CHAVE_TELA_ATIVA, destinoTela); } catch (e) {}
+
+  if (destinoTela === 'cliente') {
+    if (ent) ent.style.display = 'none';
+    if (cli) cli.style.display = 'block';
+    buscarCadastroSalvo(true);
+    atualizarPrevia();
+  } else {
+    if (cli) cli.style.display = 'none';
+    if (ent) ent.style.display = 'block';
+    renderizarPainel();
+  }
+}
+
+function restaurarTelaMotoristaAoVoltar() {
+  var temParamCliente = false;
+  try {
+    var p = new URLSearchParams(window.location.search || '');
+    temParamCliente = p.get('cliente') === '1' || p.get('pedido') === '1';
+  } catch (e) {}
+
+  if (!temParamCliente) {
+    alternarTela('entregador');
+  } else {
+    alternarTela('cliente');
+  }
+}
+
+function copiarLinkCliente() {
+  var url = window.location.origin + window.location.pathname + '?cliente=1';
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(function() {
+      mostrarAviso('Link do cliente copiado!');
+    }).catch(function() {
+      mostrarAviso(url);
+    });
+  } else {
+    mostrarAviso(url);
+  }
+}
+
+document.addEventListener('visibilitychange', function() {
+  if (!document.hidden) {
+    restaurarTelaMotoristaAoVoltar();
+  }
+});
+window.addEventListener('pageshow', function() {
+  restaurarTelaMotoristaAoVoltar();
+});
+
+restaurarTelaMotoristaAoVoltar();
+renderizarPainel();
+</script>
+</body>
+</html>
