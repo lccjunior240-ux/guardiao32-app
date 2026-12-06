@@ -115,19 +115,6 @@ input, select {
   font-weight: 800;
   cursor: pointer;
 }
-.btn-zap {
-  display: block;
-  width: 100%;
-  margin-top: 8px;
-  padding: 11px;
-  background: #137A48;
-  color: #FFFFFF;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 700;
-  text-decoration: none;
-  text-align: center;
-}
 .linha-barra {
   display: flex;
   flex-wrap: wrap;
@@ -233,6 +220,11 @@ input, select {
   color: #FFFFFF;
   border: none;
 }
+.btn-zap-resp {
+  background: #137A48;
+  color: #FFFFFF;
+  border: none;
+}
 .btn-mini-ok {
   background: #137A48;
   color: #FFFFFF;
@@ -296,11 +288,8 @@ input, select {
       <div id="c-aviso-aceito" class="aviso-aceito-cliente" style="display:none;"></div>
 
       <div class="resumo-cliente" id="c-saudacao" style="margin-top:0;">
-        Informe e-mail e telefone para cadastrar ou carregar seus dados.
+        Preencha seus dados e toque em Pedir Corrida para enviar ao painel.
       </div>
-
-      <label for="c-email">E-mail</label>
-      <input type="email" id="c-email" placeholder="seu@email.com">
 
       <label for="c-zap">Telefone / WhatsApp</label>
       <input type="tel" id="c-zap" placeholder="(53) 99999-9999">
@@ -326,7 +315,6 @@ input, select {
       <input type="text" id="c-destino" placeholder="Rua, número e bairro">
 
       <button type="button" id="btn-pedir-corrida" class="btn-amarelo">Pedir Corrida</button>
-      <a id="c-link-zap" class="btn-zap" target="_blank" rel="noopener" href="https://wa.me/">Chamar no WhatsApp</a>
     </div>
   </div>
 </div>
@@ -406,20 +394,17 @@ function lerPerfis() {
   }
 }
 
-function salvarPerfilUnico(email, zap, nome, origem) {
+function salvarPerfilUnico(zap, nome, origem) {
   try {
-    var em = String(email || '').trim().toLowerCase();
     var tel = soDigitos(zap);
-    if (!em && !tel) return;
+    if (!tel) return;
     var base = lerPerfis();
     var dados = {
-      email: em,
       zap: String(zap || '').trim(),
       nome: String(nome || '').trim(),
       origem: String(origem || '').trim()
     };
-    if (em) base['em_' + em] = dados;
-    if (tel) base['tel_' + tel] = dados;
+    base['tel_' + tel] = dados;
     base['ultimo'] = dados;
     localStorage.setItem(CHAVE_PERFIS, JSON.stringify(base));
   } catch (e) {}
@@ -427,22 +412,17 @@ function salvarPerfilUnico(email, zap, nome, origem) {
 
 function buscarCadastroSalvo(carregarUltimo) {
   var base = lerPerfis();
-  var emailEl = document.getElementById('c-email');
   var zapEl = document.getElementById('c-zap');
   var nomeEl = document.getElementById('c-nome');
   var origEl = document.getElementById('c-origem');
   var saudEl = document.getElementById('c-saudacao');
 
-  var em = emailEl ? emailEl.value.trim().toLowerCase() : '';
   var tel = zapEl ? soDigitos(zapEl.value) : '';
-
   var achado = null;
-  if (em && base['em_' + em]) achado = base['em_' + em];
-  else if (tel && base['tel_' + tel]) achado = base['tel_' + tel];
+  if (tel && base['tel_' + tel]) achado = base['tel_' + tel];
   else if (carregarUltimo && base['ultimo']) achado = base['ultimo'];
 
   if (achado) {
-    if (emailEl && !emailEl.value && achado.email) emailEl.value = achado.email;
     if (zapEl && !zapEl.value && achado.zap) zapEl.value = achado.zap;
     if (nomeEl && achado.nome) nomeEl.value = achado.nome;
     if (origEl && !origEl.value && achado.origem) origEl.value = achado.origem;
@@ -473,17 +453,9 @@ function calcularValorBase(tipo, kmRaw) {
 function atualizarCamposCliente() {
   var tipoEl = document.getElementById('c-tipo');
   var boxKm = document.getElementById('box-km-cliente');
-  var destEl = document.getElementById('c-destino');
-  var zapEl = document.getElementById('c-link-zap');
-
   var tipo = tipoEl ? tipoEl.value : 'Entrega';
   if (boxKm) {
     boxKm.style.display = (tipo === 'Passageiro') ? 'block' : 'none';
-  }
-  if (zapEl) {
-    var destino = destEl ? destEl.value.trim() : '';
-    var msg = 'Olá, gostaria de solicitar ' + (tipo === 'Passageiro' ? 'transporte de passageiro' : 'entrega') + (destino ? (' para ' + destino) : '') + ' pelo 32 Entregas.';
-    zapEl.href = 'https://wa.me/?text=' + encodeURIComponent(msg);
   }
 }
 
@@ -513,7 +485,6 @@ function atualizarAvisoClienteSemLoop() {
 function cadastrarPedidoCliente() {
   var tipoEl = document.getElementById('c-tipo');
   var kmEl = document.getElementById('c-km');
-  var emailEl = document.getElementById('c-email');
   var zapEl = document.getElementById('c-zap');
   var nomeEl = document.getElementById('c-nome');
   var origEl = document.getElementById('c-origem');
@@ -521,18 +492,17 @@ function cadastrarPedidoCliente() {
 
   var tipo = tipoEl ? tipoEl.value : 'Entrega';
   var km = kmEl ? kmEl.value : '';
-  var email = emailEl ? emailEl.value.trim() : '';
   var zap = zapEl ? zapEl.value.trim() : '';
   var nome = nomeEl ? nomeEl.value.trim() : '';
   var origem = origEl ? origEl.value.trim() : '';
   var destino = destEl ? destEl.value.trim() : '';
 
-  if (!nome || (!email && !zap) || (!origem && !destino)) {
-    mostrarAviso('Informe nome, e-mail ou telefone e endereço.');
+  if (!nome || !soDigitos(zap) || (!origem && !destino)) {
+    mostrarAviso('Informe nome, WhatsApp e endereço.');
     return;
   }
 
-  salvarPerfilUnico(email, zap, nome, origem);
+  salvarPerfilUnico(zap, nome, origem);
 
   var lista = lerPedidos();
   lista.unshift({
@@ -540,7 +510,6 @@ function cadastrarPedidoCliente() {
     tipo: tipo,
     km: tipo === 'Passageiro' ? (parseFloat(km) || null) : null,
     nome: nome,
-    email: email,
     zap: zap,
     origem: origem,
     destino: destino,
@@ -556,7 +525,7 @@ function cadastrarPedidoCliente() {
   if (kmEl) kmEl.value = '';
   atualizarCamposCliente();
   renderizarPainelSemLoop();
-  mostrarAviso('Pedido enviado para o painel do motorista!');
+  mostrarAviso('Pedido enviado para o painel!');
   mostrarTela('entregador');
 }
 
@@ -566,7 +535,7 @@ function aplicarValorUberMenosDois(id) {
   var raw = String(inp.value || '').replace(',', '.');
   var vUber = parseFloat(raw);
   if (isNaN(vUber) || vUber <= 0) {
-    mostrarAviso('Digite o valor que deu na Uber.');
+    mostrarAviso('Digite o valor da Uber.');
     return;
   }
   var calculado = vUber - 2.00;
@@ -602,16 +571,29 @@ function definirAceitoComMinutos(id, minutos) {
   menuAceitoAbertoId = null;
   renderizarPainelSemLoop();
   atualizarAvisoClienteSemLoop();
-  mostrarAviso('Aceito com ' + minutos + ' min e enviado ao cliente.');
+  mostrarAviso('Aceito com ' + minutos + ' min.');
 }
 
-function montarUrlZapCliente(item) {
+function montarLinkClienteDoPedido(item) {
+  var base = window.location.origin + window.location.pathname;
+  var params = ['cliente=1'];
+  var tel = soDigitos(item.zap);
+  if (tel) params.push('zap=' + encodeURIComponent(tel));
+  if (item.nome) params.push('nome=' + encodeURIComponent(item.nome));
+  if (item.origem) params.push('origem=' + encodeURIComponent(item.origem));
+  return base + '?' + params.join('&');
+}
+
+function montarUrlZapRespostaCliente(item) {
   var digZap = soDigitos(item.zap);
   if (!digZap) return '';
   var numZap = digZap.indexOf('55') === 0 ? digZap : '55' + digZap;
-  var tempoTxt = item.minutos ? (' Tempo de chegada: ' + item.minutos + ' minutos.') : '';
+  var tempoTxt = item.minutos ? (' Chegada estimada: ' + item.minutos + ' min.') : '';
   var valorTxt = (item.valor !== undefined && item.valor !== null) ? (' Valor: ' + formatarRS(item.valor) + '.') : '';
-  var msg = 'Olá ' + item.nome + ', aqui é do 32 Entregas.' + (item.aceito ? (' Seu pedido foi aceito.' + tempoTxt + valorTxt) : '');
+  var linkCli = montarLinkClienteDoPedido(item);
+  var msg = 'Olá ' + item.nome + ', aqui é do 32 Entregas.' +
+    (item.aceito ? (' Seu pedido foi ACEITO.' + tempoTxt + valorTxt) : (' Seu pedido está em análise.' + valorTxt)) +
+    ' Link: ' + linkCli;
   return 'https://wa.me/' + numZap + '?text=' + encodeURIComponent(msg);
 }
 
@@ -674,7 +656,7 @@ function renderizarPainelSemLoop() {
 
     var alvoOrigem = item.origem || item.destino || '';
     var alvoDestino = item.destino || item.origem || '';
-    var urlZap = montarUrlZapCliente(item);
+    var urlZap = montarUrlZapRespostaCliente(item);
     var statusTempo = item.minutos ? (' • Aceito: ' + item.minutos + ' min') : (item.aceito ? ' • Aceito' : '');
     var kmTxt = item.km ? (' • ' + item.km + ' km') : '';
 
@@ -682,10 +664,9 @@ function renderizarPainelSemLoop() {
     topo.className = 'item-topo';
     topo.innerHTML = '<span>' + item.nome + ' (' + item.tipo + kmTxt + ')' + statusTempo + '</span><span>' + formatarRS(item.valor) + (item.concluido ? ' • OK' : '') + '</span>';
 
-    var contatoTxt = [item.zap, item.email].filter(Boolean).join(' • ');
     var info = document.createElement('div');
     info.style.cssText = 'font-size:13px;color:#374151;margin-top:4px;';
-    info.textContent = (contatoTxt ? (contatoTxt + ' • ') : '') +
+    info.textContent = (item.zap ? (item.zap + ' • ') : '') +
       (item.origem ? ('De: ' + item.origem + ' ') : '') +
       (item.destino ? ('→ Para: ' + item.destino) : '');
 
@@ -744,9 +725,9 @@ function renderizarPainelSemLoop() {
 
     if (urlZap) {
       var aZap = document.createElement('a');
-      aZap.className = 'btn-mini';
+      aZap.className = 'btn-mini btn-zap-resp';
       aZap.href = urlZap;
-      aZap.textContent = 'WhatsApp';
+      aZap.textContent = 'Responder WhatsApp';
       acoes.appendChild(aZap);
     }
 
@@ -832,9 +813,7 @@ document.addEventListener('DOMContentLoaded', function() {
   var bLim = document.getElementById('btn-limpar-concluidos');
   var bPed = document.getElementById('btn-pedir-corrida');
   var selTipo = document.getElementById('c-tipo');
-  var inpEmail = document.getElementById('c-email');
   var inpZap = document.getElementById('c-zap');
-  var inpDest = document.getElementById('c-destino');
 
   if (bCli) bCli.addEventListener('click', function() { mostrarTela('cliente'); });
   if (bPai) bPai.addEventListener('click', function() { mostrarTela('entregador'); });
@@ -842,14 +821,19 @@ document.addEventListener('DOMContentLoaded', function() {
   if (bLim) bLim.addEventListener('click', limparConcluidos);
   if (bPed) bPed.addEventListener('click', cadastrarPedidoCliente);
   if (selTipo) selTipo.addEventListener('change', atualizarCamposCliente);
-  if (inpEmail) inpEmail.addEventListener('change', function() { buscarCadastroSalvo(false); });
   if (inpZap) inpZap.addEventListener('change', function() { buscarCadastroSalvo(false); });
-  if (inpDest) inpDest.addEventListener('input', atualizarCamposCliente);
 
   var temParamCliente = false;
   try {
     var p = new URLSearchParams(window.location.search || '');
     temParamCliente = p.get('cliente') === '1' || p.get('pedido') === '1';
+    if (p.get('zap') && inpZap && !inpZap.value) inpZap.value = p.get('zap');
+    if (p.get('nome') && document.getElementById('c-nome') && !document.getElementById('c-nome').value) {
+      document.getElementById('c-nome').value = p.get('nome');
+    }
+    if (p.get('origem') && document.getElementById('c-origem') && !document.getElementById('c-origem').value) {
+      document.getElementById('c-origem').value = p.get('origem');
+    }
   } catch (e) {}
 
   mostrarTela(temParamCliente ? 'cliente' : 'entregador');
