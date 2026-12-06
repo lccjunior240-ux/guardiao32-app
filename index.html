@@ -53,19 +53,21 @@
       </div>
     </div>
 
+    <!-- PAINEL DO CLIENTE -->
     <div id="pCli">
-      <div class="field"><label for="cNome">Seu nome</label><input id="cNome" type="text" oninput="salvar()" /></div>
-      <div class="field"><label for="cWhats">Seu WhatsApp</label><input id="cWhats" type="tel" oninput="salvar()" /></div>
-      <div class="field"><label for="cEmb">Local de embarque</label><input id="cEmb" type="text" oninput="salvar()" /></div>
-      <div class="field"><label for="cDes">Local de desembarque</label><input id="cDes" type="text" oninput="salvar()" /></div>
+      <div class="field"><label for="cNome">Seu nome</label><input id="cNome" type="text" placeholder="Ex: Maria" oninput="salvar()" /></div>
+      <div class="field"><label for="cWhats">Seu WhatsApp</label><input id="cWhats" type="tel" placeholder="Ex: 53999999999" oninput="salvar()" /></div>
+      <div class="field"><label for="cEmb">Local de embarque</label><input id="cEmb" type="text" placeholder="Rua, número, bairro" oninput="salvar()" /></div>
+      <div class="field"><label for="cDes">Local de desembarque</label><input id="cDes" type="text" placeholder="Rua, número, bairro" oninput="salvar()" /></div>
       <button type="button" class="btn verde" onclick="chamarMotorista()">Chamar motorista</button>
       <button type="button" class="btn limpar" onclick="limpar()">Limpar</button>
     </div>
 
+    <!-- PAINEL DO MOTORISTA -->
     <div id="pMot" class="hide">
       <div class="row2">
         <div class="field"><label for="mNome">Cliente</label><input id="mNome" type="text" oninput="salvar()" /></div>
-        <div class="field"><label for="mWhats">WhatsApp</label><input id="mWhats" type="tel" oninput="salvar()" /></div>
+        <div class="field"><label for="mWhats">WhatsApp do cliente</label><input id="mWhats" type="tel" readonly oninput="salvar()" /></div>
       </div>
       <div class="row2">
         <div class="field"><label for="mEmb">Embarque</label><input id="mEmb" type="text" oninput="salvar()" /></div>
@@ -88,7 +90,7 @@
         <div class="aviso" id="rAviso">Mínimo garantido: R$ 8,00</div>
       </div>
 
-      <div class="field"><label for="msgProposta">Mensagem para o cliente</label><textarea id="msgProposta"></textarea></div>
+      <div class="field"><label for="msgProposta">Mensagem com valor e Aceita?</label><textarea id="msgProposta"></textarea></div>
       <div class="btns">
         <button type="button" class="btn cinza" onclick="copiarId('msgProposta')">Copiar mensagem</button>
         <button type="button" class="btn verde" onclick="enviarCliente()">Enviar ao cliente</button>
@@ -111,7 +113,7 @@
 
   <script>
     const MIN = 8.00;
-    const KEY = "drive32_v3";
+    const KEY = "drive32_v4";
 
     function brl(v) {
       return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -184,7 +186,7 @@
     function chamarMotorista() {
       salvar();
       abrirPainel("motorista");
-      document.getElementById("status").textContent = "Chamada levada ao Painel do Motorista.";
+      document.getElementById("status").textContent = "Chamada recebida no Painel do Motorista.";
     }
 
     function calcular() {
@@ -214,11 +216,9 @@
 
       document.getElementById("msgProposta").value =
         "Olá, " + (nome || "cliente") + "! *32 Drive*\n" +
+        "Valor: *" + brl(total) + "*" + (minAtivo ? " _(mínimo)_" : "") + "\n" +
         "Embarque: " + (emb || "-") + "\n" +
-        "Desembarque: " + (des || "-") + "\n" +
-        (uber > 0 ? "Valor na Uber: " + brl(uber) + "\n" : "") +
-        "Desconto: - " + brl(descEf) + "\n" +
-        "Valor total: *" + brl(total) + "*" + (minAtivo ? " _(mínimo)_" : "") + "\n\n" +
+        "Desembarque: " + (des || "-") + "\n\n" +
         "*Aceita?*\nResponda *ACEITO* ou *NÃO ACEITO*.";
 
       document.getElementById("msgRet").value = resp === "ACEITO"
