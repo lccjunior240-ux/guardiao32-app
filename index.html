@@ -44,21 +44,21 @@ button,a.btn{background:#111827;color:#fff;border:none;padding:8px 11px;border-r
   <!-- PAINEL CLIENTE -->
   <div id="c" class="card" style="display:none">
     <div id="c-status" class="status-ok"></div>
-    <b>Novo Pedido + Mapa + WhatsApp</b>
+    <b>Novo Pedido + Cálculo Automático</b>
     <select id="c-tipo" onchange="atualizarPrevia()">
-      <option value="Entrega">Entrega (R$ 12,00 Cassino)</option>
+      <option value="Entrega">Entrega (R$ 12,00)</option>
       <option value="Passageiro">Passageiro (Até 4 km R$ 8,00 | Acima de 4 km: km total × R$ 2,00)</option>
     </select>
     <input id="c-nome" placeholder="Seu nome" oninput="atualizarPrevia()">
     <input id="c-zap" placeholder="WhatsApp (53999999999)" oninput="atualizarPrevia()">
-    <input id="c-orig" placeholder="Origem / Coleta (ex: Cassino, Rio Grande)" oninput="atualizarPrevia()" onchange="tracarMapa()">
-    <input id="c-dest" placeholder="Destino / Entrega (ex: FURG, Rio Grande)" oninput="atualizarPrevia()" onchange="tracarMapa()">
+    <input id="c-orig" placeholder="Origem / Coleta (ex: Cassino, Rio Grande)" oninput="agendarRota()" onchange="tracarMapa()">
+    <input id="c-dest" placeholder="Destino / Entrega (ex: FURG, Rio Grande)" oninput="agendarRota()" onchange="tracarMapa()">
     <div>
       <button type="button" onclick="usarGPS()">Meu GPS</button>
       <button type="button" onclick="tracarMapa()">Calcular Rota e Valor</button>
     </div>
     <div id="mapa"></div>
-    <div class="previa" id="c-previa">Valor estimado: R$ 12,00</div>
+    <div class="previa" id="c-previa">Distância: a calcular • Valor estimado: R$ 12,00</div>
     <button type="button" class="am" onclick="addPed()">Solicitar no Painel</button>
     <a id="zap-cliente" class="btn zp" style="width:100%;text-align:center;padding:11px;margin-top:6px" target="_blank" rel="noopener" href="https://wa.me/">Enviar Pedido pelo WhatsApp</a>
   </div>
@@ -77,7 +77,7 @@ button,a.btn{background:#111827;color:#fff;border:none;padding:8px 11px;border-r
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-var P=[],M=[],mapa=null,camada=null,kmRota=null;
+var P=[],M=[],mapa=null,camada=null,kmRota=null,timerRota=null;
 try{P=JSON.parse(localStorage.getItem('p32')||'[]');if(!Array.isArray(P))P=[];}catch(e){P=[];}
 try{M=JSON.parse(localStorage.getItem('m32')||'[]');if(!Array.isArray(M))M=[];}catch(e){M=[];}
 
@@ -136,9 +136,21 @@ function geo(txt){
     .catch(function(){return null;});
 }
 
+function agendarRota(){
+  atualizarPrevia();
+  clearTimeout(timerRota);
+  var o=document.getElementById('c-orig').value.trim();
+  var d=document.getElementById('c-dest').value.trim();
+  if(o.length>=3&&d.length>=3){
+    timerRota=setTimeout(function(){tracarMapa();},650);
+  }
+}
+
 function tracarMapa(){
   iniciarMapa();
   var o=document.getElementById('c-orig').value,d=document.getElementById('c-dest').value;
+  if(!o.trim()||!d.trim()){kmRota=null;atualizarPrevia();return;}
+  document.getElementById('c-previa').textContent='Calculando distância e valor...';
   Promise.all([geo(o),geo(d)]).then(function(res){
     var p1=res[0],p2=res[1],pts=[];
     if(mapa&&camada){
@@ -173,6 +185,9 @@ function tracarMapa(){
       kmRota=null;
       if(mapa)mapa.setView(pts[0],14);
       atualizarPrevia();
+    }else{
+      kmRota=null;
+      atualizarPrevia();
     }
   });
 }
@@ -203,12 +218,25 @@ function formatarRS(v){
 }
 
 function atualizarPrevia(){
-  var t=document.getElementById('c-tipo').value,n=document.getElementById('c-nome').value,o=document.getElementById('c-orig').value,d=document.getElementById('c-dest').value;
+  var t=document.getElementById('c-tipo').value;
+  var n=document.getElementById('c-nome').value;
+  var o=document.getElementById('c-orig').value;
+  var d=document.getElementById('c-dest').value;
   var val=calcularValor(t);
-  var kmTxt=(t==='Passageiro'&&typeof kmRota==='number')?' • '+kmRota.toFixed(1).replace('.',',')+' km':'';
-  document.getElementById('c-previa').textContent='Valor estimado: '+formatarRS(val)+kmTxt;
-  var msg='Olá, solicitação 32 Drive/32 Entregas ('+t+')'+(n?' - Cliente: '+n:'')+(o?' | Origem: '+o:'')+(d?' | Destino: '+d:'')+(typeof kmRota==='number'?' | Distância: '+kmRota+' km':'')+' | Valor: '+formatarRS(val);
-  document.getElementById('zap-cliente').href='https://wa.me/?text='+encodeURIComponent(msg);
+  var temKm=(typeof kmRota==='number'&&!isNaN(kmRota));
+  var kmTxt=temKm?(kmRota.toFixed(1).replace('.',',')+' km'):'a calcular';
+  document.getElementById('c-previa').textContent='Distância: '+kmTxt+' • Valor: '+formatarRS(val);
+  var linhas=[
+    '*32 Drive & 32 Entregas*',
+    '*Serviço:* '+t,
+    (n?'*Cliente:* '+n:''),
+    (o?'*Origem:* '+o:''),
+    (d?'*Destino:* '+d:''),
+    '*Distância:* '+kmTxt,
+    '*Valor:* '+formatarRS(val),
+    'Envie também sua Localização aqui no WhatsApp para confirmar o ponto exato.'
+  ].filter(Boolean);
+  document.getElementById('zap-cliente').href='https://wa.me/?text='+encodeURIComponent(linhas.join('\n'));
 }
 
 function atualizarStatusCliente(){
