@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>32 Drive — Painel Cliente & Motorista</title>
+  <title>32 Drive — Cliente & Motorista</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -60,12 +60,12 @@
     }
 
     .mode-btn {
-      padding: 7px 11px;
+      padding: 8px 12px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--input);
       color: var(--muted);
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -151,7 +151,7 @@
     }
 
     textarea {
-      min-height: 155px;
+      min-height: 145px;
       resize: vertical;
       font-size: 0.9rem;
       line-height: 1.45;
@@ -224,7 +224,7 @@
       </div>
     </div>
 
-    <!-- PAINEL DO CLIENTE (LIMPO) -->
+    <!-- PAINEL DO CLIENTE -->
     <div id="painelCliente">
       <p class="sub">Preencha seus dados para solicitar sua corrida no 32 Drive.</p>
 
@@ -255,7 +255,7 @@
 
       <div class="actions">
         <button type="button" class="action btn-copy" onclick="copiarTexto('msgCliente')">Copiar pedido</button>
-        <button type="button" class="action btn-wa" onclick="enviarPedidoWhatsApp()">Enviar no WhatsApp</button>
+        <button type="button" class="action btn-wa" onclick="enviarPedidoWhatsApp()">Enviar para o motorista</button>
       </div>
 
       <button type="button" class="action btn-clear" onclick="limparCorrida()">Limpar dados da corrida</button>
@@ -357,7 +357,7 @@
   <script>
     const MINIMO_CORRIDA = 8.00;
     const STORAGE_KEY = "drive32_corrida_v1";
-    const WHATSAPP_MOTORISTA = ""; // Opcional: coloque seu número com DDD se quiser envio direto do painel cliente
+    const WHATSAPP_MOTORISTA = ""; // Coloque seu número com DDD aqui, ex: "53999999999"
 
     function formatBRL(num) {
       return num.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -370,10 +370,205 @@
     }
 
     function irParaPainel(modo) {
-      const url = new URL(window.location.href);
-      url.searchParams.set("painel", modo);
-      window.history.replaceState({}, "", url);
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set("painel", modo);
+        window.history.replaceState({}, "", url.toString());
+      } catch (e) {}
       aplicarVisibilidadePainel(modo);
       atualizarLinksSeparados();
     }
 
+    function aplicarVisibilidadePainel(modo) {
+      const isCliente = modo === "cliente";
+      document.getElementById("painelCliente").classList.toggle("hidden", !isCliente);
+      document.getElementById("painelMotorista").classList.toggle("hidden", isCliente);
+      document.getElementById("btnModoCliente").classList.toggle("active", isCliente);
+      document.getElementById("btnModoMotorista").classList.toggle("active", !isCliente);
+      document.getElementById("tituloApp").textContent = isCliente
+        ? "32 Drive — Solicitar Corrida"
+        : "32 Drive — Painel do Motorista";
+    }
+
+    function atualizarLinksSeparados() {
+      const base = window.location.origin + window.location.pathname;
+      const linkCli = `${base}?painel=cliente`;
+      const linkMot = `${base}?painel=motorista`;
+      document.getElementById("linkSeparado").innerHTML =
+        `<strong>Link do Cliente:</strong> ${linkCli}<br>` +
+        `<strong>Link do Motorista:</strong> ${linkMot}`;
+    }
+
+    function carregarEstado() {
+      try {
+        const salvo = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        if (salvo.nome) {
+          document.getElementById("cNome").value = salvo.nome;
+          document.getElementById("mNome").value = salvo.nome;
+        }
+        if (salvo.whats) {
+          document.getElementById("cWhats").value = salvo.whats;
+          document.getElementById("mWhats").value = salvo.whats;
+        }
+        if (salvo.embarque) {
+          document.getElementById("cEmbarque").value = salvo.embarque;
+          document.getElementById("mEmbarque").value = salvo.embarque;
+        }
+        if (salvo.desembarque) {
+          document.getElementById("cDesembarque").value = salvo.desembarque;
+          document.getElementById("mDesembarque").value = salvo.desembarque;
+        }
+        if (salvo.uber !== undefined) document.getElementById("mUber").value = salvo.uber;
+        if (salvo.desconto !== undefined) document.getElementById("mDesconto").value = salvo.desconto;
+        if (salvo.resposta) document.getElementById("mResposta").value = salvo.resposta;
+      } catch (e) {}
+    }
+
+    function salvarESincronizar() {
+      const clienteVisivel = !document.getElementById("painelCliente").classList.contains("hidden");
+
+      if (clienteVisivel) {
+        document.getElementById("mNome").value = document.getElementById("cNome").value;
+        document.getElementById("mWhats").value = document.getElementById("cWhats").value;
+        document.getElementById("mEmbarque").value = document.getElementById("cEmbarque").value;
+        document.getElementById("mDesembarque").value = document.getElementById("cDesembarque").value;
+      } else {
+        document.getElementById("cNome").value = document.getElementById("mNome").value;
+        document.getElementById("cWhats").value = document.getElementById("mWhats").value;
+        document.getElementById("cEmbarque").value = document.getElementById("mEmbarque").value;
+        document.getElementById("cDesembarque").value = document.getElementById("mDesembarque").value;
+      }
+
+      const nome = document.getElementById("mNome").value.trim();
+      const whats = document.getElementById("mWhats").value.trim();
+      const embarque = document.getElementById("mEmbarque").value.trim();
+      const desembarque = document.getElementById("mDesembarque").value.trim();
+      const uberStr = document.getElementById("mUber").value;
+      const descStr = document.getElementById("mDesconto").value;
+      const resposta = document.getElementById("mResposta").value;
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          nome, whats, embarque, desembarque,
+          uber: uberStr,
+          desconto: descStr,
+          resposta
+        }));
+      } catch (e) {}
+
+      const pedidoTexto =
+        `*NOVO PEDIDO — 32 DRIVE*\n` +
+        `Nome: ${nome || "-"}\n` +
+        `WhatsApp: ${whats || "-"}\n` +
+        `Embarque: ${embarque || "-"}\n` +
+        `Desembarque: ${desembarque || "-"}`;
+      document.getElementById("msgCliente").value = pedidoTexto;
+
+      const uber = parseFloat(uberStr) || 0;
+      const descontoInformado = Math.max(0, parseFloat(descStr) || 0);
+      const brutoComDesconto = uber > 0 ? Math.max(0, uber - descontoInformado) : MINIMO_CORRIDA;
+
+      let totalFinal = brutoComDesconto;
+      let descontoEfetivo = descontoInformado;
+      let usouMinimo = false;
+
+      if (brutoComDesconto <= MINIMO_CORRIDA) {
+        totalFinal = MINIMO_CORRIDA;
+        usouMinimo = true;
+        descontoEfetivo = uber > MINIMO_CORRIDA ? Math.max(0, uber - MINIMO_CORRIDA) : 0;
+      }
+
+      document.getElementById("rUber").textContent = formatBRL(uber);
+      document.getElementById("rDesconto").textContent = `- ${formatBRL(descontoEfetivo)}`;
+      document.getElementById("rTotal").textContent = formatBRL(totalFinal);
+      document.getElementById("rAviso").textContent = usouMinimo
+        ? "Trava aplicada: corrida mínima de R$ 8,00"
+        : `Desconto aplicado: ${formatBRL(descontoEfetivo)}`;
+
+      const propostaTexto =
+        `Olá, ${nome || "cliente"}! *32 Drive*\n` +
+        `Embarque: ${embarque || "-"}\n` +
+        `Desembarque: ${desembarque || "-"}\n` +
+        (uber > 0 ? `Valor na Uber: ${formatBRL(uber)}\n` : "") +
+        `Desconto: - ${formatBRL(descontoEfetivo)}\n` +
+        `Valor total: *${formatBRL(totalFinal)}*${usouMinimo ? " _(mínimo)_" : ""}\n\n` +
+        `*Aceita?*\n` +
+        `Responda *ACEITO* para confirmar ou *NÃO ACEITO* para cancelar.`;
+      document.getElementById("msgMotorista").value = propostaTexto;
+
+      const retornoTexto = resposta === "ACEITO"
+        ? `Corrida *ACEITA* (${nome || "Cliente"}) — Valor: *${formatBRL(totalFinal)}*. Embarque em: ${embarque || "-"}. Já estou a caminho!`
+        : `Corrida *NÃO ACEITA* (${nome || "Cliente"}) para o valor de *${formatBRL(totalFinal)}*. Se quiser tentar outro horário ou trajeto, é só avisar.`;
+      document.getElementById("msgConfirmacao").value = retornoTexto;
+    }
+
+    function copiarRotaUber() {
+      const emb = document.getElementById("mEmbarque").value.trim();
+      const des = document.getElementById("mDesembarque").value.trim();
+      const texto = `Embarque: ${emb || "-"} | Desembarque: ${des || "-"}`;
+      navigator.clipboard?.writeText(texto);
+      document.getElementById("status").textContent = "Rota copiada para colar na Uber!";
+    }
+
+    function abrirUberRapido() {
+      const appUrl = "uber://";
+      const webUrl = "https://m.uber.com/";
+      const agora = Date.now();
+      window.location.href = appUrl;
+      setTimeout(() => {
+        if (Date.now() - agora < 1800) {
+          window.open(webUrl, "_blank");
+        }
+      }, 900);
+    }
+
+    function copiarTexto(idElemento) {
+      const el = document.getElementById(idElemento);
+      el.select();
+      el.setSelectionRange(0, 99999);
+      navigator.clipboard?.writeText(el.value);
+      document.getElementById("status").textContent = "Copiado para a área de transferência!";
+    }
+
+    function enviarPedidoWhatsApp() {
+      const fone = WHATSAPP_MOTORISTA.replace(/\D/g, "");
+      const texto = encodeURIComponent(document.getElementById("msgCliente").value);
+      window.location.href = fone
+        ? `https://wa.me/55${fone}?text=${texto}`
+        : `https://wa.me/?text=${texto}`;
+    }
+
+    function enviarPropostaWhatsApp() {
+      const fone = document.getElementById("mWhats").value.replace(/\D/g, "");
+      const texto = encodeURIComponent(document.getElementById("msgMotorista").value);
+      window.location.href = fone
+        ? `https://wa.me/55${fone}?text=${texto}`
+        : `https://wa.me/?text=${texto}`;
+    }
+
+    function enviarRetornoWhatsApp() {
+      const fone = document.getElementById("mWhats").value.replace(/\D/g, "");
+      const texto = encodeURIComponent(document.getElementById("msgConfirmacao").value);
+      window.location.href = fone
+        ? `https://wa.me/55${fone}?text=${texto}`
+        : `https://wa.me/?text=${texto}`;
+    }
+
+    function limparCorrida() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      ["cNome", "cWhats", "cEmbarque", "cDesembarque", "mNome", "mWhats", "mEmbarque", "mDesembarque", "mUber"]
+        .forEach(id => { document.getElementById(id).value = ""; });
+      document.getElementById("mDesconto").value = "2.00";
+      document.getElementById("mResposta").value = "ACEITO";
+      salvarESincronizar();
+      document.getElementById("status").textContent = "Dados da corrida limpos.";
+    }
+
+    const painelAtivo = obterPainelInicial();
+    aplicarVisibilidadePainel(painelAtivo);
+    atualizarLinksSeparados();
+    carregarEstado();
+    salvarESincronizar();
+  </script>
+</body>
+</html>
