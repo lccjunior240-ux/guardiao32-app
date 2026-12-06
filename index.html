@@ -15,211 +15,257 @@
       --accent-dark: #16a34a;
       --border: #334155;
     }
-
-    * {
-      box-sizing: border-box;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
-      margin: 0;
-      padding: 16px;
-      background: var(--bg);
-      color: var(--text);
-      display: flex;
-      justify-content: center;
-    }
-
-    .app {
-      width: 100%;
-      max-width: 480px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-    }
-
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 1.25rem;
-    }
-
-    .mode-switch {
-      display: flex;
-      gap: 6px;
-    }
-
-    .mode-btn {
-      padding: 7px 11px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--input);
-      color: var(--muted);
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .mode-btn.active {
-      background: var(--accent);
-      color: #052e16;
-      border-color: var(--accent);
-    }
-
-    .field {
-      margin-bottom: 11px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    input, textarea, select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--input);
-      color: var(--text);
-      font-size: 0.96rem;
-    }
-
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .resumo-box {
-      background: var(--input);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin: 12px 0;
-    }
-
-    .resumo-linha {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.9rem;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
-
-    .resumo-linha strong {
-      color: var(--text);
-    }
-
-    .total-linha {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      border-top: 1px solid var(--border);
-      padding-top: 8px;
-      margin-top: 6px;
-    }
-
-    .price-big {
-      font-size: 1.45rem;
-      font-weight: 800;
-      color: var(--accent);
-    }
-
-    .hint {
-      font-size: 0.78rem;
-      color: var(--accent);
-      margin-top: 5px;
-    }
-
-    textarea {
-      min-height: 115px;
-      resize: vertical;
-      font-size: 0.9rem;
-      line-height: 1.4;
-    }
-
-    .actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    button.action {
-      padding: 11px;
-      border-radius: 10px;
-      border: none;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #052e16;
-      width: 100%;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-dark);
-      color: #ffffff;
-    }
-
-    .btn-sec {
-      background: #334155;
-      color: var(--text);
-    }
-
-    .btn-clear {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      width: 100%;
-      margin-top: 8px;
-    }
-
-    .hidden {
-      display: none;
-    }
-
-    .status {
-      margin-top: 10px;
-      font-size: 0.84rem;
-      color: var(--accent);
-      min-height: 20px;
-    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); display: flex; justify-content: center; }
+    .app { width: 100%; max-width: 480px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 1.2rem; }
+    .tabs { display: flex; gap: 6px; }
+    .tab { padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--input); color: var(--muted); font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    .tab.active { background: var(--accent); color: #052e16; border-color: var(--accent); }
+    .field { margin-bottom: 10px; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    input, textarea, select { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--input); color: var(--text); font-size: 0.95rem; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .box { background: var(--input); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin: 10px 0; }
+    .linha { display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--muted); margin-bottom: 4px; }
+    .linha strong { color: var(--text); }
+    .total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--border); padding-top: 8px; margin-top: 6px; }
+    .valor { font-size: 1.4rem; font-weight: 800; color: var(--accent); }
+    .aviso { font-size: 0.78rem; color: var(--accent); margin-top: 4px; }
+    textarea { min-height: 110px; resize: vertical; font-size: 0.88rem; }
+    .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    button.btn { padding: 11px; border-radius: 9px; border: none; font-weight: 700; font-size: 0.9rem; cursor: pointer; width: 100%; }
+    .verde { background: var(--accent); color: #052e16; }
+    .cinza { background: #334155; color: var(--text); }
+    .limpar { background: transparent; border: 1px solid var(--border); color: var(--muted); margin-top: 8px; }
+    .hide { display: none; }
+    .status { margin-top: 8px; font-size: 0.82rem; color: var(--accent); min-height: 18px; }
   </style>
 </head>
 <body>
   <div class="app">
-    <div class="top-bar">
-      <h1 id="tituloApp">32 Drive</h1>
-      <div class="mode-switch">
-        <button type="button" class="mode-btn" id="btnCliente" onclick="irParaPainel('cliente')">Painel Cliente</button>
-        <button type="button" class="mode-btn" id="btnMotorista" onclick="irParaPainel('motorista')">Painel Motorista</button>
+    <div class="top">
+      <h1 id="titulo">32 Drive</h1>
+      <div class="tabs">
+        <button type="button" class="tab" id="tCli" onclick="abrirPainel('cliente')">Painel Cliente</button>
+        <button type="button" class="tab" id="tMot" onclick="abrirPainel('motorista')">Painel Motorista</button>
       </div>
     </div>
 
-    <!-- PAINEL DO CLIENTE -->
-    <div id="painelCliente">
-      <div class="field">
-        <label for="cNome">Seu nome</label>
-        <input type="text" id="cNome" placeholder="Ex: Jr" oninput="salvarEstado()" />
+    <div id="pCli">
+      <div class="field"><label for="cNome">Seu nome</label><input id="cNome" type="text" oninput="salvar()" /></div>
+      <div class="field"><label for="cWhats">Seu WhatsApp</label><input id="cWhats" type="tel" oninput="salvar()" /></div>
+      <div class="field"><label for="cEmb">Local de embarque</label><input id="cEmb" type="text" oninput="salvar()" /></div>
+      <div class="field"><label for="cDes">Local de desembarque</label><input id="cDes" type="text" oninput="salvar()" /></div>
+      <button type="button" class="btn verde" onclick="chamarMotorista()">Chamar motorista</button>
+      <button type="button" class="btn limpar" onclick="limpar()">Limpar</button>
+    </div>
+
+    <div id="pMot" class="hide">
+      <div class="row2">
+        <div class="field"><label for="mNome">Cliente</label><input id="mNome" type="text" oninput="salvar()" /></div>
+        <div class="field"><label for="mWhats">WhatsApp</label><input id="mWhats" type="tel" oninput="salvar()" /></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="mEmb">Embarque</label><input id="mEmb" type="text" oninput="salvar()" /></div>
+        <div class="field"><label for="mDes">Desembarque</label><input id="mDes" type="text" oninput="salvar()" /></div>
+      </div>
+      <div class="btns" style="margin-top:0;margin-bottom:10px;">
+        <button type="button" class="btn cinza" onclick="copiarRota()">Copiar rota</button>
+        <button type="button" class="btn cinza" onclick="irUber()">Abrir Uber</button>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="mUber">Valor na Uber (R$)</label><input id="mUber" type="number" step="0.50" min="0" oninput="calcular()" /></div>
+        <div class="field"><label for="mDesc">Desconto (R$)</label><input id="mDesc" type="number" step="0.50" min="0" value="2.00" oninput="calcular()" /></div>
+      </div>
+      <button type="button" class="btn verde" onclick="calcular()">Calcular corrida</button>
+
+      <div class="box">
+        <div class="linha"><span>Valor na Uber:</span><strong id="rUber">R$ 0,00</strong></div>
+        <div class="linha"><span>Desconto:</span><strong id="rDesc">- R$ 0,00</strong></div>
+        <div class="total"><span>Valor total:</span><span class="valor" id="rTotal">R$ 8,00</span></div>
+        <div class="aviso" id="rAviso">Mínimo garantido: R$ 8,00</div>
       </div>
 
-      <div class="field">
-        <label for="cWhats">Seu WhatsApp</label>
-        <input type="tel" id="cWhats" placeholder="Ex: 5
+      <div class="field"><label for="msgProposta">Mensagem para o cliente</label><textarea id="msgProposta"></textarea></div>
+      <div class="btns">
+        <button type="button" class="btn cinza" onclick="copiarId('msgProposta')">Copiar mensagem</button>
+        <button type="button" class="btn verde" onclick="enviarCliente()">Enviar ao cliente</button>
+      </div>
+
+      <div class="field" style="margin-top:12px;">
+        <label for="mResp">Resposta do cliente</label>
+        <select id="mResp" onchange="calcular()">
+          <option value="ACEITO">ACEITO</option>
+          <option value="NAO_ACEITO">NÃO ACEITO</option>
+        </select>
+      </div>
+      <div class="field"><label for="msgRet">Retorno da chamada</label><textarea id="msgRet" readonly></textarea></div>
+      <button type="button" class="btn cinza" onclick="copiarId('msgRet')">Copiar retorno</button>
+      <button type="button" class="btn limpar" onclick="limpar()">Limpar mensagem</button>
+    </div>
+
+    <div class="status" id="status"></div>
+  </div>
+
+  <script>
+    const MIN = 8.00;
+    const KEY = "drive32_v3";
+
+    function brl(v) {
+      return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function painelAtual() {
+      return new URLSearchParams(window.location.search).get("painel") === "cliente" ? "cliente" : "motorista";
+    }
+
+    function abrirPainel(modo) {
+      try {
+        const u = new URL(window.location.href);
+        u.searchParams.set("painel", modo);
+        window.history.replaceState({}, "", u.toString());
+      } catch (e) {}
+      aplicarVis(modo);
+      sinc(modo);
+      calcular();
+    }
+
+    function aplicarVis(modo) {
+      const cli = modo === "cliente";
+      document.getElementById("pCli").classList.toggle("hide", !cli);
+      document.getElementById("pMot").classList.toggle("hide", cli);
+      document.getElementById("tCli").classList.toggle("active", cli);
+      document.getElementById("tMot").classList.toggle("active", !cli);
+      document.getElementById("titulo").textContent = cli ? "32 Drive — Cliente" : "32 Drive — Motorista";
+    }
+
+    function sinc(de) {
+      const pares = [["Nome", "Nome"], ["Whats", "Whats"], ["Emb", "Emb"], ["Des", "Des"]];
+      for (const [c, m] of pares) {
+        if (de === "cliente") document.getElementById("m" + m).value = document.getElementById("c" + c).value;
+        else document.getElementById("c" + c).value = document.getElementById("m" + m).value;
+      }
+    }
+
+    function salvar() {
+      const cli = !document.getElementById("pCli").classList.contains("hide");
+      sinc(cli ? "cliente" : "motorista");
+      const obj = {
+        nome: document.getElementById("mNome").value,
+        whats: document.getElementById("mWhats").value,
+        emb: document.getElementById("mEmb").value,
+        des: document.getElementById("mDes").value,
+        uber: document.getElementById("mUber").value,
+        desc: document.getElementById("mDesc").value,
+        resp: document.getElementById("mResp").value
+      };
+      try { localStorage.setItem(KEY, JSON.stringify(obj)); } catch (e) {}
+    }
+
+    function carregar() {
+      try {
+        const d = JSON.parse(localStorage.getItem(KEY) || "{}");
+        document.getElementById("cNome").value = d.nome || "";
+        document.getElementById("cWhats").value = d.whats || "";
+        document.getElementById("cEmb").value = d.emb || "";
+        document.getElementById("cDes").value = d.des || "";
+        document.getElementById("mNome").value = d.nome || "";
+        document.getElementById("mWhats").value = d.whats || "";
+        document.getElementById("mEmb").value = d.emb || "";
+        document.getElementById("mDes").value = d.des || "";
+        document.getElementById("mUber").value = d.uber || "";
+        document.getElementById("mDesc").value = d.desc !== undefined ? d.desc : "2.00";
+        document.getElementById("mResp").value = d.resp || "ACEITO";
+      } catch (e) {}
+    }
+
+    function chamarMotorista() {
+      salvar();
+      abrirPainel("motorista");
+      document.getElementById("status").textContent = "Chamada levada ao Painel do Motorista.";
+    }
+
+    function calcular() {
+      salvar();
+      const nome = document.getElementById("mNome").value.trim();
+      const emb = document.getElementById("mEmb").value.trim();
+      const des = document.getElementById("mDes").value.trim();
+      const uber = parseFloat(document.getElementById("mUber").value) || 0;
+      const descInf = Math.max(0, parseFloat(document.getElementById("mDesc").value) || 0);
+      const resp = document.getElementById("mResp").value;
+
+      const bruto = uber > 0 ? Math.max(0, uber - descInf) : MIN;
+      let total = bruto;
+      let descEf = descInf;
+      let minAtivo = false;
+
+      if (bruto <= MIN) {
+        total = MIN;
+        minAtivo = true;
+        descEf = uber > MIN ? Math.max(0, uber - MIN) : 0;
+      }
+
+      document.getElementById("rUber").textContent = brl(uber);
+      document.getElementById("rDesc").textContent = "- " + brl(descEf);
+      document.getElementById("rTotal").textContent = brl(total);
+      document.getElementById("rAviso").textContent = minAtivo ? "Trava aplicada: corrida mínima de R$ 8,00" : "Desconto aplicado: " + brl(descEf);
+
+      document.getElementById("msgProposta").value =
+        "Olá, " + (nome || "cliente") + "! *32 Drive*\n" +
+        "Embarque: " + (emb || "-") + "\n" +
+        "Desembarque: " + (des || "-") + "\n" +
+        (uber > 0 ? "Valor na Uber: " + brl(uber) + "\n" : "") +
+        "Desconto: - " + brl(descEf) + "\n" +
+        "Valor total: *" + brl(total) + "*" + (minAtivo ? " _(mínimo)_" : "") + "\n\n" +
+        "*Aceita?*\nResponda *ACEITO* ou *NÃO ACEITO*.";
+
+      document.getElementById("msgRet").value = resp === "ACEITO"
+        ? "Corrida *ACEITA* (" + (nome || "Cliente") + ") — Valor: *" + brl(total) + "*."
+        : "Corrida *NÃO ACEITA* (" + (nome || "Cliente") + ") — Valor: *" + brl(total) + "*.";
+    }
+
+    function copiarRota() {
+      const emb = document.getElementById("mEmb").value.trim();
+      const des = document.getElementById("mDes").value.trim();
+      navigator.clipboard?.writeText("Embarque: " + (emb || "-") + " | Desembarque: " + (des || "-"));
+      document.getElementById("status").textContent = "Rota copiada.";
+    }
+
+    function irUber() {
+      salvar();
+      const t0 = Date.now();
+      window.location.href = "uber://";
+      setTimeout(() => { if (Date.now() - t0 < 1800) window.open("https://m.uber.com/", "_blank"); }, 900);
+    }
+
+    function copiarId(id) {
+      const el = document.getElementById(id);
+      el.select();
+      el.setSelectionRange(0, 99999);
+      navigator.clipboard?.writeText(el.value);
+      document.getElementById("status").textContent = "Copiado.";
+    }
+
+    function enviarCliente() {
+      const fone = document.getElementById("mWhats").value.replace(/\D/g, "");
+      const txt = encodeURIComponent(document.getElementById("msgProposta").value);
+      window.location.href = fone ? "https://wa.me/55" + fone + "?text=" + txt : "https://wa.me/?text=" + txt;
+    }
+
+    function limpar() {
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      ["cNome","cWhats","cEmb","cDes","mNome","mWhats","mEmb","mDes","mUber"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("mDesc").value = "2.00";
+      document.getElementById("mResp").value = "ACEITO";
+      calcular();
+      document.getElementById("status").textContent = "Limpo.";
+    }
+
+    carregar();
+    aplicarVis(painelAtual());
+    calcular();
+  </script>
+</body>
+</html>
