@@ -1,332 +1,349 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>32 Drive &amp; 32 Entregas</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#141820;color:#111;padding:12px}
-.wrap{max-width:540px;margin:auto}
-.topo{background:#E5A900;padding:12px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:10px;gap:8px;flex-wrap:wrap}
-.card{background:#fff;padding:12px;border-radius:12px;margin-bottom:10px}
-input,select{width:100%;padding:9px;margin:5px 0 8px;border:1px solid #94A3B8;border-radius:8px;font-size:14px}
-button,a.btn{background:#111827;color:#fff;border:none;padding:8px 11px;border-radius:8px;font-weight:700;font-size:12px;text-decoration:none;cursor:pointer;display:inline-block;margin:2px}
-.am{background:#E5A900;color:#111;width:100%;padding:11px;font-size:14px;border:2px solid #111}
-.wz{background:#0099FF}.zp{background:#137A48}.ac{background:#F59E0B;color:#111}
-.item{border:1px solid #CBD5E1;border-radius:10px;padding:9px;margin-top:8px;font-size:13px}
-.previa{background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;padding:9px;font-size:13px;font-weight:700;margin:6px 0 8px}
-.status-ok{background:#DCFCE7;border:1px solid #16A34A;color:#14532D;border-radius:8px;padding:9px;font-size:13px;font-weight:800;margin-bottom:8px;display:none}
-#mapa{width:100%;height:210px;border-radius:10px;border:1px solid #94A3B8;margin:8px 0;background:#E2E8F0}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>32 Drive — Calculadora de Corrida</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --input: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-dark: #16a34a;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.35rem;
+    }
+
+    .sub {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input);
+      color: var(--muted);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #052e16;
+      border-color: var(--accent);
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input);
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .info-box {
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin: 14px 0;
+    }
+
+    .price-big {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 4px 0;
+    }
+
+    .hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+      font-size: 0.92rem;
+      line-height: 1.4;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    button.action {
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .btn-copy {
+      background: #334155;
+      color: var(--text);
+    }
+
+    .btn-wa {
+      background: var(--accent);
+      color: #052e16;
+    }
+
+    .btn-wa:hover {
+      background: var(--accent-dark);
+      color: #ffffff;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .status {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--accent);
+      min-height: 20px;
+    }
+  </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="topo">
-    <span>32 Drive &amp; 32 Entregas</span>
-    <div>
-      <button type="button" onclick="ver('p')">Painel</button>
-      <button type="button" onclick="ver('c')">Cliente</button>
-      <button type="button" onclick="ver('m')">Motoristas</button>
+  <div class="app">
+    <h1>32 Drive</h1>
+    <p class="sub">Trava mínima de R$ 8,00 • Cálculo rápido e desconto</p>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabUber" onclick="setMode('uber')">Base Uber + Desconto</button>
+      <button type="button" class="tab-btn" id="tabKm" onclick="setMode('km')">Base Quilometragem</button>
     </div>
-  </div>
 
-  <!-- PAINEL MOTORISTA -->
-  <div id="p" class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;flex-wrap:wrap">
-      <b>Pedidos / Corridas</b>
-      <button type="button" onclick="copiarLinkCliente()">Copiar Link Cliente</button>
+    <div class="row-2">
+      <div class="field">
+        <label for="cliente">Nome do cliente (opcional)</label>
+        <input type="text" id="cliente" placeholder="Ex: João" oninput="calcular()" />
+      </div>
+      <div class="field">
+        <label for="telefone">WhatsApp (opcional)</label>
+        <input type="tel" id="telefone" placeholder="53999999999" oninput="calcular()" />
+      </div>
     </div>
-    <div id="lista-p"></div>
-  </div>
 
-  <!-- PAINEL CLIENTE -->
-  <div id="c" class="card" style="display:none">
-    <div id="c-status" class="status-ok"></div>
-    <b>Novo Pedido + Cálculo Automático</b>
-    <select id="c-tipo" onchange="atualizarPrevia()">
-      <option value="Entrega">Entrega (R$ 12,00)</option>
-      <option value="Passageiro">Passageiro (Até 4 km R$ 8,00 | Acima de 4 km: km total × R$ 2,00)</option>
-    </select>
-    <input id="c-nome" placeholder="Seu nome" oninput="atualizarPrevia()">
-    <input id="c-zap" placeholder="WhatsApp (53999999999)" oninput="atualizarPrevia()">
-    <input id="c-orig" placeholder="Origem (Ex: Rua Ijuí, 654, Cassino, Rio Grande)" oninput="agendarRota()" onchange="tracarMapa()">
-    <input id="c-dest" placeholder="Destino (Ex: Av. Itália, 800, Parque Marinha, Rio Grande)" oninput="agendarRota()" onchange="tracarMapa()">
-    <div>
-      <button type="button" onclick="usarGPS()">Meu GPS</button>
-      <button type="button" onclick="tracarMapa()">Calcular Rota e Valor</button>
+    <div class="row-2">
+      <div class="field">
+        <label for="origem">Origem</label>
+        <input type="text" id="origem" placeholder="Rua, nº, bairro" oninput="calcular()" />
+      </div>
+      <div class="field">
+        <label for="destino">Destino</label>
+        <input type="text" id="destino" placeholder="Rua, nº, bairro" oninput="calcular()" />
+      </div>
     </div>
-    <div id="mapa"></div>
-    <div class="previa" id="c-previa">Distância: a calcular • Valor estimado: R$ 12,00</div>
-    <button type="button" class="am" onclick="addPed()">Solicitar no Painel</button>
-    <a id="zap-cliente" class="btn zp" style="width:100%;text-align:center;padding:11px;margin-top:6px" target="_blank" rel="noopener" href="https://wa.me/">Enviar Pedido pelo WhatsApp</a>
+
+    <div id="modeUber">
+      <div class="row-2">
+        <div class="field">
+          <label for="valorUber">Valor no app Uber (R$)</label>
+          <input type="number" id="valorUber" step="0.50" min="0" placeholder="Ex: 14.00" oninput="calcular()" />
+        </div>
+        <div class="field">
+          <label for="descontoReais">Desconto em R$</label>
+          <input type="number" id="descontoReais" step="0.50" min="0" value="2.00" oninput="calcular()" />
+        </div>
+      </div>
+    </div>
+
+    <div id="modeKm" class="hidden">
+      <div class="field">
+        <label for="km">Distância (km)</label>
+        <input type="number" id="km" step="0.1" min="0" placeholder="Ex: 3.5" oninput="calcular()" />
+      </div>
+    </div>
+
+    <div class="info-box">
+      <div class="hint" id="detalheCalculo">Mínimo garantido: R$ 8,00</div>
+      <div class="price-big" id="valorFinal">R$ 8,00</div>
+    </div>
+
+    <div class="field">
+      <label for="mensagem">Mensagem pronta para enviar no WhatsApp</label>
+      <textarea id="mensagem"></textarea>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="action btn-copy" onclick="copiarMsg()">Copiar texto</button>
+      <button type="button" class="action btn-wa" onclick="abrirWhatsApp()">Abrir WhatsApp</button>
+    </div>
+
+    <div class="status" id="status"></div>
   </div>
 
-  <!-- MOTORISTAS -->
-  <div id="m" class="card" style="display:none">
-    <b>Cadastro Motorista (Rio Grande/RS)</b>
-    <input id="m-nome" placeholder="Nome completo">
-    <input id="m-zap" placeholder="WhatsApp">
-    <input id="m-veic" placeholder="Veículo e Placa (ex: Voyage IQD8060)">
-    <select id="m-tipo"><option>Carro</option><option>Moto</option><option>Carro + Moto</option></select>
-    <button type="button" class="am" onclick="addMot()">Salvar Motorista</button>
-    <div id="lista-m"></div>
-  </div>
-</div>
+  <script>
+    const MINIMO_CORRIDA = 8.00;
+    let modoAtual = "uber";
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>
-var P=[],M=[],mapa=null,camada=null,kmRota=null,timerRota=null;
-try{P=JSON.parse(localStorage.getItem('p32')||'[]');if(!Array.isArray(P))P=[];}catch(e){P=[];}
-try{M=JSON.parse(localStorage.getItem('m32')||'[]');if(!Array.isArray(M))M=[];}catch(e){M=[];}
-
-function salvarStorage(){
-  try{localStorage.setItem('p32',JSON.stringify(P));}catch(e){}
-  try{localStorage.setItem('m32',JSON.stringify(M));}catch(e){}
-}
-
-function ver(t){
-  var alvo=(t==='c'||t==='m')?t:'p';
-  ['p','c','m'].forEach(function(id){
-    var el=document.getElementById(id);
-    if(el)el.style.display=(id===alvo)?'block':'none';
-  });
-  if(alvo==='c'){
-    try{atualizarStatusCliente();}catch(e){}
-    try{atualizarPrevia();}catch(e){}
-    try{iniciarMapa();}catch(e){}
-  }else{
-    try{render();}catch(e){}
-  }
-}
-
-function iniciarMapa(){
-  try{
-    if(!window.L)return;
-    if(!mapa){
-      mapa=L.map('mapa').setView([-32.18,-52.16],12);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'OSM'}).addTo(mapa);
-      camada=L.layerGroup().addTo(mapa);
+    function formatBRL(num) {
+      return num.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     }
-    setTimeout(function(){try{if(mapa)mapa.invalidateSize();}catch(e){}},150);
-  }catch(e){}
-}
 
-function limparPontoLocal(txt){
-  return String(txt||'').trim().replace(/\bpr[eé]dio\s*\d+\b/gi,'').replace(/\s{2,}/g,' ').trim();
-}
-
-function geo(txt){
-  var s=limparPontoLocal(txt);
-  if(!s)return Promise.resolve(null);
-  var c=s.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
-  if(c)return Promise.resolve([parseFloat(c[1]),parseFloat(c[2])]);
-  var baixo=s.toLowerCase();
-  if(baixo.indexOf('furg')!==-1||baixo.indexOf('carreiros')!==-1){
-    return Promise.resolve([-32.0756,-52.1642]);
-  }
-  if(baixo==='cassino'||baixo==='balneário cassino'||baixo==='balneario cassino'){
-    return Promise.resolve([-32.1825,-52.1645]);
-  }
-  var q=baixo.indexOf('rio grande')===-1?s+', Rio Grande, RS':s;
-  return fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q))
-    .then(function(r){return r.json();})
-    .then(function(a){return a&&a[0]?[parseFloat(a[0].lat),parseFloat(a[0].lon)]:null;})
-    .catch(function(){return null;});
-}
-
-function agendarRota(){
-  atualizarPrevia();
-  clearTimeout(timerRota);
-  var o=document.getElementById('c-orig').value.trim();
-  var d=document.getElementById('c-dest').value.trim();
-  if(o.length>=3&&d.length>=3){
-    timerRota=setTimeout(function(){tracarMapa();},650);
-  }
-}
-
-function tracarMapa(){
-  iniciarMapa();
-  var o=document.getElementById('c-orig').value,d=document.getElementById('c-dest').value;
-  if(!o.trim()||!d.trim()){kmRota=null;atualizarPrevia();return;}
-  document.getElementById('c-previa').textContent='Calculando distância e valor...';
-  Promise.all([geo(o),geo(d)]).then(function(res){
-    var p1=res[0],p2=res[1],pts=[];
-    if(mapa&&camada){
-      camada.clearLayers();
-      if(p1){L.marker(p1).addTo(camada).bindPopup('Origem');pts.push(p1);}
-      if(p2){L.marker(p2).addTo(camada).bindPopup('Destino');pts.push(p2);}
+    function setMode(novoModo) {
+      modoAtual = novoModo;
+      document.getElementById("tabUber").classList.toggle("active", novoModo === "uber");
+      document.getElementById("tabKm").classList.toggle("active", novoModo === "km");
+      document.getElementById("modeUber").classList.toggle("hidden", novoModo !== "uber");
+      document.getElementById("modeKm").classList.toggle("hidden", novoModo !== "km");
+      calcular();
     }
-    if(p1&&p2){
-      var url='https://router.project-osrm.org/route/v1/driving/'+p1[1]+','+p1[0]+';'+p2[1]+','+p2[0]+'?overview=full&geometries=geojson';
-      fetch(url)
-        .then(function(r){return r.json();})
-        .then(function(data){
-          if(data&&data.routes&&data.routes[0]){
-            kmRota=Math.round((data.routes[0].distance/1000)*10)/10;
-            if(mapa&&camada){
-              var coords=data.routes[0].geometry.coordinates.map(function(c){return [c[1],c[0]];});
-              var linha=L.polyline(coords,{color:'#111827',weight:4}).addTo(camada);
-              mapa.fitBounds(linha.getBounds(),{padding:[20,20]});
-            }
-          }else{
-            kmRota=null;
-            if(mapa&&camada){L.polyline(pts,{color:'#111827',weight:4}).addTo(camada);mapa.fitBounds(pts,{padding:[20,20]});}
-          }
-          atualizarPrevia();
-        })
-        .catch(function(){
-          kmRota=null;
-          if(mapa&&camada){L.polyline(pts,{color:'#111827',weight:4}).addTo(camada);mapa.fitBounds(pts,{padding:[20,20]});}
-          atualizarPrevia();
-        });
-    }else if(pts.length===1){
-      kmRota=null;
-      if(mapa)mapa.setView(pts[0],14);
-      atualizarPrevia();
-    }else{
-      kmRota=null;
-      atualizarPrevia();
+
+    function calcular() {
+      const cliente = document.getElementById("cliente").value.trim();
+      const origem = document.getElementById("origem").value.trim();
+      const destino = document.getElementById("destino").value.trim();
+
+      let finalValor = MINIMO_CORRIDA;
+      let linhaReferencia = "";
+      let avisoMinimo = false;
+
+      if (modoAtual === "uber") {
+        const uber = parseFloat(document.getElementById("valorUber").value) || 0;
+        const desc = parseFloat(document.getElementById("descontoReais").value) || 0;
+        const calculado = uber - desc;
+
+        if (calculado <= MINIMO_CORRIDA) {
+          finalValor = MINIMO_CORRIDA;
+          avisoMinimo = true;
+        } else {
+          finalValor = calculado;
+        }
+
+        if (uber > 0) {
+          linhaReferencia = `Valor no app: ${formatBRL(uber)} | Desconto: ${formatBRL(desc)}\n`;
+        }
+        document.getElementById("detalheCalculo").textContent = avisoMinimo
+          ? "Trava aplicada: corrida mínima de R$ 8,00"
+          : `App ${formatBRL(uber)} menos ${formatBRL(desc)}`;
+      } else {
+        const km = parseFloat(document.getElementById("km").value) || 0;
+        let calculado = MINIMO_CORRIDA;
+
+        if (km > 4) {
+          calculado = 8.00 + (km - 4) * 2.00;
+        }
+
+        if (calculado <= MINIMO_CORRIDA) {
+          finalValor = MINIMO_CORRIDA;
+          avisoMinimo = true;
+        } else {
+          finalValor = calculado;
+        }
+
+        if (km > 0) {
+          linhaReferencia = `Distância: ${km.toFixed(1).replace(".", ",")} km\n`;
+        }
+        document.getElementById("detalheCalculo").textContent = avisoMinimo
+          ? "Trava aplicada: corrida mínima de R$ 8,00"
+          : `R$ 8,00 (até 4 km) + R$ 2,00/km excedente`;
+      }
+
+      document.getElementById("valorFinal").textContent = formatBRL(finalValor);
+
+      const saudacao = cliente ? `Olá, ${cliente}! ` : "Olá! ";
+      const rotaTexto = (origem || destino)
+        ? `${origem ? "Origem: " + origem + "\n" : ""}${destino ? "Destino: " + destino + "\n" : ""}`
+        : "";
+
+      const msg =
+        `${saudacao}*32 Drive*\n` +
+        rotaTexto +
+        linhaReferencia +
+        `Valor da corrida: *${formatBRL(finalValor)}*` +
+        (avisoMinimo ? " _(mínimo)_" : "") +
+        `\nPosso confirmar? Responda *SIM* que já saio para te buscar.`;
+
+      document.getElementById("mensagem").value = msg;
     }
-  });
-}
 
-function usarGPS(){
-  try{
-    if(!navigator.geolocation)return alert('GPS indisponível');
-    navigator.geolocation.getCurrentPosition(function(p){
-      document.getElementById('c-orig').value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);
-      tracarMapa();
-    });
-  }catch(e){}
-}
-
-function calcularValor(tipo){
-  if(tipo==='Passageiro'){
-    if(typeof kmRota==='number'&&!isNaN(kmRota)&&kmRota>4){
-      return Math.round((kmRota*2)*100)/100;
+    function copiarMsg() {
+      const textarea = document.getElementById("mensagem");
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      navigator.clipboard?.writeText(textarea.value);
+      document.getElementById("status").textContent = "Mensagem copiada!";
     }
-    return 8;
-  }
-  return 12;
-}
 
-function formatarRS(v){
-  var n=parseFloat(v);if(isNaN(n))n=0;
-  return 'R$ '+n.toFixed(2).replace('.',',');
-}
+    function abrirWhatsApp() {
+      const foneLimpo = document.getElementById("telefone").value.replace(/\D/g, "");
+      const texto = encodeURIComponent(document.getElementById("mensagem").value);
+      const url = foneLimpo
+        ? `https://wa.me/55${foneLimpo}?text=${texto}`
+        : `https://wa.me/?text=${texto}`;
+      window.open(url, "_blank");
+    }
 
-function atualizarPrevia(){
-  var t=document.getElementById('c-tipo').value;
-  var n=document.getElementById('c-nome').value;
-  var o=document.getElementById('c-orig').value;
-  var d=document.getElementById('c-dest').value;
-  var val=calcularValor(t);
-  var temKm=(typeof kmRota==='number'&&!isNaN(kmRota));
-  var kmTxt=temKm?(kmRota.toFixed(1).replace('.',',')+' km'):'a calcular';
-  document.getElementById('c-previa').textContent='Distância: '+kmTxt+' • Valor: '+formatarRS(val);
-  var linhas=[
-    '*32 Drive & 32 Entregas*',
-    '*Serviço:* '+t,
-    (n?'*Cliente:* '+n:''),
-    (o?'*Origem (Rua, nº, bairro, cidade):* '+o:''),
-    (d?'*Destino (Rua, nº, bairro, cidade):* '+d:''),
-    '*Distância:* '+kmTxt,
-    '*Valor:* '+formatarRS(val),
-    'Envie também sua Localização aqui no WhatsApp para confirmar o ponto exato.'
-  ].filter(Boolean);
-  document.getElementById('zap-cliente').href='https://wa.me/?text='+encodeURIComponent(linhas.join('\n'));
-}
-
-function atualizarStatusCliente(){
-  var box=document.getElementById('c-status');
-  if(!box)return;
-  var aceito=null;
-  for(var i=0;i<P.length;i++){if(P[i].aceito){aceito=P[i];break;}}
-  var q=(location.search||'')+(location.hash||'');
-  if(aceito||q.indexOf('aceito')!==-1){
-    box.style.display='block';
-    box.textContent=(aceito&&aceito.n?aceito.n+': ':'')+'Pedido ACEITO • Motorista a caminho'+(aceito&&aceito.min?' ('+aceito.min+' min)':'');
-  }else{
-    box.style.display='none';
-  }
-}
-
-function addPed(){
-  var n=document.getElementById('c-nome').value,z=document.getElementById('c-zap').value,o=document.getElementById('c-orig').value,d=document.getElementById('c-dest').value,t=document.getElementById('c-tipo').value;
-  if(!n||!o)return alert('Preencha nome e origem');
-  var val=calcularValor(t);
-  P.unshift({id:Date.now(),n:n,z:z,o:o,d:d,t:t,val:val,km:kmRota,aceito:false,min:null,ok:0});
-  salvarStorage();
-  kmRota=null;
-  ver('p');
-}
-
-function aceitarPed(i,min){
-  if(!P[i])return;
-  P[i].aceito=true;
-  P[i].min=min;
-  salvarStorage();
-  render();
-}
-
-function addMot(){
-  var n=document.getElementById('m-nome').value,z=document.getElementById('m-zap').value,v=document.getElementById('m-veic').value,t=document.getElementById('m-tipo').value;
-  if(!n||!v)return alert('Preencha nome e veículo');
-  M.unshift({n:n,z:z,v:v,t:t});
-  salvarStorage();
-  render();
-}
-
-function copiarLinkCliente(){
-  var base=location.href.split('?')[0].split('#')[0]+'?cliente=1';
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(base).then(function(){alert('Link do cliente copiado:\n'+base);}).catch(function(){prompt('Copie o link do cliente:',base);});
-  }else{
-    prompt('Copie o link do cliente:',base);
-  }
-}
-
-function render(){
-  var lp=document.getElementById('lista-p');
-  if(lp){
-    lp.innerHTML=P.length?P.map(function(x,i){
-      var num=(x.z||'').replace(/\D/g,'');
-      var linkCli=location.href.split('?')[0].split('#')[0]+'?cliente=1'+(x.aceito?'&aceito=1':'');
-      var zHref=num?'https://wa.me/55'+num+'?text='+encodeURIComponent('Olá '+x.n+', aqui é do 32 Drive/32 Entregas.'+(x.aceito?' Seu pedido foi ACEITO ('+(x.min||'')+' min).':'')+' De '+x.o+' para '+x.d+' ('+formatarRS(x.val)+'). Acompanhe: '+linkCli):'https://wa.me/';
-      var kmInfo=(typeof x.km==='number')?' ('+x.km.toFixed(1).replace('.',',')+' km)':'';
-      var stAceito=x.aceito?' • ACEITO'+(x.min?' ('+x.min+' min)':''):'';
-      return '<div class="item"><b>'+x.n+'</b> ('+x.t+kmInfo+' • '+formatarRS(x.val)+stAceito+') '+(x.ok?'✅':'')+'<br>De: '+x.o+' → '+x.d+'<br>'
-        +'<button type="button" class="ac" onclick="aceitarPed('+i+',5)">Aceitar 5m</button>'
-        +'<button type="button" class="ac" onclick="aceitarPed('+i+',10)">10m</button>'
-        +'<a class="btn wz" href="https://waze.com/ul?q='+encodeURIComponent(x.o)+'&navigate=yes">Waze</a>'
-        +'<a class="btn zp" target="_blank" rel="noopener" href="'+zHref+'">Zap</a>'
-        +'<button type="button" onclick="P['+i+'].ok^=1;salvarStorage();render()">OK</button>'
-        +'<button type="button" onclick="P.splice('+i+',1);salvarStorage();render()">X</button></div>';
-    }).join(''):'<p>Sem pedidos.</p>';
-  }
-  var lm=document.getElementById('lista-m');
-  if(lm){
-    lm.innerHTML=M.map(function(x){return '<div class="item"><b>'+x.n+'</b> ('+x.t+')<br>'+x.v+' • '+x.z+'</div>';}).join('');
-  }
-}
-
-window.addEventListener('storage',function(){
-  try{P=JSON.parse(localStorage.getItem('p32')||'[]');}catch(e){}
-  try{M=JSON.parse(localStorage.getItem('m32')||'[]');}catch(e){}
-  render();
-  atualizarStatusCliente();
-});
-
-var inicioUrl=((location.search||'')+(location.hash||'')).toLowerCase();
-if(inicioUrl.indexOf('cliente')!==-1){
-  ver('c');
-}else if(inicioUrl.indexOf('motorista')!==-1){
-  ver('m');
-}else{
-  ver('p');
-}
-</script>
+    calcular();
+  </script>
 </body>
 </html>
