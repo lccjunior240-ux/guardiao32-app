@@ -92,6 +92,17 @@ input, select {
   color: #0F172A;
   line-height: 1.45;
 }
+.aviso-aceito-cliente {
+  margin-bottom: 10px;
+  background: #DCFCE7;
+  border: 1px solid #16A34A;
+  color: #14532D;
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.45;
+}
 .btn-amarelo {
   width: 100%;
   margin-top: 12px;
@@ -119,11 +130,24 @@ input, select {
 }
 .linha-barra {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 12px;
 }
-.linha-barra button {
+.linha-barra button, .linha-barra a {
   flex: 1;
+  text-align: center;
+  text-decoration: none;
+}
+.btn-uber {
+  background: #000000;
+  color: #FFFFFF;
+  border: 1px solid #E5A900;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-weight: 800;
+  display: inline-block;
 }
 .item-lista {
   background: #FFFFFF;
@@ -227,7 +251,6 @@ input, select {
 <body>
 
 <div class="wrap">
-  <!-- PAINEL DO MOTORISTA / ENTREGADOR (PADRÃO AO ABRIR E AO VOLTAR) -->
   <div id="tela-entregador">
     <div class="topo">
       <div>
@@ -238,6 +261,7 @@ input, select {
     </div>
 
     <div class="linha-barra">
+      <a class="btn-uber" href="https://m.uber.com/" target="_blank" rel="noopener">Uber</a>
       <button type="button" class="btn-escuro" onclick="copiarLinkCliente()">Copiar Link Cliente</button>
       <button type="button" class="btn-escuro" onclick="limparConcluidos()">Limpar Concluídos</button>
     </div>
@@ -248,7 +272,6 @@ input, select {
     </div>
   </div>
 
-  <!-- PAINEL DO CLIENTE -->
   <div id="tela-cliente">
     <div class="topo">
       <div>
@@ -259,6 +282,8 @@ input, select {
     </div>
 
     <div class="card">
+      <div id="c-aviso-aceito" class="aviso-aceito-cliente" style="display:none;"></div>
+
       <div class="resumo-cliente" id="c-saudacao" style="margin-top:0;">
         Informe e-mail e telefone para cadastrar ou carregar seus dados.
       </div>
@@ -273,10 +298,15 @@ input, select {
       <input type="text" id="c-nome" placeholder="Seu nome">
 
       <label for="c-tipo">Serviço</label>
-      <select id="c-tipo" onchange="atualizarPrevia()">
+      <select id="c-tipo" onchange="atualizarCamposServico()">
         <option value="Entrega">Entrega (R$ 12,00 Cassino)</option>
-        <option value="Passageiro">Passageiro (Até 4 km R$ 8,00 | +4 km R$ 2,00/km)</option>
+        <option value="Passageiro">Passageiro (R$ 2,00/km • Mínimo R$ 8,00)</option>
       </select>
+
+      <div id="box-km-rodado" style="display:none;">
+        <label for="c-km">Quilômetros rodados (km)</label>
+        <input type="number" id="c-km" min="0" step="0.5" placeholder="Ex.: 5" oninput="atualizarPrevia()">
+      </div>
 
       <label for="c-origem">Endereço de coleta / embarque</label>
       <input type="text" id="c-origem" placeholder="Rua, número e bairro">
@@ -297,6 +327,7 @@ input, select {
 <div id="aviso"></div>
 
 <script>
+var DB_BASE_URL = 'https://guardiao-8abba-default-rtdb.firebaseio.com';
 var CHAVE_PEDIDOS = 'e32_pedidos_limpos';
 var CHAVE_PERFIS = 'e32_perfis_clientes_salvos';
 var CHAVE_TELA_ATIVA = 'e32_tela_ativa';
@@ -328,10 +359,35 @@ function lerPedidos() {
   }
 }
 
-function salvarPedidos(lista) {
+function salvarPedidosLocal(lista) {
   try {
     localStorage.setItem(CHAVE_PEDIDOS, JSON.stringify(lista));
   } catch (e) {}
+}
+
+function salvarPedidos(lista) {
+  salvarPedidosLocal(lista);
+  if (DB_BASE_URL) {
+    fetch(DB_BASE_URL + '/pedidos32.json', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(lista)
+    }).catch(function() {});
+  }
+}
+
+function sincronizarFirebase() {
+  if (!DB_BASE_URL) return;
+  fetch(DB_BASE_URL + '/pedidos32.json')
+    .then(function(res) { return res.json(); })
+    .then(function(dados) {
+      if (Array.isArray(dados)) {
+        salvarPedidosLocal(dados);
+        renderizarPainel();
+        atualizarAvisoCliente();
+      }
+    })
+    .catch(function() {});
 }
 
 function lerPerfis() {
@@ -396,31 +452,82 @@ function formatarRS(valor) {
   return 'R$ ' + n.toFixed(2).replace('.', ',');
 }
 
-function calcularValor(tipo) {
-  return tipo === 'Passageiro' ? 8.00 : 12.00;
+function calcularValor(tipo, kmRaw) {
+  if (tipo === 'Passageiro') {
+    var km = parseFloat(kmRaw);
+    if (!isNaN(km) && km > 0) {
+      var totalKm = km * 2.00;
+      return totalKm < 8.00 ? 8.00 : totalKm;
+    }
+    return 8.00;
+  }
+  return 12.00;
+}
+
+function atualizarCamposServico() {
+  var tipoEl = document.getElementById('c-tipo');
+  var boxKm = document.getElementById('box-km-rodado');
+  var tipo = tipoEl ? tipoEl.value : 'Entrega';
+  if (boxKm) {
+    boxKm.style.display = (tipo === 'Passageiro') ? 'block' : 'none';
+  }
+  atualizarPrevia();
 }
 
 function atualizarPrevia() {
   var tipoEl = document.getElementById('c-tipo');
+  var kmEl = document.getElementById('c-km');
   var destEl = document.getElementById('c-destino');
   var prevEl = document.getElementById('c-previa');
   var zapEl = document.getElementById('c-link-zap');
 
   var tipo = tipoEl ? tipoEl.value : 'Entrega';
+  var kmNum = kmEl ? parseFloat(kmEl.value) : NaN;
   var destino = destEl ? destEl.value.trim() : '';
-  var valor = calcularValor(tipo);
+  var valor = calcularValor(tipo, kmNum);
 
   if (prevEl) {
-    prevEl.textContent = 'Valor estimado: ' + formatarRS(valor) + (destino ? (' \u2022 Destino: ' + destino) : '');
+    var detalhe = '';
+    if (tipo === 'Passageiro') {
+      if (!isNaN(kmNum) && kmNum > 0) {
+        detalhe = (kmNum * 2.00 < 8.00) ? (' (' + kmNum + ' km • Mínimo R$ 8,00)') : (' (' + kmNum + ' km × R$ 2,00)');
+      } else {
+        detalhe = ' (Mínimo R$ 8,00 • R$ 2,00/km)';
+      }
+    }
+    prevEl.textContent = 'Valor estimado: ' + formatarRS(valor) + detalhe + (destino ? (' \u2022 Destino: ' + destino) : '');
   }
   if (zapEl) {
-    var msg = 'Ol\u00e1, gostaria de solicitar ' + (tipo === 'Passageiro' ? 'transporte de passageiro' : 'entrega') + (destino ? (' para ' + destino) : '') + ' pelo 32 Entregas.';
+    var msg = 'Ol\u00e1, gostaria de solicitar ' + (tipo === 'Passageiro' ? 'transporte de passageiro' : 'entrega') + (destino ? (' para ' + destino) : '') + ' (' + formatarRS(valor) + ') pelo 32 Entregas.';
     zapEl.href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+  }
+}
+
+function atualizarAvisoCliente() {
+  var box = document.getElementById('c-aviso-aceito');
+  if (!box) return;
+
+  var lista = lerPedidos();
+  var aceitoAtual = null;
+  for (var i = 0; i < lista.length; i++) {
+    if (lista[i].aceito && !lista[i].concluido) {
+      aceitoAtual = lista[i];
+      break;
+    }
+  }
+
+  if (aceitoAtual) {
+    box.style.display = 'block';
+    box.textContent = 'Pedido ACEITO para ' + (aceitoAtual.nome || 'cliente') + ' \u2022 Motorista a caminho' +
+      (aceitoAtual.minutos ? (' \u2022 Chegada estimada: ' + aceitoAtual.minutos + ' min') : '');
+  } else {
+    box.style.display = 'none';
   }
 }
 
 function cadastrarPedidoCliente() {
   var tipoEl = document.getElementById('c-tipo');
+  var kmEl = document.getElementById('c-km');
   var emailEl = document.getElementById('c-email');
   var zapEl = document.getElementById('c-zap');
   var nomeEl = document.getElementById('c-nome');
@@ -428,6 +535,7 @@ function cadastrarPedidoCliente() {
   var destEl = document.getElementById('c-destino');
 
   var tipo = tipoEl ? tipoEl.value : 'Entrega';
+  var km = kmEl ? kmEl.value : '';
   var email = emailEl ? emailEl.value.trim() : '';
   var zap = zapEl ? zapEl.value.trim() : '';
   var nome = nomeEl ? nomeEl.value.trim() : '';
@@ -445,12 +553,13 @@ function cadastrarPedidoCliente() {
   lista.unshift({
     id: 'p_' + Date.now(),
     tipo: tipo,
+    km: tipo === 'Passageiro' ? (parseFloat(km) || null) : null,
     nome: nome,
     email: email,
     zap: zap,
     origem: origem,
     destino: destino,
-    valor: calcularValor(tipo),
+    valor: calcularValor(tipo, km),
     aceito: false,
     minutos: null,
     concluido: false
@@ -458,6 +567,7 @@ function cadastrarPedidoCliente() {
   salvarPedidos(lista);
 
   if (destEl) destEl.value = '';
+  if (kmEl) kmEl.value = '';
   atualizarPrevia();
   renderizarPainel();
   mostrarAviso('Cadastro salvo e pedido enviado!');
@@ -480,7 +590,8 @@ function definirAceitoComMinutos(id, minutos) {
   salvarPedidos(lista);
   menuAceitoAbertoId = null;
   renderizarPainel();
-  mostrarAviso('Aceito com ' + minutos + ' min. Use o botão WhatsApp quando quiser avisar.');
+  atualizarAvisoCliente();
+  mostrarAviso('Aceito com ' + minutos + ' min e sincronizado com o cliente.');
 }
 
 function montarUrlZapCliente(item) {
@@ -499,6 +610,7 @@ function alternarConcluido(id) {
   });
   salvarPedidos(lista);
   renderizarPainel();
+  atualizarAvisoCliente();
 }
 
 function excluirPedido(id) {
@@ -507,6 +619,7 @@ function excluirPedido(id) {
   });
   salvarPedidos(lista);
   renderizarPainel();
+  atualizarAvisoCliente();
 }
 
 function limparConcluidos() {
@@ -515,6 +628,7 @@ function limparConcluidos() {
   });
   salvarPedidos(lista);
   renderizarPainel();
+  atualizarAvisoCliente();
   mostrarAviso('Concluídos removidos.');
 }
 
@@ -651,8 +765,9 @@ function alternarTela(qual) {
   if (destinoTela === 'cliente') {
     if (ent) ent.style.display = 'none';
     if (cli) cli.style.display = 'block';
+    atualizarAvisoCliente();
     buscarCadastroSalvo(true);
-    atualizarPrevia();
+    atualizarCamposServico();
   } else {
     if (cli) cli.style.display = 'none';
     if (ent) ent.style.display = 'block';
@@ -690,14 +805,18 @@ function copiarLinkCliente() {
 document.addEventListener('visibilitychange', function() {
   if (!document.hidden) {
     restaurarTelaMotoristaAoVoltar();
+    sincronizarFirebase();
   }
 });
 window.addEventListener('pageshow', function() {
   restaurarTelaMotoristaAoVoltar();
+  sincronizarFirebase();
 });
 
 restaurarTelaMotoristaAoVoltar();
 renderizarPainel();
+sincronizarFirebase();
+setInterval(sincronizarFirebase, 5000);
 </script>
 </body>
 </html>
